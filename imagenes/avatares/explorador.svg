@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="skinGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#D4A574"/>
+      <stop offset="100%" style="stop-color:#C49A6C"/>
+    </linearGradient>
+    <linearGradient id="hairGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#3D2914"/>
+      <stop offset="100%" style="stop-color:#261A0D"/>
+    </linearGradient>
+    <linearGradient id="shirtGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#4A7C59"/>
+      <stop offset="100%" style="stop-color:#3D6B4A"/>
+    </linearGradient>
+    <radialGradient id="bgGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" style="stop-color:#87CEEB"/>
+      <stop offset="100%" style="stop-color:#5F9EA0"/>
+    </radialGradient>
+  </defs>
+  <circle cx="100" cy="100" r="100" fill="url(#bgGrad)"/>
+  <rect x="75" y="130" width="50" height="30" fill="url(#skinGrad)"/>
+  <path d="M40 200 Q40 160 75 150 L75 160 Q100 165 125 160 L125 150 Q160 160 160 200 Z" fill="url(#shirtGrad)"/>
+  <path d="M75 150 L75 175 Q100 180 125 175 L125 150" fill="#5A8F6A" stroke="#3D6B4A" stroke-width="1"/>
+  <rect x="55" y="165" width="20" height="15" rx="2" fill="#3D6B4A"/>
+  <rect x="125" y="165" width="20" height="15" rx="2" fill="#3D6B4A"/>
+  <ellipse cx="100" cy="95" rx="45" ry="50" fill="url(#skinGrad)"/>
+  <ellipse cx="55" cy="95" rx="8" ry="12" fill="url(#skinGrad)"/>
+  <ellipse cx="145" cy="95" rx="8" ry="12" fill="url(#skinGrad)"/>
+  <path d="M55 75 Q55 35 100 30 Q145 35 145 75 Q145 55 100 50 Q55 55 55 75" fill="url(#hairGrad)"/>
+  <path d="M60 70 Q60 50 100 45 Q140 50 140 70" fill="url(#hairGrad)"/>
+  <path d="M70 75 Q80 70 90 75" stroke="#3D2914" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M110 75 Q120 70 130 75" stroke="#3D2914" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <ellipse cx="80" cy="90" rx="10" ry="8" fill="white"/>
+  <ellipse cx="120" cy="90" rx="10" ry="8" fill="white"/>
+  <circle cx="82" cy="90" r="5" fill="#4A3728"/>
+  <circle cx="122" cy="90" r="5" fill="#4A3728"/>
+  <circle cx="83" cy="88" r="2" fill="white"/>
+  <circle cx="123" cy="88" r="2" fill="white"/>
+  <path d="M100 90 L97 105 Q100 108 103 105 Z" fill="#C49A6C"/>
+  <path d="M85 115 Q100 128 115 115" stroke="#8B5A3C" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <ellipse cx="100" cy="45" rx="55" ry="12" fill="#8B7355"/>
+  <path d="M50 45 Q50 20 100 15 Q150 20 150 45" fill="#A08060"/>
+  <rect x="85" y="30" width="30" height="8" fill="#C9A227"/>
+</svg>

@@ -1,0 +1,288 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <meta name="description"
+ content="Rincón Estudiantil - Soy Patrimonio. Descubre los proyectos y trabajos de los estudiantes de Sogamoso.">
+ <meta name="theme-color" content="#c9a84c">
+ <link rel="manifest" href="/manifest.json">
+ <meta name="mobile-web-app-capable" content="yes">
+ <meta name="apple-mobile-web-app-capable" content="yes">
+ <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+ <meta name="apple-mobile-web-app-title" content="Soy Patrimonio">
+ <title>Rincón Estudiantil - Soy Patrimonio</title>
+
+ <link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css?v=7.2.0">
+ <link rel="stylesheet" href="../css/global.css?v=hero20">
+ <link rel="stylesheet" href="../css/rincon-estudiantil.css?v=hero20">
+ <link rel="stylesheet" href="../css/mobile-responsive.css?v=hero20">
+
+ <link rel="icon" href="../imagenes/logo_icon.ico">
+ <link rel="preload" href="/imagenes/soguis2.png?v=hero20" as="image">
+</head>
+
+<body>
+ <div class="particles-container" id="particlesContainer"></div>
+
+ <!-- HEADER GLOBAL -->
+ <header class="modern-header" role="banner">
+ <div class="header-container">
+ <a href="../index.html" class="logo-container" aria-label="Soy Patrimonio - Inicio">
+ <div class="logo-icon" aria-hidden="true">
+ <i class="fas fa-landmark"></i>
+ </div>
+ <!-- Cambiar aquí el título por imagen -->
+ <!-- <img src="assets/img/header.png" alt="Soy Patrimonio Logo" class="logo-img"> -->
+ <div class="logo-text">
+ <h1>SOY PATRIMONIO</h1>
+ <span>Sogamoso - Descubre, Aprende y Protege</span>
+ </div>
+ </a>
+
+ <button class="mobile-menu-toggle" aria-label="Abrir menú">
+ <i class="fas fa-bars"></i>
+ <i class="fas fa-times"></i>
+ </button>
+
+ <nav class="nav-container">
+ <ul class="nav-menu">
+ <li class="nav-item">
+ <a href="../index.html" class="nav-link">
+ <i class="fas fa-home"></i> Inicio
+ </a>
+ </li>
+ <li class="nav-item">
+ <a href="mapa-historico.html" class="nav-link">
+ <i class="fas fa-map-marked-alt"></i> Mapa Histórico
+ </a>
+ </li>
+ <li class="nav-item">
+ <a href="rincon-estudiantil.html" class="nav-link active">
+ <i class="fas fa-graduation-cap"></i>
+ Rincón Estudiantil
+ <i class="fas fa-chevron-down"></i>
+ </a>
+ <div class="submenu">
+ <a href="san-martin-menu.html" class="submenu-link">
+ <i class="fas fa-university"></i>
+ San Martín de Tours
+ </a>
+ <a href="sugamuxi-menu.html" class="submenu-link">
+ <i class="fas fa-school"></i>
+ Colegio Sugamuxi
+ </a>
+
+ <a href="inceandes-menu.html" class="submenu-link">
+ <i class="fas fa-graduation-cap"></i>
+ Colegio Inceandes
+ </a>
+ <!-- FIN: Submenú Incandes de tercer nivel -->
+ </div>
+ </li>
+ <li class="nav-item">
+ <a href="Explorando -ciudad.html" class="nav-link">
+ <i class="fas fa-city"></i> Explorando la Ciudad
+ </a>
+ </li>
+ <li class="nav-item">
+ <a href="producion_cientifica.html" class="nav-link">
+ <i class="fas fa-flask"></i> Producción Científica
+ </a>
+ </li>
+ <li class="nav-item nav-auth" id="navAuthContainer">
+ <!-- Botón dinámico insertado por auth-ui.js -->
+ </li>
+ </ul>
+ </nav>
+ </div>
+ </header>
+
+ <section class="hero-section" style="background-image: url(&apos;/imagenes/soguis2.png?v=hero20&apos;); background-size: cover; background-position: 25% center; background-repeat: no-repeat; background-color: #2c3e50; display: flex; align-items: center; justify-content: center; min-height: 80vh; padding: 100px 20px 60px; text-align: center; color: white; position: relative;">
+ <div class="hero-content" style="max-width: 900px; width: 100%; margin: 0 auto; padding: 50px 40px; background: rgba(44, 62, 80, 0.85); border-radius: 20px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 20px 60px rgba(0,0,0,0.4);">
+ <div class="hero-icon">
+ <i class="fas fa-graduation-cap"></i>
+ </div>
+ <h1 class="hero-title" id="hero-title">RINCÓN ESTUDIANTIL</h1>
+ <p class="hero-subtitle">
+ Descubre el talento, la creatividad y los proyectos de investigación
+ de los estudiantes de Sogamoso. Un espacio dedicado a la preservación
+ de nuestra historia desde las aulas.
+ </p>
+ </div>
+
+ <div class="scroll-indicator">
+ <div class="mouse">
+ <div class="wheel"></div>
+ </div>
+ <div class="arrow">
+ <span class="span-arrow"></span>
+ <span class="span-arrow"></span>
+ <span class="span-arrow"></span>
+ </div>
+ </div>
+ </section>
+
+ <main class="main-content">
+ <div class="breadcrumb">
+ <a href="../index.html"><i class="fas fa-home"></i> Inicio</a>
+ <i class="fas fa-chevron-right"></i>
+ <span><i class="fas fa-user-graduate"></i> Rincón Estudiantil</span>
+ </div>
+
+ <h2 class="page-title">TRABAJOS ESTUDIANTILES</h2>
+ <p class="page-subtitle">Explora los proyectos de investigación de nuestros estudiantes</p>
+
+ <!-- Tabs de filtro por colegio -->
+ <div class="rincon-nav" id="rincon-nav">
+ <button class="rincon-tab activo" data-colegio="todos">
+ <i class="fas fa-th-large"></i> Todos
+ </button>
+ <button class="rincon-tab" data-colegio="1">
+ <i class="fas fa-graduation-cap"></i> Inceandes
+ </button>
+ <button class="rincon-tab" data-colegio="2">
+ <i class="fas fa-school"></i> Sugamuxi
+ </button>
+ <button class="rincon-tab" data-colegio="3">
+ <i class="fas fa-university"></i> San Martín de Tours
+ </button>
+ </div>
+
+ <!-- Grid de trabajos dinámico -->
+ <div class="rincon-contenido">
+ <div class="grid-trabajos" id="grid-trabajos">
+ <div class="skeleton skeleton-card"></div>
+ <div class="skeleton skeleton-card"></div>
+ <div class="skeleton skeleton-card"></div>
+ <div class="skeleton skeleton-card"></div>
+ </div>
+
+ <button class="cta-button" id="btn-cargar-mas" style="display:none; margin: 2rem auto;">
+ <i class="fas fa-plus"></i> Cargar más trabajos
+ </button>
+ </div>
+
+ <!-- Sección de colegios (enlaces directos) -->
+ <h2 class="page-title" style="margin-top: 4rem;">EXPLORA POR COLEGIO</h2>
+
+ <div class="colegios-grid">
+ <!-- Tarjeta Colegio San Martín -->
+ <a href="san-martin-menu.html" class="colegio-card">
+ <div class="card-image">
+ <i class="fas fa-graduation-cap card-placeholder-icon"></i>
+ <div class="card-overlay">
+ <i class="fas fa-eye"></i>
+ </div>
+ </div>
+ <div class="card-content">
+ <div class="card-icon">
+ <i class="fas fa-university"></i>
+ </div>
+ <h3>San Martín de Tours</h3>
+ <p>Explora los proyectos sobre patrimonio arquitectónico y cultural desarrollados por los
+ estudiantes.</p>
+ <span class="btn-card">Ver Proyectos <i class="fas fa-arrow-right"></i></span>
+ </div>
+ </a>
+
+ <!-- Tarjeta Colegio Sugamuxi -->
+ <a href="sugamuxi-menu.html" class="colegio-card">
+ <div class="card-image">
+ <i class="fas fa-user-graduate card-placeholder-icon"></i>
+ <div class="card-overlay">
+ <i class="fas fa-eye"></i>
+ </div>
+ </div>
+ <div class="card-content">
+ <div class="card-icon">
+ <i class="fas fa-school"></i>
+ </div>
+ <h3>Colegio Sugamuxi</h3>
+ <p>Descubre las investigaciones sobre tradiciones orales y sitios históricos emblemáticos.</p>
+ <span class="btn-card">Ver Proyectos <i class="fas fa-arrow-right"></i></span>
+ </div>
+ </a>
+
+ <!-- Tarjeta Colegio Inceandes -->
+ <a href="inceandes-menu.html" class="colegio-card">
+ <div class="card-image">
+ <i class="fas fa-book-reader card-placeholder-icon"></i>
+ <div class="card-overlay">
+ <i class="fas fa-eye"></i>
+ </div>
+ </div>
+ <div class="card-content">
+ <div class="card-icon">
+ <i class="fas fa-graduation-cap"></i>
+ </div>
+ <h3>Colegio Inceandes</h3>
+ <p>Innovación y compromiso cultural: proyectos destacados de investigación.</p>
+ <span class="btn-card">Ver Proyectos <i class="fas fa-arrow-right"></i></span>
+ </div>
+ </a>
+ </div>
+ </main>
+
+ <!-- FOOTER GLOBAL -->
+ <footer class="modern-footer">
+ <div class="footer-content">
+ <div class="footer-column">
+ <h3>SOY PATRIMONIO</h3>
+ <p>
+ Plataforma educativa para descubrir y proteger el patrimonio histórico
+ y cultural de Sogamoso, Boyacá.
+ </p>
+ <div class="social-links">
+ <a href="#" class="social-link"><i class="fab fa-facebook-f"></i></a>
+ <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+ <a href="#" class="social-link"><i class="fab fa-youtube"></i></a>
+ <a href="#" class="social-link"><i class="fab fa-tiktok"></i></a>
+ </div>
+ </div>
+
+ <div class="footer-column">
+ <h3>Explorar</h3>
+ <ul class="footer-links">
+ <li><a href="../index.html"><i class="fas fa-home"></i> Inicio</a></li>
+ <li><a href="mapa-historico.html"><i class="fas fa-map-marker-alt"></i> Mapa Histórico</a></li>
+ <li><a href="rincon-estudiantil.html"><i class="fas fa-graduation-cap"></i> Rincón Estudiantil</a>
+ </li>
+ <li><a href="Explorando -ciudad.html"><i class="fas fa-city"></i> Explorando la Ciudad</a></li>
+ </ul>
+ </div>
+
+ <div class="footer-column">
+ <h3>Colegios</h3>
+ <ul class="footer-links">
+ <li><a href="san-martin-menu.html"><i class="fas fa-university"></i> San Martín de Tours</a></li>
+ <li><a href="sugamuxi-menu.html"><i class="fas fa-school"></i> Colegio Sugamuxi</a></li>
+ <li><a href="inceandes-menu.html"><i class="fas fa-school"></i> Colegio Inceandes</a></li>
+ <li><a href="producion_cientifica.html"><i class="fas fa-book"></i> Producción Científica</a></li>
+ </ul>
+ </div>
+
+ <div class="footer-column">
+ <h3>Contacto</h3>
+ <ul class="footer-links">
+ <li><a href="#"><i class="fas fa-envelope"></i> info@soypatrimonio.org</a></li>
+ <li><a href="#"><i class="fas fa-phone"></i> +57 123 456 7890</a></li>
+ <li><a href="#"><i class="fas fa-map-marker-alt"></i> Sogamoso, Boyacá</a></li>
+ </ul>
+ </div>
+ </div>
+
+ <div class="copyright">
+ <p>&copy; 2025 Soy Patrimonio - Sogamoso. Todos los derechos reservados.</p>
+ </div>
+ </footer>
+
+ <!-- Scripts -->
+ <script src="../js/auth.js"></script>
+ <script src="../js/ui.js"></script>
+ <script src="../js/global.js"></script>
+ <script src="../js/rincon-estudiantil.js"></script>
+</body>
+
+</html>

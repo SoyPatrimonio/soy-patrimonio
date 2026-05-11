@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="skinC" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#B8763E"/>
+      <stop offset="100%" style="stop-color:#8B5A2B"/>
+    </linearGradient>
+    <linearGradient id="hairC" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#1A1A1A"/>
+      <stop offset="100%" style="stop-color:#000000"/>
+    </linearGradient>
+    <linearGradient id="robeC" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#B22222"/>
+      <stop offset="100%" style="stop-color:#8B0000"/>
+    </linearGradient>
+    <radialGradient id="bgC" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" style="stop-color:#E74C3C"/>
+      <stop offset="100%" style="stop-color:#C0392B"/>
+    </radialGradient>
+    <linearGradient id="goldC" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#FFD700"/>
+      <stop offset="50%" style="stop-color:#DAA520"/>
+      <stop offset="100%" style="stop-color:#B8860B"/>
+    </linearGradient>
+    <linearGradient id="featherC" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#FF6B6B"/>
+      <stop offset="50%" style="stop-color:#E74C3C"/>
+      <stop offset="100%" style="stop-color:#C0392B"/>
+    </linearGradient>
+  </defs>
+  <circle cx="100" cy="100" r="100" fill="url(#bgC)"/>
+  <rect x="78" y="125" width="44" height="32" fill="url(#skinC)"/>
+  <path d="M28 200 Q28 152 68 142 L68 155 Q100 168 132 155 L132 142 Q172 152 172 200 Z" fill="url(#robeC)"/>
+  <path d="M68 142 L68 185 Q100 198 132 185 L132 142" fill="#C62828"/>
+  <path d="M50 155 L68 162 L68 200 L50 200 Z" fill="url(#robeC)"/>
+  <path d="M150 155 L132 162 L132 200 L150 200 Z" fill="url(#robeC)"/>
+  <path d="M68 155 Q100 145 132 155" stroke="url(#goldC)" stroke-width="5" fill="none"/>
+  <rect x="88" y="148" width="24" height="8" rx="2" fill="url(#goldC)"/>
+  <circle cx="82" cy="168" r="8" fill="url(#goldC)"/>
+  <circle cx="100" cy="165" r="10" fill="url(#goldC)"/>
+  <circle cx="118" cy="168" r="8" fill="url(#goldC)"/>
+  <circle cx="100" cy="165" r="5" fill="#E74C3C"/>
+  <ellipse cx="100" cy="88" rx="38" ry="42" fill="url(#skinC)"/>
+  <ellipse cx="62" cy="88" rx="5" ry="8" fill="url(#skinC)"/>
+  <ellipse cx="138" cy="88" rx="5" ry="8" fill="url(#skinC)"/>
+  <circle cx="62" cy="86" r="5" fill="url(#goldC)"/>
+  <circle cx="138" cy="86" r="5" fill="url(#goldC)"/>
+  <path d="M62 65 Q62 42 100 35 Q138 42 138 65 Q138 50 100 44 Q62 50 62 65" fill="url(#hairC)"/>
+  <path d="M68 62 Q68 48 100 42 Q132 48 132 62" fill="url(#hairC)"/>
+  <path d="M68 48 L68 72" stroke="#1A1A1A" stroke-width="4"/>
+  <path d="M132 48 L132 72" stroke="#1A1A1A" stroke-width="4"/>
+  <path d="M30 32 L100 6 L170 32" fill="url(#goldC)" stroke="#B8860B" stroke-width="3"/>
+  <circle cx="100" cy="22" r="12" fill="url(#goldC)" stroke="#B8860B" stroke-width="2"/>
+  <circle cx="100" cy="22" r="6" fill="#E74C3C"/>
+  <path d="M45 32 L45 20 L155 20 L155 32" fill="url(#goldC)"/>
+  <path d="M70 20 L70 0 Q72 8 70 20" fill="url(#featherC)"/>
+  <path d="M85 20 L82 -5 Q86 6 85 20" fill="url(#featherC)"/>
+  <path d="M100 20 L100 -10 Q102 5 100 20" fill="url(#featherC)"/>
+  <path d="M115 20 L118 -5 Q114 6 115 20" fill="url(#featherC)"/>
+  <path d="M130 20 L130 0 Q128 8 130 20" fill="url(#featherC)"/>
+  <circle cx="60" cy="28" r="5" fill="#27AE60"/>
+  <circle cx="140" cy="28" r="5" fill="#3498DB"/>
+  <path d="M75 78 Q85 72 95 78" stroke="#1A1A1A" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M105 78 Q115 72 125 78" stroke="#1A1A1A" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <ellipse cx="85" cy="88" rx="7" ry="5" fill="white"/>
+  <ellipse cx="115" cy="88" rx="7" ry="5" fill="white"/>
+  <circle cx="85" cy="88" r="3.5" fill="#1A1A1A"/>
+  <circle cx="115" cy="88" r="3.5" fill="#1A1A1A"/>
+  <circle cx="86" cy="86" r="1.2" fill="white"/>
+  <circle cx="116" cy="86" r="1.2" fill="white"/>
+  <path d="M100 88 L98 98 Q100 102 102 98 Z" fill="#8B5A2B"/>
+  <path d="M90 108 Q100 115 110 108" stroke="#5D3A1A" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M78 102 L82 98" stroke="url(#goldC)" stroke-width="3" stroke-linecap="round"/>
+  <path d="M122 102 L118 98" stroke="url(#goldC)" stroke-width="3" stroke-linecap="round"/>
+</svg>

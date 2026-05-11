@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#c9a84c">
+    <meta name="description"
+        content="Iniciar sesion en Soy Patrimonio. Accede como estudiante o profesor para explorar y documentar el patrimonio cultural de Sogamoso.">
+    <link rel="canonical" href="https://soypatrimonio.org/login.html">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Soy Patrimonio">
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Soy Patrimonio">
+    <meta property="og:locale" content="es_CO">
+    <meta property="og:title" content="Iniciar sesión — Soy Patrimonio">
+    <meta property="og:description" content="Accede a Soy Patrimonio como estudiante o profesor para explorar y documentar el patrimonio cultural de Sogamoso.">
+    <meta property="og:url" content="https://soypatrimonio.org/login.html">
+    <meta property="og:image" content="https://soypatrimonio.org/imagenes/Mapa_Sogamoso.jpeg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Iniciar sesión — Soy Patrimonio">
+    <meta name="twitter:description" content="Accede a Soy Patrimonio como estudiante o profesor.">
+    <meta name="twitter:image" content="https://soypatrimonio.org/imagenes/Mapa_Sogamoso.jpeg">
+
+    <title>Iniciar sesión - Soy Patrimonio</title>
+    <link rel="icon" href="/imagenes/logo_icon.ico">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="/css/login.css">
+    <link rel="stylesheet" href="/css/mobile-responsive.css">
+</head>
+
+<body>
+
+    <div class="panel-izq">
+        <div class="circulo-deco"></div>
+        <div class="circulo-deco-2"></div>
+        <div class="panel-izq-contenido">
+            <div class="logo-marca">
+                <span>Soy Patrimonio</span>
+            </div>
+            <h2>Preserva el<br><em>patrimonio</em><br>de Sogamoso</h2>
+            <div class="linea-deco"></div>
+            <p>Una plataforma educativa donde estudiantes y profesores colaboran para documentar y valorar el patrimonio
+                cultural de nuestra ciudad.</p>
+            <div class="tags">
+                <span class="tag">Inceandes</span>
+                <span class="tag">Sugamuxi</span>
+                <span class="tag">San Martín de Tours</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel-der">
+        <div class="form-wrap">
+            <div class="form-encabezado">
+                <h3>Bienvenido de nuevo</h3>
+                <p>Ingresa con tu nombre completo y teléfono registrado</p>
+            </div>
+
+            <!-- Selector de rol -->
+            <div class="rol-tabs">
+                <div class="rol-tab activo" onclick="selRol('estudiante', this)">Estudiante</div>
+                <div class="rol-tab" onclick="selRol('profesor', this)">Profesor</div>
+            </div>
+            <input type="hidden" id="login-rol" value="estudiante">
+
+            <!-- Un solo campo: nombre completo (nombre + apellido) -->
+            <div class="campo">
+                <label for="login-nombre">Nombre completo</label>
+                <input type="text" id="login-nombre" placeholder="Ej: Juan Pérez" autocomplete="name" maxlength="100">
+            </div>
+
+            <!-- Teléfono (actúa como contraseña) -->
+            <div class="campo">
+                <label for="login-telefono">contraseña (contraseña)</label>
+                <div class="campo-pass">
+                    <input type="password" id="login-telefono" placeholder="••••••••••" maxlength="15"
+                        oninput="this.value = this.value.replace(/[^0-9]/g, '')" autocomplete="current-password">
+                    <button class="ojo-btn" type="button" onclick="toggleVer()" title="Mostrar/ocultar"
+                        aria-label="Mostrar u ocultar contraseña">
+                        <svg id="icono-ojo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                            <circle cx="12" cy="12" r="3" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Error -->
+            <div id="login-error" class="error-box" style="display:none;"></div>
+
+            <!-- Botón principal -->
+            <button class="btn-entrar" id="btn-entrar" type="button" onclick="hacerLogin()">
+                Iniciar sesión
+            </button>
+
+            <p class="link-registro" style="margin-top:14px;">
+                <a href="#" id="link-olvido" onclick="abrirRecuperar(event)" style="color:var(--verde-acento, #2e7d46); font-size:13px;">
+                    ¿Se te olvidó tu contraseña?
+                </a>
+            </p>
+
+            <div class="divisor"><span>¿nuevo aquí?</span></div>
+
+            <p class="link-registro">
+                ¿No tienes cuenta? <a href="Registro.html">Crear cuenta</a>
+            </p>
+
+            <p class="link-registro" style="margin-top:12px;">
+                <a href="/index.html" style="color:var(--gris-texto);font-size:12px;">
+                    ← Continuar como visitante
+                </a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Modal: recuperar contraseña ──────────────────────────── -->
+    <div id="modal-recuperar" style="display:none; position:fixed; inset:0; background:rgba(10,31,19,.6); z-index:1000; align-items:center; justify-content:center; padding:20px;">
+        <div style="background:#f7f4ee; max-width:420px; width:100%; border-radius:14px; padding:28px; font-family:'DM Sans',sans-serif; box-shadow:0 12px 40px rgba(0,0,0,.25);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <h3 style="font-family:'Playfair Display',serif; color:#0a1f13; margin:0; font-size:22px;">Recuperar contraseña</h3>
+                <button type="button" onclick="cerrarRecuperar()" aria-label="Cerrar"
+                    style="background:none;border:none;font-size:22px;color:#8a8880;cursor:pointer;line-height:1;">×</button>
+            </div>
+            <p id="recup-instruccion" style="color:#666; font-size:13px; margin:6px 0 16px;">
+                Ingresa el correo con el que te registraste. Te enviaremos un código de 6 dígitos.
+            </p>
+
+            <!-- Paso 1: pedir email -->
+            <div id="recup-paso-1">
+                <label style="font-size:11px; letter-spacing:1px; text-transform:uppercase; color:#8a8880; display:block; margin-bottom:6px;">Correo</label>
+                <input type="email" id="recup-email" placeholder="tucorreo@ejemplo.com" autocomplete="email"
+                    style="width:100%; padding:11px 14px; border:1.5px solid #ddd8ce; border-radius:10px; background:#fff; font-size:14px; outline:none; margin-bottom:14px;">
+                <button type="button" onclick="enviarCodigoRecuperar()" id="btn-recup-1"
+                    style="width:100%; padding:12px; border:none; border-radius:10px; background:#0a1f13; color:#f7f4ee; font-size:14px; font-weight:500; cursor:pointer;">
+                    Enviar código
+                </button>
+            </div>
+
+            <!-- Paso 2: ingresar código -->
+            <div id="recup-paso-2" style="display:none;">
+                <label style="font-size:11px; letter-spacing:1px; text-transform:uppercase; color:#8a8880; display:block; margin-bottom:6px;">Código (6 dígitos)</label>
+                <input type="text" id="recup-codigo" inputmode="numeric" maxlength="6" placeholder="••••••"
+                    style="width:100%; padding:11px 14px; border:1.5px solid #ddd8ce; border-radius:10px; background:#fff; font-size:18px; outline:none; margin-bottom:14px; letter-spacing:8px; text-align:center;">
+                <button type="button" onclick="verificarCodigoRecuperar()" id="btn-recup-2"
+                    style="width:100%; padding:12px; border:none; border-radius:10px; background:#0a1f13; color:#f7f4ee; font-size:14px; font-weight:500; cursor:pointer;">
+                    Verificar código
+                </button>
+            </div>
+
+            <!-- Paso 3: nueva contraseña -->
+            <div id="recup-paso-3" style="display:none;">
+                <label style="font-size:11px; letter-spacing:1px; text-transform:uppercase; color:#8a8880; display:block; margin-bottom:6px;">Nueva contraseña (7-15 dígitos)</label>
+                <input type="password" id="recup-nueva" inputmode="numeric" maxlength="15" placeholder="••••••••"
+                    oninput="this.value=this.value.replace(/[^0-9]/g,'')"
+                    style="width:100%; padding:11px 14px; border:1.5px solid #ddd8ce; border-radius:10px; background:#fff; font-size:14px; outline:none; margin-bottom:14px;">
+                <button type="button" onclick="guardarNuevaPassword()" id="btn-recup-3"
+                    style="width:100%; padding:12px; border:none; border-radius:10px; background:#2e7d46; color:#f7f4ee; font-size:14px; font-weight:500; cursor:pointer;">
+                    Guardar nueva contraseña
+                </button>
+            </div>
+
+            <div id="recup-msg" style="margin-top:12px; font-size:13px; min-height:18px;"></div>
+        </div>
+    </div>
+
+    <script src="/js/auth.js"></script>
+    <script src="/js/ui.js"></script>
+    <script src="/js/Login.js"></script>
+    <script>
+        let _recupToken = null;
+
+        function abrirRecuperar(e) {
+            if (e) e.preventDefault();
+            document.getElementById('modal-recuperar').style.display = 'flex';
+            document.getElementById('recup-paso-1').style.display = 'block';
+            document.getElementById('recup-paso-2').style.display = 'none';
+            document.getElementById('recup-paso-3').style.display = 'none';
+            document.getElementById('recup-msg').textContent = '';
+            document.getElementById('recup-email').value = '';
+            document.getElementById('recup-codigo').value = '';
+            document.getElementById('recup-nueva').value = '';
+            _recupToken = null;
+        }
+        function cerrarRecuperar() {
+            document.getElementById('modal-recuperar').style.display = 'none';
+        }
+        function setRecupMsg(msg, color) {
+            const el = document.getElementById('recup-msg');
+            el.textContent = msg || '';
+            el.style.color = color || '#0a1f13';
+        }
+        async function enviarCodigoRecuperar() {
+            const email = document.getElementById('recup-email').value.trim();
+            if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                setRecupMsg('Ingresa un correo válido', '#b03a2e'); return;
+            }
+            const btn = document.getElementById('btn-recup-1');
+            btn.disabled = true; btn.textContent = 'Enviando...';
+            try {
+                const r = await fetch('/api/password/recuperar', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email })
+                });
+                const d = await r.json();
+                if (d.ok) {
+                    setRecupMsg('Si el correo existe recibirás un código. Revisa tu bandeja y spam.', '#1e6e3a');
+                    document.getElementById('recup-paso-1').style.display = 'none';
+                    document.getElementById('recup-paso-2').style.display = 'block';
+                    document.getElementById('recup-instruccion').textContent =
+                        'Ingresa el código de 6 dígitos que te enviamos por correo.';
+                } else {
+                    setRecupMsg(d.error || 'No se pudo enviar el código', '#b03a2e');
+                }
+            } catch (e) {
+                setRecupMsg('Error de conexión', '#b03a2e');
+            } finally {
+                btn.disabled = false; btn.textContent = 'Enviar código';
+            }
+        }
+        async function verificarCodigoRecuperar() {
+            const email = document.getElementById('recup-email').value.trim();
+            const codigo = document.getElementById('recup-codigo').value.trim();
+            if (!/^\d{6}$/.test(codigo)) {
+                setRecupMsg('El código debe tener 6 dígitos', '#b03a2e'); return;
+            }
+            const btn = document.getElementById('btn-recup-2');
+            btn.disabled = true; btn.textContent = 'Verificando...';
+            try {
+                const r = await fetch('/api/password/verificar', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, codigo })
+                });
+                const d = await r.json();
+                if (d.ok && d.token) {
+                    _recupToken = d.token;
+                    setRecupMsg('Código correcto. Ahora elige una nueva contraseña.', '#1e6e3a');
+                    document.getElementById('recup-paso-2').style.display = 'none';
+                    document.getElementById('recup-paso-3').style.display = 'block';
+                    document.getElementById('recup-instruccion').textContent =
+                        'Tu contraseña debe tener entre 7 y 15 dígitos numéricos.';
+                } else {
+                    setRecupMsg(d.error || 'Código incorrecto', '#b03a2e');
+                }
+            } catch (e) {
+                setRecupMsg('Error de conexión', '#b03a2e');
+            } finally {
+                btn.disabled = false; btn.textContent = 'Verificar código';
+            }
+        }
+        async function guardarNuevaPassword() {
+            const nueva = document.getElementById('recup-nueva').value.trim();
+            if (!/^\d{7,15}$/.test(nueva)) {
+                setRecupMsg('La contraseña debe tener entre 7 y 15 dígitos', '#b03a2e'); return;
+            }
+            const btn = document.getElementById('btn-recup-3');
+            btn.disabled = true; btn.textContent = 'Guardando...';
+            try {
+                const r = await fetch('/api/password/reset', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ token: _recupToken, nueva_password: nueva })
+                });
+                const d = await r.json();
+                if (d.ok) {
+                    setRecupMsg('¡Contraseña actualizada! Ya puedes iniciar sesión.', '#1e6e3a');
+                    setTimeout(cerrarRecuperar, 1800);
+                } else {
+                    setRecupMsg(d.error || 'No se pudo cambiar la contraseña', '#b03a2e');
+                }
+            } catch (e) {
+                setRecupMsg('Error de conexión', '#b03a2e');
+            } finally {
+                btn.disabled = false; btn.textContent = 'Guardar nueva contraseña';
+            }
+        }
+    </script>
+
+</body>
+
+</html>

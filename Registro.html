@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Registrate en Soy Patrimonio como estudiante o profesor. Unete a la comunidad educativa que documenta el patrimonio cultural de Sogamoso.">
+    <meta name="theme-color" content="#c9a84c">
+    <link rel="icon" href="/imagenes/logo_icon.ico">
+    <title>Registrarse - Soy Patrimonio</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --verde-oscuro: #0a1f13;
+            --verde-medio: #163d22;
+            --verde-acento: #2e7d46;
+            --dorado: #c9a84c;
+            --blanco: #f7f4ee;
+            --gris-claro: #e2ddd5;
+            --gris-texto: #8a8880;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            min-height: 100vh;
+            background: var(--verde-oscuro);
+            display: flex;
+            overflow-x: hidden;
+        }
+
+        /* ── Panel izquierdo ── */
+        .panel-izq {
+            flex: 1;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 60px;
+            overflow: hidden;
+        }
+
+        .panel-izq::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse at 20% 50%, rgba(46, 125, 70, 0.3) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(201, 168, 76, 0.15) 0%, transparent 50%);
+        }
+
+        .panel-izq::after {
+            content: '';
+            position: absolute;
+            top: -100px;
+            right: -100px;
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            border: 1px solid rgba(201, 168, 76, 0.15);
+        }
+
+        .circulo-deco {
+            position: absolute;
+            bottom: -150px;
+            left: -80px;
+            width: 500px;
+            height: 500px;
+            border-radius: 50%;
+            border: 1px solid rgba(46, 125, 70, 0.2);
+        }
+
+        .circulo-deco-2 {
+            position: absolute;
+            top: 40%;
+            right: -60px;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            border: 1px solid rgba(201, 168, 76, 0.1);
+        }
+
+        .panel-izq-contenido {
+            position: relative;
+            z-index: 1;
+        }
+
+        .logo-marca {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 60px;
+        }
+
+        .logo-marca img {
+            width: 44px;
+            height: 44px;
+            object-fit: contain;
+            border-radius: 50%;
+            border: 1px solid rgba(201, 168, 76, 0.4);
+            padding: 4px;
+        }
+
+        .logo-marca span {
+            font-family: 'Playfair Display', serif;
+            font-size: 18px;
+            color: var(--blanco);
+            letter-spacing: 0.5px;
+        }
+
+        .panel-izq h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 44px;
+            line-height: 1.15;
+            color: var(--blanco);
+            margin-bottom: 20px;
+        }
+
+        .panel-izq h2 em {
+            color: var(--dorado);
+            font-style: normal;
+        }
+
+        .panel-izq p {
+            font-size: 15px;
+            color: var(--gris-texto);
+            line-height: 1.7;
+            max-width: 340px;
+            font-weight: 300;
+        }
+
+        .linea-deco {
+            width: 48px;
+            height: 2px;
+            background: var(--dorado);
+            margin: 28px 0;
+        }
+
+        .pasos {
+            margin-top: 44px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .paso {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .paso-num {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 1px solid rgba(201, 168, 76, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: var(--dorado);
+            font-weight: 500;
+            flex-shrink: 0;
+        }
+
+        .paso span {
+            font-size: 13px;
+            color: var(--gris-texto);
+            font-weight: 300;
+        }
+
+        /* ── Panel derecho ── */
+        .panel-der {
+            width: 500px;
+            min-height: 100vh;
+            background: var(--blanco);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 48px 52px;
+            position: relative;
+            overflow-y: auto;
+        }
+
+        .panel-der::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 3px;
+            height: 100%;
+            background: linear-gradient(to bottom, transparent, var(--dorado), transparent);
+        }
+
+        .form-wrap {
+            width: 100%;
+            animation: fadeUp 0.6s ease both;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-encabezado {
+            margin-bottom: 24px;
+        }
+
+        .form-encabezado h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 26px;
+            color: var(--verde-oscuro);
+            margin-bottom: 6px;
+        }
+
+        .form-encabezado p {
+            font-size: 13px;
+            color: var(--gris-texto);
+            font-weight: 300;
+        }
+
+        /* Tabs de rol */
+        .rol-tabs {
+            display: flex;
+            background: #ece8e0;
+            border-radius: 10px;
+            padding: 4px;
+            margin-bottom: 22px;
+        }
+
+        .rol-tab {
+            flex: 1;
+            padding: 9px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--gris-texto);
+            border-radius: 7px;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .rol-tab.activo {
+            background: var(--verde-oscuro);
+            color: var(--blanco);
+        }
+
+        /* Campos */
+        .fila {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .campo {
+            margin-bottom: 16px;
+        }
+
+        .campo label {
+            display: block;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--gris-texto);
+            margin-bottom: 7px;
+        }
+
+        .campo input {
+            width: 100%;
+            padding: 12px 16px;
+            background: #fff;
+            border: 1.5px solid #ddd8ce;
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: 'DM Sans', sans-serif;
+            color: var(--verde-oscuro);
+            outline: none;
+            transition: all 0.25s;
+        }
+
+        .campo input:focus {
+            border-color: var(--verde-acento);
+            box-shadow: 0 0 0 4px rgba(46, 125, 70, 0.08);
+        }
+
+        .campo input::placeholder {
+            color: #c5bfb5;
+        }
+
+        /* Campo contraseña */
+        .campo-pass {
+            position: relative;
+        }
+
+        .campo-pass input {
+            padding-right: 46px;
+        }
+
+        .ojo-btn {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--gris-texto);
+            padding: 4px;
+            display: flex;
+            align-items: center;
+            transition: color 0.2s;
+        }
+
+        .ojo-btn:hover {
+            color: var(--verde-acento);
+        }
+
+        .ojo-btn svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* Colegios */
+        .colegios-label {
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--gris-texto);
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .colegios {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .colegio-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 14px;
+            border: 1.5px solid #ddd8ce;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #fff;
+        }
+
+        .colegio-card:hover {
+            border-color: var(--verde-acento);
+            background: #f0faf4;
+        }
+
+        .colegio-card.seleccionado {
+            border-color: var(--verde-acento);
+            background: #f0faf4;
+        }
+
+        .colegio-radio {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 2px solid #ddd8ce;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+
+        .colegio-card.seleccionado .colegio-radio {
+            border-color: var(--verde-acento);
+            background: var(--verde-acento);
+        }
+
+        .colegio-card.seleccionado .colegio-radio::after {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #fff;
+        }
+
+        .colegio-nombre {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--verde-oscuro);
+        }
+
+        /* Botón */
+        .btn-crear {
+            width: 100%;
+            padding: 14px;
+            background: var(--verde-oscuro);
+            color: var(--blanco);
+            border: none;
+            border-radius: 10px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            margin-top: 4px;
+            position: relative;
+            overflow: hidden;
+            transition: background 0.2s;
+        }
+
+        .btn-crear:hover {
+            background: var(--verde-medio);
+        }
+
+        .btn-crear:active {
+            transform: scale(0.99);
+        }
+
+        .btn-crear.cargando {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+
+        /* Mensajes */
+        .error-box {
+            background: #fdf0f0;
+            border: 1px solid #f5c6c2;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 13px;
+            color: #b03a2e;
+            margin-bottom: 14px;
+            display: none;
+        }
+
+        .exito-box {
+            background: #f0faf4;
+            border: 1px solid #a9dfbf;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 13px;
+            color: #1e6e3a;
+            margin-bottom: 14px;
+            display: none;
+        }
+
+        .divisor {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .divisor span {
+            font-size: 11px;
+            color: var(--gris-claro);
+            white-space: nowrap;
+        }
+
+        .divisor::before,
+        .divisor::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--gris-claro);
+        }
+
+        .link-login {
+            text-align: center;
+            margin-top: 4px;
+            font-size: 13px;
+            color: var(--gris-texto);
+        }
+
+        .link-login a {
+            color: var(--verde-acento);
+            font-weight: 500;
+            text-decoration: none;
+            border-bottom: 1px solid transparent;
+            transition: border-color 0.2s;
+        }
+
+        .link-login a:hover {
+            border-bottom-color: var(--verde-acento);
+        }
+
+        @media (max-width: 768px) {
+            .panel-izq {
+                display: none;
+            }
+
+            .panel-der {
+                width: 100%;
+                padding: 40px 28px;
+            }
+
+            .panel-der::before {
+                display: none;
+            }
+
+            .fila {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Panel izquierdo -->
+    <div class="panel-izq">
+        <div class="circulo-deco"></div>
+        <div class="circulo-deco-2"></div>
+        <div class="panel-izq-contenido">
+            <div class="logo-marca">
+                <span>Soy Patrimonio</span>
+            </div>
+            <h2>Únete a la<br><em>comunidad</em><br>patrimonial</h2>
+            <div class="linea-deco"></div>
+            <p>Regístrate y empieza a compartir trabajos, explorar la historia y conectar con tu institución educativa.
+            </p>
+            <div class="pasos">
+                <div class="paso">
+                    <div class="paso-num">1</div>
+                    <span>Elige tu rol: estudiante o profesor</span>
+                </div>
+                <div class="paso">
+                    <div class="paso-num">2</div>
+                    <span>Completa tus datos y selecciona tu colegio</span>
+                </div>
+                <div class="paso">
+                    <div class="paso-num">3</div>
+                    <span>Tu teléfono será tu contraseña de acceso</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Panel derecho -->
+    <div class="panel-der">
+        <div class="form-wrap">
+            <div class="form-encabezado">
+                <h3>Crear cuenta</h3>
+                <p id="subtitulo-form">Regístrate como estudiante</p>
+            </div>
+
+            <!-- Selector de rol -->
+            <div class="rol-tabs">
+                <div class="rol-tab activo" onclick="selRol('estudiante', this)">Estudiante</div>
+                <div class="rol-tab" onclick="selRol('profesor', this)">Profesor</div>
+            </div>
+            <input type="hidden" id="reg-rol" value="estudiante">
+
+            <!-- Nombre y Apellido -->
+            <div class="fila">
+                <div class="campo">
+                    <label>Nombre</label>
+                    <input type="text" id="reg-nombre" placeholder="Tu nombre" autocomplete="off">
+                </div>
+                <div class="campo">
+                    <label>Apellido</label>
+                    <input type="text" id="reg-apellido" placeholder="Tu apellido" autocomplete="off">
+                </div>
+            </div>
+
+            <!-- Teléfono -->
+            <div class="campo">
+                <label>Teléfono (contraseña)</label>
+                <div class="campo-pass">
+                    <input type="password" id="reg-telefono" placeholder="••••••••••" maxlength="15"
+                        oninput="this.value = this.value.replace(/[^0-9]/g, '')" autocomplete="new-password">
+                    <button class="ojo-btn" type="button" onclick="toggleVer()" title="Mostrar/ocultar">
+                        <svg id="icono-ojo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                            <circle cx="12" cy="12" r="3" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Correo (para recuperar contraseña; obligatorio para profesores) -->
+            <div class="campo">
+                <label id="label-email">Correo electrónico (opcional, para recuperar contraseña)</label>
+                <input type="email" id="reg-email" placeholder="tucorreo@ejemplo.com" autocomplete="email" maxlength="120">
+            </div>
+
+            <!-- Código de profesor (solo visible si rol=profesor Y ya existe al menos 1 profesor) -->
+            <div class="campo" id="grupo-codigo-profe" style="display:none;">
+                <label>Código de verificación de profesor</label>
+                <input type="text" id="reg-codigo-profe" placeholder="Ej: PATRIMONIO-PROFE-2026" maxlength="60"
+                    autocomplete="off" style="letter-spacing:1px;">
+                <p style="font-size:11px; color:var(--gris-texto); margin-top:6px;">
+                    Solicítalo al administrador o coordinador. Se valida sin distinguir mayúsculas/minúsculas.
+                </p>
+            </div>
+
+            <!-- Aviso para el primer profesor del sistema -->
+            <div id="aviso-primer-profe" style="display:none; background:#eef7ff; border:1px solid #b6dcff; color:#0b5394; padding:10px 12px; border-radius:8px; margin-top:10px; font-size:12px;">
+                Eres el <strong>primer profesor</strong> del sistema: tu cuenta se creará sin código.
+                Después podrás definirlo desde tu panel para que los próximos profesores se registren con él.
+            </div>
+
+            <!-- Colegios -->
+            <div id="grupo-colegio">
+                <span class="colegios-label" id="label-colegio">Colegio</span>
+                <p id="nota-colegio-profe" style="font-size:11px;color:var(--gris-texto);margin-bottom:8px;display:none;">
+                    Opcional — si lo seleccionas, solo verás los trabajos de ese colegio en tu panel.
+                </p>
+                <div class="colegios">
+                    <div class="colegio-card" onclick="selColegio(this, 'Inceandes')">
+                        <div class="colegio-radio"></div>
+                        <span class="colegio-nombre">Inceandes</span>
+                    </div>
+                    <div class="colegio-card" onclick="selColegio(this, 'Sugamuxi')">
+                        <div class="colegio-radio"></div>
+                        <span class="colegio-nombre">Sugamuxi</span>
+                    </div>
+                    <div class="colegio-card" onclick="selColegio(this, 'San Martin de Tours')">
+                        <div class="colegio-radio"></div>
+                        <span class="colegio-nombre">San Martín de Tours</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="reg-error" class="error-box"></div>
+            <div id="reg-exito" class="exito-box"></div>
+
+            <button class="btn-crear" id="btn-crear" onclick="hacerRegistro()">
+                Crear cuenta
+            </button>
+
+            <div class="divisor"><span>¿ya tienes cuenta?</span></div>
+            <p class="link-login">Inicia sesión <a href="/login.html">aquí</a></p>
+            <p class="link-login" style="margin-top: 12px;">
+                <a href="/index.html" style="color: var(--gris-texto); font-size: 12px; text-decoration: none;">
+                    ← Continuar como visitante
+                </a>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        let colegioSeleccionado = null;
+        let mostrandoTelefono = false;
+        // Cuando es true, ya existe al menos un profesor → se exige código.
+        // Cuando es false, el siguiente profesor que se registre será el primero.
+        let necesitaCodigoProfesor = true;
+
+        async function refrescarEstadoCodigoProfesor() {
+            try {
+                const r = await fetch('/api/registro/necesita-codigo-profesor');
+                const d = await r.json();
+                if (d && d.ok) necesitaCodigoProfesor = !!d.necesita;
+            } catch (e) {
+                // Ante un fallo de red, mantenemos el comportamiento conservador (exigir código).
+                necesitaCodigoProfesor = true;
+            }
+            // Reaplicar visibilidad si el rol activo es profesor.
+            const rol = document.getElementById('reg-rol').value;
+            if (rol === 'profesor') aplicarVisibilidadCodigoProfe();
+        }
+
+        function aplicarVisibilidadCodigoProfe() {
+            const grupoCodigo = document.getElementById('grupo-codigo-profe');
+            const aviso = document.getElementById('aviso-primer-profe');
+            if (necesitaCodigoProfesor) {
+                if (grupoCodigo) grupoCodigo.style.display = 'block';
+                if (aviso) aviso.style.display = 'none';
+            } else {
+                if (grupoCodigo) grupoCodigo.style.display = 'none';
+                if (aviso) aviso.style.display = 'block';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', refrescarEstadoCodigoProfesor);
+
+        // ── Cambiar rol: limpia TODOS los campos ──────────────────
+        function selRol(rol, el) {
+            document.querySelectorAll('.rol-tab').forEach(t => t.classList.remove('activo'));
+            el.classList.add('activo');
+            document.getElementById('reg-rol').value = rol;
+
+            // Limpiar inputs
+            document.getElementById('reg-nombre').value = '';
+            document.getElementById('reg-apellido').value = '';
+            document.getElementById('reg-telefono').value = '';
+            const emailInput = document.getElementById('reg-email');
+            if (emailInput) emailInput.value = '';
+            const codigoInput = document.getElementById('reg-codigo-profe');
+            if (codigoInput) codigoInput.value = '';
+
+            // Limpiar colegio seleccionado
+            document.querySelectorAll('.colegio-card').forEach(c => c.classList.remove('seleccionado'));
+            colegioSeleccionado = null;
+
+            // Ocultar mensajes
+            document.getElementById('reg-error').style.display = 'none';
+            document.getElementById('reg-exito').style.display = 'none';
+
+            // Actualizar subtítulo
+            document.getElementById('subtitulo-form').textContent =
+                rol === 'profesor'
+                    ? 'Regístrate como profesor'
+                    : 'Regístrate como estudiante';
+
+            // Los colegios se muestran siempre; indicar si son opcionales para profesor
+            document.getElementById('grupo-colegio').style.display = 'block';
+            const notaProfe = document.getElementById('nota-colegio-profe');
+            const labelColegio = document.getElementById('label-colegio');
+            if (notaProfe) notaProfe.style.display = rol === 'profesor' ? 'block' : 'none';
+            if (labelColegio) labelColegio.textContent = rol === 'profesor' ? 'Colegio (opcional)' : 'Colegio';
+
+            // Mostrar/ocultar campo del código de profesor y ajustar etiqueta de correo
+            const aviso = document.getElementById('aviso-primer-profe');
+            if (rol === 'profesor') {
+                // Vuelve a consultar por si otro profesor se registró mientras tanto
+                refrescarEstadoCodigoProfesor();
+                aplicarVisibilidadCodigoProfe();
+            } else {
+                const grupoCodigo = document.getElementById('grupo-codigo-profe');
+                if (grupoCodigo) grupoCodigo.style.display = 'none';
+                if (aviso) aviso.style.display = 'none';
+            }
+            const labelEmail = document.getElementById('label-email');
+            if (labelEmail) labelEmail.textContent = rol === 'profesor'
+                ? 'Correo electrónico (obligatorio — recibirás verificación)'
+                : 'Correo electrónico (opcional, para recuperar contraseña)';
+
+            // Resetear botón
+            const btn = document.getElementById('btn-crear');
+            btn.textContent = 'Crear cuenta';
+            btn.classList.remove('cargando');
+        }
+
+        // ── Seleccionar colegio ───────────────────────────────────
+        function selColegio(card, valor) {
+            document.querySelectorAll('.colegio-card').forEach(c => c.classList.remove('seleccionado'));
+            card.classList.add('seleccionado');
+            colegioSeleccionado = valor;
+        }
+
+        // ── Mostrar/ocultar teléfono ──────────────────────────────
+        function toggleVer() {
+            const input = document.getElementById('reg-telefono');
+            const icono = document.getElementById('icono-ojo');
+            mostrandoTelefono = !mostrandoTelefono;
+            input.type = mostrandoTelefono ? 'tel' : 'password';
+            icono.innerHTML = mostrandoTelefono
+                ? `<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+               <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+               <line x1="1" y1="1" x2="23" y2="23"/>`
+                : `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+               <circle cx="12" cy="12" r="3"/>`;
+        }
+
+        // ── Enviar registro ───────────────────────────────────────
+        async function hacerRegistro() {
+            const nombre = document.getElementById('reg-nombre').value.trim();
+            const apellido = document.getElementById('reg-apellido').value.trim();
+            const telefono = document.getElementById('reg-telefono').value.trim();
+            const rol = document.getElementById('reg-rol').value;
+            const email = (document.getElementById('reg-email').value || '').trim();
+            const codigo_profesor = (document.getElementById('reg-codigo-profe').value || '').trim();
+            const btn = document.getElementById('btn-crear');
+
+            document.getElementById('reg-error').style.display = 'none';
+            document.getElementById('reg-exito').style.display = 'none';
+
+            if (!nombre) { mostrarError('Ingresa tu nombre'); return; }
+            if (!apellido) { mostrarError('Ingresa tu apellido'); return; }
+            if (!telefono || telefono.length < 7) { mostrarError('Ingresa un teléfono válido (mínimo 7 dígitos)'); return; }
+            // Validación de correo si se proporciona
+            if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { mostrarError('Correo electrónico no válido'); return; }
+            // Profesor: correo siempre obligatorio; código solo si ya hay otros profesores.
+            if (rol === 'profesor') {
+                if (!email) { mostrarError('El correo es obligatorio para profesores'); return; }
+                if (necesitaCodigoProfesor && !codigo_profesor) {
+                    mostrarError('Ingresa el código de verificación de profesor'); return;
+                }
+            }
+            // El colegio es obligatorio para estudiantes, opcional para profesores
+            if (rol === 'estudiante' && !colegioSeleccionado) { mostrarError('Selecciona tu colegio'); return; }
+
+            btn.textContent = 'Creando cuenta...';
+            btn.classList.add('cargando');
+
+            try {
+                const res = await fetch('/api/registro', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ nombre, apellido, telefono, rol, colegio: colegioSeleccionado, email: email || null, codigo_profesor: codigo_profesor || null })
+                });
+                const data = await res.json();
+
+                if (data.ok) {
+                    document.getElementById('reg-exito').textContent =
+                        rol === 'profesor'
+                            ? '¡Cuenta de profesor creada! Ya puedes iniciar sesión. Redirigiendo...'
+                            : '¡Cuenta creada! Espera que el profesor la active. Redirigiendo...';
+                    document.getElementById('reg-exito').style.display = 'block';
+                    btn.textContent = '¡Listo!';
+                    setTimeout(() => window.location.href = '/login.html', 2500);
+                } else {
+                    mostrarError(data.error || 'Error al crear la cuenta');
+                    btn.textContent = 'Crear cuenta';
+                    btn.classList.remove('cargando');
+                }
+            } catch (e) {
+                mostrarError('Error de conexión — verifica que el servidor esté corriendo');
+                btn.textContent = 'Crear cuenta';
+                btn.classList.remove('cargando');
+            }
+        }
+
+        function mostrarError(msg) {
+            const err = document.getElementById('reg-error');
+            err.textContent = msg;
+            err.style.display = 'block';
+        }
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Enter') hacerRegistro();
+        });
+    </script>
+</body>
+
+</html>

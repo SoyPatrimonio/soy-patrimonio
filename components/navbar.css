@@ -1,0 +1,298 @@
+/**
+ * components/navbar.css - Estilos del menú de perfil estilo Facebook
+ * Diseño limpio, sobrio y accesible para plataforma educativa
+ */
+
+/* ═══════════════════════════════════════════════════════════════════
+   PROFILE DROPDOWN - Contenedor principal
+   ═══════════════════════════════════════════════════════════════════ */
+.profile-dropdown {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   TRIGGER - Botón que activa el dropdown
+   ═══════════════════════════════════════════════════════════════════ */
+.profile-trigger {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px 4px 4px;
+    background: rgba(255, 255, 255, 0.1);
+    border: none;
+    border-radius: 24px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.profile-trigger:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.profile-trigger:focus-visible {
+    outline: 2px solid var(--accent-color, #c9a84c);
+    outline-offset: 2px;
+}
+
+/* Avatar circular */
+.profile-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(135deg, #c9a84c 0%, #9c7b2d 100%);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 50%;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    box-shadow: 0 2px 8px rgba(201, 168, 76, 0.3);
+}
+
+/* Flecha indicadora */
+.profile-caret {
+    display: flex;
+    align-items: center;
+    color: rgba(255, 255, 255, 0.8);
+    transition: transform 0.2s ease;
+}
+
+.profile-dropdown.open .profile-caret {
+    transform: rotate(180deg);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   MENU - Panel desplegable
+   ═══════════════════════════════════════════════════════════════════ */
+.profile-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    min-width: 280px;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow:
+        0 4px 6px -1px rgba(0, 0, 0, 0.1),
+        0 10px 20px -2px rgba(0, 0, 0, 0.15),
+        0 0 0 1px rgba(0, 0, 0, 0.05);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px) scale(0.95);
+    transform-origin: top right;
+    transition:
+        opacity 0.2s ease,
+        visibility 0.2s ease,
+        transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 1000;
+    overflow: hidden;
+}
+
+.profile-dropdown.open .profile-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   HEADER - Encabezado con info del usuario
+   ═══════════════════════════════════════════════════════════════════ */
+.profile-menu-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-bottom: 1px solid #e9ecef;
+}
+
+.profile-menu-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    background: linear-gradient(135deg, #c9a84c 0%, #9c7b2d 100%);
+    color: #fff;
+    font-size: 18px;
+    font-weight: 600;
+    border-radius: 50%;
+    text-transform: uppercase;
+    flex-shrink: 0;
+}
+
+.profile-menu-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.profile-menu-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: #1a1a2e;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.profile-menu-role {
+    font-size: 13px;
+    color: #6c757d;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.profile-menu-role::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    background: #28a745;
+    border-radius: 50%;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   DIVIDER - Separador
+   ═══════════════════════════════════════════════════════════════════ */
+.profile-menu-divider {
+    height: 1px;
+    background: #e9ecef;
+    margin: 4px 0;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   ITEMS - Opciones del menú
+   ═══════════════════════════════════════════════════════════════════ */
+.profile-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 12px 16px;
+    background: none;
+    border: none;
+    font-size: 14px;
+    font-weight: 500;
+    color: #495057;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.profile-menu-item:hover {
+    background: #f8f9fa;
+    color: #1a1a2e;
+}
+
+.profile-menu-item:focus-visible {
+    outline: none;
+    background: #e9ecef;
+    color: #1a1a2e;
+}
+
+.profile-menu-item i {
+    width: 20px;
+    font-size: 16px;
+    color: #6c757d;
+    text-align: center;
+    transition: color 0.15s ease;
+}
+
+.profile-menu-item:hover i {
+    color: #c9a84c;
+}
+
+/* Item de peligro (cerrar sesión) */
+.profile-menu-item--danger {
+    color: #dc3545;
+}
+
+.profile-menu-item--danger i {
+    color: #dc3545;
+}
+
+.profile-menu-item--danger:hover {
+    background: #fff5f5;
+    color: #c82333;
+}
+
+.profile-menu-item--danger:hover i {
+    color: #c82333;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   RESPONSIVE - Ajustes para móvil
+   ═══════════════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+    .profile-menu {
+        position: fixed;
+        top: auto;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        min-width: 100%;
+        border-radius: 16px 16px 0 0;
+        transform: translateY(100%);
+        transform-origin: bottom center;
+    }
+
+    .profile-dropdown.open .profile-menu {
+        transform: translateY(0);
+    }
+
+    .profile-menu-header {
+        padding: 20px;
+    }
+
+    .profile-menu-item {
+        padding: 16px 20px;
+    }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   DARK MODE - Soporte para tema oscuro (si aplica)
+   ═══════════════════════════════════════════════════════════════════ */
+@media (prefers-color-scheme: dark) {
+    .profile-menu {
+        background: #2d2d3a;
+        box-shadow:
+            0 4px 6px -1px rgba(0, 0, 0, 0.3),
+            0 10px 20px -2px rgba(0, 0, 0, 0.4);
+    }
+
+    .profile-menu-header {
+        background: linear-gradient(135deg, #363644 0%, #2d2d3a 100%);
+        border-bottom-color: #404050;
+    }
+
+    .profile-menu-name {
+        color: #f0f0f0;
+    }
+
+    .profile-menu-role {
+        color: #9ca3af;
+    }
+
+    .profile-menu-divider {
+        background: #404050;
+    }
+
+    .profile-menu-item {
+        color: #d1d5db;
+    }
+
+    .profile-menu-item:hover {
+        background: #363644;
+        color: #fff;
+    }
+
+    .profile-menu-item i {
+        color: #9ca3af;
+    }
+}

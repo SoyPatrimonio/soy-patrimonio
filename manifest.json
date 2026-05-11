@@ -1,0 +1,74 @@
+{
+  "name": "Soy Patrimonio — Sogamoso",
+  "short_name": "Patrimonio",
+  "description": "Plataforma educativa interactiva del patrimonio cultural e histórico de Sogamoso, Boyacá. Mapa histórico, trabajos estudiantiles y gamificación.",
+  "start_url": "/",
+  "scope": "/",
+  "id": "/",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#0a0a0a",
+  "theme_color": "#c9a84c",
+  "lang": "es-CO",
+  "dir": "ltr",
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "/imagenes/logo_icon.ico",
+      "sizes": "16x16 32x32 48x48 64x64 128x128 192x192 256x256",
+      "type": "image/x-icon",
+      "purpose": "any"
+    },
+    {
+      "src": "/imagenes/Soggamoso.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/imagenes/Mapa_Sogamoso.jpeg",
+      "sizes": "1280x720",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "Mapa histórico interactivo de Sogamoso"
+    },
+    {
+      "src": "/imagenes/plaza-villa.jpg",
+      "sizes": "720x1280",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Plaza de la Villa"
+    }
+  ],
+  "categories": ["education", "culture", "kids"],
+  "shortcuts": [
+    {
+      "name": "Mapa Histórico",
+      "short_name": "Mapa",
+      "description": "Explora los lugares históricos de Sogamoso",
+      "url": "/contenido/mapa-historico.html",
+      "icons": [{ "src": "/imagenes/logo_icon.ico", "sizes": "192x192" }]
+    },
+    {
+      "name": "Rincón Estudiantil",
+      "short_name": "Estudiantes",
+      "description": "Trabajos e investigaciones de los estudiantes",
+      "url": "/contenido/rincon-estudiantil.html",
+      "icons": [{ "src": "/imagenes/logo_icon.ico", "sizes": "192x192" }]
+    },
+    {
+      "name": "Iniciar sesión",
+      "short_name": "Login",
+      "description": "Acceder a tu cuenta",
+      "url": "/login.html",
+      "icons": [{ "src": "/imagenes/logo_icon.ico", "sizes": "192x192" }]
+    }
+  ],
+  "related_applications": [],
+  "launch_handler": {
+    "client_mode": "auto"
+  }
+}

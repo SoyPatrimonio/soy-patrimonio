@@ -1,0 +1,517 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <meta name="description"
+ content="Explorando la Ciudad — Línea de tiempo de las experiencias de visita patrimonial de los estudiantes por los rincones históricos de Sogamoso.">
+ <meta name="theme-color" content="#c9a84c">
+ <link rel="manifest" href="/manifest.json">
+ <meta name="mobile-web-app-capable" content="yes">
+ <meta name="apple-mobile-web-app-capable" content="yes">
+ <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+ <meta name="apple-mobile-web-app-title" content="Soy Patrimonio">
+
+ <title>Explorando la Ciudad — Soy Patrimonio</title>
+
+ <!-- Fuentes e iconos -->
+ <link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css?v=7.2.0">
+
+ <!-- Estilos: Global + Explorando Ciudad -->
+ <link rel="stylesheet" href="../css/global.css?v=hero20">
+ <link rel="stylesheet" href="../css/explorando-ciudad.css?v=hero20">
+ <link rel="stylesheet" href="../css/mobile-responsive.css?v=hero20">
+
+ <!-- Favicon -->
+ <link rel="icon" href="../imagenes/logo_icon.ico">
+</head>
+
+<body>
+
+ <!-- Loader -->
+ <div class="loader" id="loader">
+ <div class="loader-content">
+ <div class="loader-spinner"></div>
+ <h2>Cargando...</h2>
+ </div>
+ </div>
+
+ <!-- Partículas -->
+ <div class="particles-container" aria-hidden="true">
+ <div class="floating-element"></div>
+ <div class="floating-element"></div>
+ <div class="floating-element"></div>
+ </div>
+
+ <!-- ============================================
+ HEADER
+ ============================================ -->
+ <header class="modern-header" role="banner">
+ <div class="header-container">
+ <a href="../index.html" class="logo-container" aria-label="Soy Patrimonio - Inicio">
+ <div class="logo-icon" aria-hidden="true">
+ <i class="fas fa-landmark"></i>
+ </div>
+ <!-- Cambiar aquí el título por imagen -->
+ <!-- <img src="assets/img/header.png" alt="Soy Patrimonio Logo" class="logo-img"> -->
+ <div class="logo-text">
+ <h1>SOY PATRIMONIO</h1>
+ <span>Sogamoso - Descubre, Aprende y Protege</span>
+ </div>
+ </a>
+
+ <nav class="nav-container" aria-label="Navegación principal">
+ <ul class="nav-menu" role="menubar">
+ <li class="nav-item" role="none">
+ <a href="../index.html" class="nav-link" role="menuitem">
+ <i class="fas fa-home"></i> Inicio
+ </a>
+ </li>
+ <li class="nav-item" role="none">
+ <a href="mapa-historico.html" class="nav-link" role="menuitem">
+ <i class="fas fa-map-marked-alt"></i> Mapa Histórico
+ </a>
+ </li>
+ <li class="nav-item" role="none" aria-haspopup="true">
+ <a href="rincon-estudiantil.html" class="nav-link" role="menuitem" aria-expanded="false">
+ <i class="fas fa-graduation-cap"></i>
+ Rincón Estudiantil
+ <i class="fas fa-chevron-down" aria-hidden="true"></i>
+ </a>
+ <div class="submenu" role="menu">
+ <a href="san-martin-menu.html" class="submenu-link" role="menuitem">
+ <i class="fas fa-university" aria-hidden="true"></i>
+ San Martín de Tours
+ </a>
+ <a href="sugamuxi-menu.html" class="submenu-link" role="menuitem">
+ <i class="fas fa-school" aria-hidden="true"></i>
+ Colegio Sugamuxi
+ </a>
+
+ <a href="inceandes-menu.html" class="submenu-link" role="menuitem">
+ <i class="fas fa-graduation-cap" aria-hidden="true"></i>
+ Colegio Inceandes
+ </a>
+ <!-- FIN: Submenú Incandes de tercer nivel -->
+ </div>
+ </li>
+ <li class="nav-item" role="none">
+ <a href="Explorando -ciudad.html" class="nav-link active" role="menuitem">
+ <i class="fas fa-city"></i> Explorando la Ciudad
+ </a>
+ </li>
+ <li class="nav-item" role="none">
+ <a href="producion_cientifica.html" class="nav-link" role="menuitem">
+ <i class="fas fa-flask"></i> Producción Científica
+ </a>
+ </li>
+ <li class="nav-item nav-auth" id="navAuthContainer">
+ <!-- Botón dinámico insertado por auth-ui.js -->
+ </li>
+ </ul>
+ </nav>
+
+ <button class="mobile-menu-toggle" aria-label="Abrir menú" aria-expanded="false">
+ <i class="fas fa-bars" aria-hidden="true"></i>
+ <i class="fas fa-times" aria-hidden="true"></i>
+ </button>
+ </div>
+ </header>
+
+ <!-- ============================================
+ HERO — Estilo consistente con el sitio
+ ============================================ -->
+ <section class="hero-section" aria-labelledby="hero-title" style="background-image: url(&apos;/imagenes/soguis2.png?v=hero20&apos;); background-size: cover; background-position: 25% center; background-repeat: no-repeat; background-color: #2c3e50; display: flex; align-items: center; justify-content: center; min-height: 80vh; padding: 100px 20px 60px; text-align: center; color: white; position: relative;">
+ <div class="hero-content" style="max-width: 900px; width: 100%; margin: 0 auto; padding: 50px 40px; background: rgba(44, 62, 80, 0.85); border-radius: 20px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 20px 60px rgba(0,0,0,0.4);">
+ <div class="hero-icon">
+ <i class="fas fa-city"></i>
+ </div>
+ <h1 id="hero-title" class="hero-title">EXPLORANDO LA CIUDAD</h1>
+ <p class="hero-subtitle">
+ Descubre los sitios históricos, rutas culturales y rincones patrimoniales de Sogamoso
+ a través de recorridos temáticos que te conectan con la historia viva de nuestra ciudad.
+ </p>
+ <a href="#timeline" class="cta-button">
+ <i class="fas fa-compass" aria-hidden="true"></i>
+ EXPLORAR LÍNEA DE TIEMPO
+ </a>
+ </div>
+
+ <div class="scroll-indicator">
+ <div class="mouse">
+ <div class="wheel"></div>
+ </div>
+ <div class="arrow">
+ <span class="span-arrow"></span>
+ <span class="span-arrow"></span>
+ <span class="span-arrow"></span>
+ </div>
+ </div>
+ </section>
+
+ <!-- Categorias de exploracion -->
+ <section class="categorias-exploracion" style="background:#f5f0e8;padding:2.5rem 1.25rem;border-bottom:1px solid rgba(201,162,39,.2);">
+ <div style="max-width:1100px;margin:0 auto;">
+ <h2 style="text-align:center;font-family:'Cormorant Garamond',serif;color:#1a1a2e;font-size:1.8rem;margin:0 0 1.5rem;font-weight:600;">Explora por categoria</h2>
+ <div style="display:flex;flex-wrap:wrap;gap:1rem;justify-content:center;">
+ <a href="#timeline" class="categoria-chip" style="display:inline-flex;align-items:center;gap:.5rem;background:#1a1a2e;color:#f5f0e8;padding:.7rem 1.3rem;border-radius:30px;text-decoration:none;font-family:'Outfit',sans-serif;font-weight:500;font-size:.9rem;transition:all .2s;">
+ <i class="fas fa-university"></i> Monumentos
+ </a>
+ <a href="#timeline" class="categoria-chip" style="display:inline-flex;align-items:center;gap:.5rem;background:#fff;color:#1a1a2e;border:1.5px solid #1a1a2e;padding:.7rem 1.3rem;border-radius:30px;text-decoration:none;font-family:'Outfit',sans-serif;font-weight:500;font-size:.9rem;transition:all .2s;">
+ <i class="fas fa-tree"></i> Parques
+ </a>
+ <a href="#timeline" class="categoria-chip" style="display:inline-flex;align-items:center;gap:.5rem;background:#fff;color:#1a1a2e;border:1.5px solid #1a1a2e;padding:.7rem 1.3rem;border-radius:30px;text-decoration:none;font-family:'Outfit',sans-serif;font-weight:500;font-size:.9rem;transition:all .2s;">
+ <i class="fas fa-church"></i> Iglesias
+ </a>
+ <a href="#timeline" class="categoria-chip" style="display:inline-flex;align-items:center;gap:.5rem;background:#fff;color:#1a1a2e;border:1.5px solid #1a1a2e;padding:.7rem 1.3rem;border-radius:30px;text-decoration:none;font-family:'Outfit',sans-serif;font-weight:500;font-size:.9rem;transition:all .2s;">
+ <i class="fas fa-landmark"></i> Museos
+ </a>
+ <a href="#timeline" class="categoria-chip" style="display:inline-flex;align-items:center;gap:.5rem;background:#fff;color:#1a1a2e;border:1.5px solid #1a1a2e;padding:.7rem 1.3rem;border-radius:30px;text-decoration:none;font-family:'Outfit',sans-serif;font-weight:500;font-size:.9rem;transition:all .2s;">
+ <i class="fas fa-route"></i> Rutas
+ </a>
+ </div>
+ </div>
+ </section>
+
+ <!-- ============================================
+ LINEA DE TIEMPO - Contenido principal
+ Estructura vertical con eventos alternados (izquierda/derecha)
+ 
+ PARA AGREGAR NUEVOS EVENTOS:
+ Copia uno de los bloques <article class="timeline-event"> y modifica:
+ - data-year: el año del evento
+ - <h3>: título del evento
+ - <p>: descripción
+ - <img src="...">: imagen del evento (coloca nuevas imágenes en /imagenes/)
+ ============================================ -->
+ <main>
+ <section class="timeline-section" id="timeline" aria-labelledby="timeline-title">
+ <div class="timeline-container">
+ <h2 id="timeline-title" class="section-title">
+ <i class="fas fa-clock" aria-hidden="true"></i>
+ Línea de Tiempo — Visitas Patrimoniales
+ </h2>
+ <p class="section-subtitle">
+ Cada estación representa un momento especial en nuestro recorrido por los
+ lugares más emblemáticos de Sogamoso.
+ </p>
+
+ <!-- Línea central de la timeline -->
+ <div class="timeline" role="list" aria-label="Línea de tiempo de visitas">
+
+ <!-- Estación 1 — 8 sept 2025: Inicio del recorrido -->
+ <article class="timeline-event" data-year="08 sept" role="listitem">
+ <div class="timeline-marker" aria-hidden="true">
+ <i class="fas fa-walking"></i>
+ </div>
+ <div class="timeline-card">
+ <div class="timeline-year-badge">8 de septiembre — Inicio</div>
+ <div class="timeline-body">
+ <div class="timeline-text">
+ <h3>Saliendo del Cole — Inicio del Recorrido</h3>
+ <p>
+ Los estudiantes inician su recorrido patrimonial.
+ Es el comienzo de una aventura, convirtiendo las calles
+ de Sogamoso en un aula viva y abierta.
+ </p>
+ </div>
+ <div class="timeline-media">
+ <img src="/imagenes/explorando-ciudad/01-inicio.jpg"
+ alt="Estudiantes reunidos al inicio del recorrido patrimonial" loading="lazy">
+ </div>
+ </div>
+ </div>
+ </article>
+
+ <!-- Estación 2 — 11 sept 2025: Catedral San Martín -->
+ <article class="timeline-event" data-year="11 sept" role="listitem">
+ <div class="timeline-marker" aria-hidden="true">
+ <i class="fas fa-church"></i>
+ </div>
+ <div class="timeline-card">
+ <div class="timeline-year-badge">11 de septiembre — Catedral</div>
+ <div class="timeline-body">
+ <div class="timeline-text">
+ <h3>Catedral San Martín de Tours — Primera Estación</h3>
+ <p>
+ Primer alto en la plaza principal frente a la Catedral.
+ Los estudiantes escuchan los relatos que conectan la
+ arquitectura religiosa con la historia de Sogamoso.
+ </p>
+ </div>
+ <div class="timeline-media">
+ <img src="/imagenes/explorando-ciudad/02-catedral.jpg"
+ alt="Estudiantes frente a la Catedral San Martín de Tours en Sogamoso" loading="lazy">
+ </div>
+ </div>
+ </div>
+ </article>
+
+ <!-- Estación 3 — 11 sept 2025: Calles del centro -->
+ <article class="timeline-event" data-year="11 sept" role="listitem">
+ <div class="timeline-marker" aria-hidden="true">
+ <i class="fas fa-road"></i>
+ </div>
+ <div class="timeline-card">
+ <div class="timeline-year-badge">11 de septiembre — Centro</div>
+ <div class="timeline-body">
+ <div class="timeline-text">
+ <h3>Calles del Centro — Recorriendo el Patrimonio Urbano</h3>
+ <p>
+ El grupo recorre las calles del centro histórico, descubriendo
+ murales, fachadas y rincones que cuentan la identidad cotidiana
+ de la ciudad.
+ </p>
+ </div>
+ <div class="timeline-media">
+ <img src="/imagenes/explorando-ciudad/03-calles-centro.jpg"
+ alt="Estudiantes recorriendo las calles del centro de Sogamoso" loading="lazy">
+ </div>
+ </div>
+ </div>
+ </article>
+
+ <!-- Estación 4 — 11 sept 2025: Monumento Sol y Acero -->
+ <article class="timeline-event" data-year="11 sept" role="listitem">
+ <div class="timeline-marker" aria-hidden="true">
+ <i class="fas fa-sun"></i>
+ </div>
+ <div class="timeline-card">
+ <div class="timeline-year-badge">11 de septiembre — Sol y Acero</div>
+ <div class="timeline-body">
+ <div class="timeline-text">
+ <h3>Monumento Sol y Acero — Símbolo de Sogamoso</h3>
+ <p>
+ Encuentro alrededor del monumento "Sol y Acero", emblema de la
+ fusión entre el legado muisca y la vocación industrial de la
+ ciudad. Un punto clave para entender la identidad sogamoseña.
+ </p>
+ </div>
+ <div class="timeline-media">
+ <img src="/imagenes/explorando-ciudad/04-sol-y-acero.jpg"
+ alt="Estudiantes reunidos frente al monumento Sol y Acero" loading="lazy">
+ </div>
+ </div>
+ </div>
+ </article>
+
+ <!-- Estación 5 — 11 sept 2025: Recorrido por barrios -->
+ <article class="timeline-event" data-year="11 sept" role="listitem">
+ <div class="timeline-marker" aria-hidden="true">
+ <i class="fas fa-users"></i>
+ </div>
+ <div class="timeline-card">
+ <div class="timeline-year-badge">11 de septiembre — En Ruta</div>
+ <div class="timeline-body">
+ <div class="timeline-text">
+ <h3>En Ruta — Conociendo los Barrios</h3>
+ <p>
+ El grupo avanza por los barrios tradicionales, observando la
+ arquitectura popular y la vida cotidiana que también es
+ patrimonio vivo de Sogamoso.
+ </p>
+ </div>
+ <div class="timeline-media">
+ <img src="/imagenes/explorando-ciudad/05-recorrido-calle.jpg"
+ alt="Estudiantes recorriendo barrios tradicionales de Sogamoso" loading="lazy">
+ </div>
+ </div>
+ </div>
+ </article>
+
+ <!-- Estación 6 — 11 sept 2025: Arco patrimonial -->
+ <article class="timeline-event" data-year="11 sept" role="listitem">
+ <div class="timeline-marker" aria-hidden="true">
+ <i class="fas fa-archway"></i>
+ </div>
+ <div class="timeline-card">
+ <div class="timeline-year-badge">11 de septiembre — Arco Histórico</div>
+ <div class="timeline-body">
+ <div class="timeline-text">
+ <h3>Arco Histórico — Huellas del Pasado</h3>
+ <p>
+ Visita a uno de los arcos patrimoniales restaurados. Esta
+ estructura conserva la memoria arquitectónica del Sogamoso
+ antiguo y conecta a los estudiantes con su historia material.
+ </p>
+ </div>
+ <div class="timeline-media">
+ <img src="/imagenes/explorando-ciudad/06-arco-patrimonial.jpg"
+ alt="Arco patrimonial restaurado en Sogamoso" loading="lazy">
+ </div>
+ </div>
+ </div>
+ </article>
+
+ <!-- Estación 7 — 11 sept 2025: Parque y monumento -->
+ <article class="timeline-event" data-year="11 sept" role="listitem">
+ <div class="timeline-marker" aria-hidden="true">
+ <i class="fas fa-tree"></i>
+ </div>
+ <div class="timeline-card">
+ <div class="timeline-year-badge">11 de septiembre — Parque</div>
+ <div class="timeline-body">
+ <div class="timeline-text">
+ <h3>Parque con Monumento — Espacio Público y Memoria</h3>
+ <p>
+ Llegada a un parque emblemático donde los estudiantes
+ aprovechan el espacio público para descansar, jugar y
+ reflexionar sobre el monumento que lo preside.
+ </p>
+ </div>
+ <div class="timeline-media">
+ <img src="/imagenes/explorando-ciudad/07-parque-monumento.jpg"
+ alt="Estudiantes en el parque junto a un monumento de Sogamoso" loading="lazy">
+ </div>
+ </div>
+ </div>
+ </article>
+
+ <!-- Estación 8 — 16 sept 2025: Mural Muisca -->
+ <article class="timeline-event" data-year="16 sept" role="listitem">
+ <div class="timeline-marker" aria-hidden="true">
+ <i class="fas fa-palette"></i>
+ </div>
+ <div class="timeline-card">
+ <div class="timeline-year-badge">16 de septiembre — Mural Muisca</div>
+ <div class="timeline-body">
+ <div class="timeline-text">
+ <h3>Mural Muisca — Raíces Ancestrales</h3>
+ <p>
+ El recorrido continúa frente a un mural que representa el
+ legado del pueblo Muisca. Los estudiantes reciben la
+ explicación de las escenas y los símbolos que mantienen
+ viva la herencia indígena de Sogamoso.
+ </p>
+ </div>
+ <div class="timeline-media">
+ <img src="/imagenes/explorando-ciudad/08-mural-muisca.jpg"
+ alt="Estudiantes observando un mural sobre el pueblo Muisca" loading="lazy">
+ </div>
+ </div>
+ </div>
+ </article>
+
+ <!-- Estación 9 — 16 sept 2025: Plaza Sogamoso -->
+ <article class="timeline-event" data-year="16 sept" role="listitem">
+ <div class="timeline-marker" aria-hidden="true">
+ <i class="fas fa-city"></i>
+ </div>
+ <div class="timeline-card">
+ <div class="timeline-year-badge">16 de septiembre — Plaza Sogamoso</div>
+ <div class="timeline-body">
+ <div class="timeline-text">
+ <h3>Plaza de Sogamoso — Corazón de la Ciudad</h3>
+ <p>
+ Última gran estación en la plaza principal, frente al
+ letrero icónico de Sogamoso. Un cierre que reúne al grupo
+ en el lugar más representativo de la ciudad.
+ </p>
+ </div>
+ <div class="timeline-media">
+ <img src="/imagenes/explorando-ciudad/09-plaza-sogamoso.jpg"
+ alt="Estudiantes en la plaza principal de Sogamoso" loading="lazy">
+ </div>
+ </div>
+ </div>
+ </article>
+
+ <!-- Estación final — 30 sept 2025: Regreso al colegio -->
+ <article class="timeline-event" data-year="30 sept" role="listitem">
+ <div class="timeline-marker" aria-hidden="true"
+ style="background: #f39c12; color: #fff; box-shadow: 0 5px 20px rgba(243, 156, 18, 0.4);">
+ <i class="fas fa-flag-checkered"></i>
+ </div>
+ <div class="timeline-card">
+ <div class="timeline-year-badge">30 de septiembre — Cierre</div>
+ <div class="timeline-body">
+ <div class="timeline-text">
+ <h3>De Regreso al Colegio — Cierre del Recorrido</h3>
+ <p>
+ Después de varios días explorando la ciudad, los estudiantes
+ regresan al colegio para compartir lo aprendido. Cada visita
+ deja una nueva generación de guardianes del patrimonio
+ sogamoseño.
+ </p>
+ </div>
+ <div class="timeline-media">
+ <img src="/imagenes/explorando-ciudad/10-colegio.jpg"
+ alt="Estudiantes reunidos en el colegio al cierre del recorrido patrimonial" loading="lazy">
+ </div>
+ </div>
+ </div>
+ </article>
+
+ </div>
+ </div>
+ </section>
+ </main>
+
+ <!-- ============================================
+ FOOTER
+ ============================================ -->
+ <footer class="modern-footer" role="contentinfo">
+ <div class="footer-content">
+ <div class="footer-column">
+ <h3>SOY PATRIMONIO</h3>
+ <p>
+ Plataforma educativa interactiva diseñada para que los niños descubran,
+ valoren y protejan el patrimonio histórico y cultural.
+ </p>
+ <div class="social-links">
+ <a href="https://www.facebook.com/soypatrimonio" class="social-link" aria-label="Facebook"
+ target="_blank" rel="noopener noreferrer">
+ <i class="fab fa-facebook-f" aria-hidden="true"></i>
+ </a>
+ <a href="#" class="social-link" aria-label="YouTube">
+ <i class="fab fa-youtube" aria-hidden="true"></i>
+ </a>
+ </div>
+ </div>
+
+ <div class="footer-column">
+ <h3>Explorar</h3>
+ <ul class="footer-links">
+ <li><a href="../index.html"><i class="fas fa-home"></i> Inicio</a></li>
+ <li><a href="mapa-historico.html"><i class="fas fa-map-marker-alt"></i> Mapa Histórico</a></li>
+ <li><a href="rincon-estudiantil.html"><i class="fas fa-graduation-cap"></i> Rincón Estudiantil</a>
+ </li>
+ <li><a href="Explorando -ciudad.html"><i class="fas fa-city"></i> Explorando la Ciudad</a></li>
+ </ul>
+ </div>
+
+ <div class="footer-column">
+ <h3>Colegios</h3>
+ <ul class="footer-links">
+ <li><a href="san-martin-menu.html"><i class="fas fa-university"></i> San Martín de Tours</a></li>
+ <li><a href="sugamuxi-menu.html"><i class="fas fa-school"></i> Colegio Sugamuxi</a></li>
+ <li><a href="inceandes-menu.html"><i class="fas fa-school"></i> Colegio Inceandes</a></li>
+ <li><a href="producion_cientifica.html"><i class="fas fa-flask"></i> Producción Científica</a></li>
+ </ul>
+ </div>
+
+ <div class="footer-column">
+ <h3>Contacto</h3>
+ <ul class="footer-links">
+ <li><a href="mailto:info@soypatrimonio.org"><i class="fas fa-envelope"></i>
+ info@soypatrimonio.org</a></li>
+ <li><a href="tel:+573001234567"><i class="fas fa-phone"></i> +57 300 123 4567</a></li>
+ <li><a href="#"><i class="fas fa-map-marker-alt"></i> Sogamoso, Boyacá</a></li>
+ </ul>
+ </div>
+ </div>
+
+ <div class="copyright">
+ <p>&copy; 2025 Soy Patrimonio. Todos los derechos reservados.</p>
+ </div>
+ </footer>
+
+ <!-- Scripts -->
+ <script src="../js/auth.js"></script>
+ <script src="../js/ui.js"></script>
+ <script src="../js/global.js"></script>
+ <script src="../js/Explorando ciudad .js"></script>
+</body>
+
+</html>

@@ -1,0 +1,353 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#c9a84c">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Soy Patrimonio">
+    <meta name="description" content="Visor de proyectos de Soy Patrimonio. Explora investigaciones estudiantiles sobre el patrimonio historico y cultural de Sogamoso.">
+    <title>Visualizando Proyecto - Soy Patrimonio</title>
+    <link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css?v=7.2.0">
+    <link rel="icon" href="../imagenes/logo_icon.ico">
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/proyecto-juan-lorenzo.css">
+    <link rel="stylesheet" href="../css/mobile-responsive.css">
+    <style>
+        .loading-overlay {
+            position: fixed;
+            inset: 0;
+            background: var(--verde-oscuro);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.5s;
+        }
+
+        .media-placeholder {
+            width: 100%;
+            height: 450px;
+            background: #163d22;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            color: var(--blanco);
+            margin-bottom: 30px;
+            border: 2px dashed var(--dorado);
+            text-align: center;
+        }
+
+        .doc-viewer {
+            width: 100%;
+            height: 600px;
+            border: none;
+            border-radius: 15px;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loader-content" style="text-align: center;">
+            <i class="fas fa-landmark fa-spin" style="font-size: 3rem; color: var(--accent-color);"></i>
+            <p style="margin-top: 20px; color: white; font-family: 'Playfair Display', serif;">Cargando patrimonio...</p>
+        </div>
+    </div>
+
+    <!-- Mismo Header con Menú Hamburguesa -->
+    <header class="modern-header" role="banner">
+        <div class="header-container">
+            <a href="../index.html" class="logo-container" aria-label="Soy Patrimonio - Inicio">
+                <div class="logo-icon" aria-hidden="true">
+                    <i class="fas fa-landmark"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>SOY PATRIMONIO</h1>
+                    <span>Sogamoso - Descubre, Aprende y Protege</span>
+                </div>
+            </a>
+
+            <button class="mobile-menu-toggle" aria-label="Abrir menú">
+                <i class="fas fa-bars"></i>
+                <i class="fas fa-times"></i>
+            </button>
+
+            <nav class="nav-container">
+                <ul class="nav-menu">
+                    <li class="nav-item"><a href="../index.html" class="nav-link"><i class="fas fa-home"></i> Inicio</a></li>
+                    <li class="nav-item"><a href="mapa-historico.html" class="nav-link"><i class="fas fa-map-marked-alt"></i> Mapa Histórico</a></li>
+                    <li class="nav-item">
+                        <a href="rincon-estudiantil.html" class="nav-link active">
+                            <i class="fas fa-graduation-cap"></i> Rincón Estudiantil <i class="fas fa-chevron-down"></i>
+                        </a>
+                        <div class="submenu">
+                            <a href="san-martin-menu.html" class="submenu-link"><i class="fas fa-university"></i> San Martín de Tours</a>
+                            <a href="sugamuxi-menu.html" class="submenu-link"><i class="fas fa-school"></i> Colegio Sugamuxi</a>
+                            <a href="inceandes-menu.html" class="submenu-link"><i class="fas fa-graduation-cap"></i> Colegio Inceandes</a>
+                        </div>
+                    </li>
+                    <li class="nav-item"><a href="Explorando -ciudad.html" class="nav-link"><i class="fas fa-city"></i> Explorando la Ciudad</a></li>
+                    <li class="nav-item"><a href="producion_cientifica.html" class="nav-link"><i class="fas fa-flask"></i> Producción Científica</a></li>
+                    
+                    <!-- Auth buttons -->
+                    <li class="nav-item nav-auth" role="none" id="navAuthContainer">
+                        <a href="../login.html" class="nav-link nav-btn-login" role="menuitem">
+                            <i class="fas fa-sign-in-alt"></i> Iniciar Sesión
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+
+    <main class="main-content">
+        <!-- Breadcrumb -->
+        <div class="breadcrumb">
+            <a href="../index.html"><i class="fas fa-home"></i> Inicio</a>
+            <i class="fas fa-chevron-right"></i>
+            <a href="rincon-estudiantil.html">Rincón Estudiantil</a>
+            <i class="fas fa-chevron-right"></i>
+            <span id="breadcrumb-school">Colegio</span>
+            <i class="fas fa-chevron-right"></i>
+            <span><i class="fas fa-user-graduate"></i> <span id="breadcrumb-title">Cargando...</span></span>
+        </div>
+
+        <!-- Hero Section -->
+        <div class="proyecto-hero" style="background-image: url(&apos;/imagenes/soguis2.png?v=hero20&apos;); background-size: cover; background-position: 25% center; background-repeat: no-repeat; background-color: #2c3e50; display: flex; align-items: center; justify-content: center; min-height: 50vh; padding: 60px 20px; text-align: center; color: white; position: relative; border-radius: 20px; overflow: hidden; margin-bottom: 30px;">
+            <div class="proyecto-hero-content" style="max-width: 800px; width: 100%; margin: 0 auto; padding: 35px 30px; background: rgba(44, 62, 80, 0.85); border-radius: 20px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 20px 60px rgba(0,0,0,0.4); position: relative; z-index: 2;">
+                <h1 class="proyecto-title" id="project-title">Cargando...</h1>
+                <p class="proyecto-subtitle" id="project-description-short">
+                    Proyecto de investigación histórica sobre patrimonio cultural desarrollado por nuestro estudiante.
+                </p>
+                <div class="proyecto-badges">
+                    <span class="badge">Estudiante Investigador</span>
+                    <span class="badge badge-secondary" id="project-category">Patrimonio</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabla de Contenidos -->
+        <div class="content-card" style="margin-bottom: 40px;">
+            <h2 class="section-title">
+                <i class="fas fa-list-ul"></i> Tabla de Contenidos
+            </h2>
+            <ul style="list-style: none; padding-left: 0; display: flex; flex-direction: column; gap: 12px; margin-left: 10px;">
+                <li><a href="#sobre-el-proyecto" style="text-decoration: none; color: var(--accent-color); font-weight: 600; font-size: 1.1rem; transition: color 0.3s;"><i class="fas fa-chevron-right" style="margin-right: 12px; font-size: 0.8em;"></i>Sobre el Proyecto</a></li>
+                <li><a href="#sobre-el-investigador" style="text-decoration: none; color: var(--accent-color); font-weight: 600; font-size: 1.1rem; transition: color 0.3s;"><i class="fas fa-chevron-right" style="margin-right: 12px; font-size: 0.8em;"></i>Sobre el Investigador</a></li>
+                <li><a href="#media-del-proyecto" style="text-decoration: none; color: var(--accent-color); font-weight: 600; font-size: 1.1rem; transition: color 0.3s;"><i class="fas fa-chevron-right" style="margin-right: 12px; font-size: 0.8em;"></i>Contenido Multimedia</a></li>
+                <li><a href="#seccion-comentarios" style="text-decoration: none; color: var(--accent-color); font-weight: 600; font-size: 1.1rem; transition: color 0.3s;"><i class="fas fa-chevron-right" style="margin-right: 12px; font-size: 0.8em;"></i>Comentarios Generales</a></li>
+            </ul>
+        </div>
+
+        <!-- Content Grid -->
+        <div class="content-grid">
+            <!-- Main Content -->
+            <div class="content-card" id="sobre-el-proyecto">
+                <h2 class="section-title">
+                    <i class="fas fa-info-circle"></i> Sobre el Proyecto
+                </h2>
+                <div id="project-description" style="color: #666; line-height: 1.7; margin-bottom: 20px; font-size: 1.05rem;">
+                    Cargando descripción...
+                </div>
+                
+                <div id="rating-box" style="display: none; margin-top: 30px; background: rgba(200, 169, 110, 0.1); padding: 20px; border-radius: 10px;">
+                    <h3 style="color: var(--primary-color); margin-bottom: 10px;">Valoración del Profesor</h3>
+                    <div style="font-size: 1.5rem; color: #f39c12; margin-bottom: 10px;" id="project-stars"></div>
+                    <p id="profesor-feedback" style="font-style: italic; color: #555;"></p>
+                </div>
+
+                <!-- Comentarios Localizados - Sobre el Proyecto -->
+                <div class="section-comments" style="margin-top: 40px; border-top: 2px dashed #eee; padding-top: 30px;">
+                    <h3 style="font-size: 1.3rem; color: var(--primary-color); margin-bottom: 15px;"><i class="fas fa-comments"></i> Comentarios sobre la descripción</h3>
+                    <div class="listaComentarios-local" id="listaComentarios-sobre-el-proyecto">
+                        <p style="color:#999; font-size: 0.9rem;">Cargando comentarios...</p>
+                    </div>
+                    <div class="comment-form" style="padding: 15px; margin-top: 15px;">
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+                            <input type="text" id="commentNombre-sobre-el-proyecto" placeholder="Tu nombre *" style="padding:8px 12px; border:1px solid #e0e0e0; border-radius:8px; outline:none; width: 100%;">
+                            <input type="email" id="commentEmail-sobre-el-proyecto" placeholder="Tu email (opcional)" style="padding:8px 12px; border:1px solid #e0e0e0; border-radius:8px; outline:none; width: 100%;">
+                        </div>
+                        <textarea id="commentTexto-sobre-el-proyecto" placeholder="Comenta sobre la investigación..." rows="2" style="width:100%; padding:8px 12px; border:1px solid #e0e0e0; border-radius:8px; outline:none; resize:vertical;"></textarea>
+                        <button onclick="enviarComentarioGlobal('sobre-el-proyecto')" class="btn btn-primary" style="margin-top:10px; padding: 8px 20px; font-size: 0.95rem;">Enviar Comentario</button>
+                    </div>
+                    <div id="commentAlerta-sobre-el-proyecto" style="display:none; margin-top:10px; padding:10px; border-radius:8px; font-size:0.85rem;"></div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="content-card" id="sobre-el-investigador">
+                <h2 class="section-title">
+                    <i class="fas fa-user-circle"></i> Sobre el Investigador
+                </h2>
+                <div style="text-align: center; margin-bottom: 30px;">
+                    <div style="width: 150px; height: 150px; background: var(--gradient-primary); 
+                         border-radius: 50%; margin: 0 auto 20px; display: flex; align-items: center; 
+                         justify-content: center; font-size: 4rem; color: white;">
+                        <i class="fas fa-user-graduate"></i>
+                    </div>
+                    <p style="color: var(--accent-color); font-weight: 600; font-size: 1.2rem;" id="project-author">Cargando...</p>
+                    <p style="color: #666; margin-top: 10px; font-size: 0.95rem;">
+                        <i class="fas fa-school"></i> <span id="project-school-detail">Cargando...</span><br>
+                        <i class="fas fa-calendar-alt"></i> Publicado en: <span id="project-date">Cargando...</span>
+                    </p>
+                </div>
+
+                <h3 class="section-title" style="font-size: 1.5rem;">
+                    <i class="fas fa-graduation-cap"></i> Detalles del Proyecto
+                </h3>
+                <ul>
+                    <li><i class="fas fa-chart-line"></i> <strong>Estado:</strong> Finalizado </li>
+                    <li><i class="fas fa-users"></i> <strong>Participantes:</strong> 1</li>
+                </ul>
+
+                <!-- Comentarios Localizados - Sobre el Investigador -->
+                <div class="section-comments" style="margin-top: 40px; border-top: 2px dashed #eee; padding-top: 30px;">
+                    <h3 style="font-size: 1.2rem; color: var(--primary-color); margin-bottom: 15px;"><i class="fas fa-comments"></i> Mensajes para el autor</h3>
+                    <div class="listaComentarios-local" id="listaComentarios-sobre-el-investigador">
+                        <p style="color:#999; font-size: 0.9rem;">Cargando comentarios...</p>
+                    </div>
+                    <div class="comment-form" style="padding: 15px; margin-top: 15px;">
+                        <input type="text" id="commentNombre-sobre-el-investigador" placeholder="Tu nombre *" style="padding:8px 12px; border:1px solid #e0e0e0; border-radius:8px; outline:none; width: 100%; margin-bottom: 10px;">
+                        <textarea id="commentTexto-sobre-el-investigador" placeholder="Escríbele un mensaje al investigador..." rows="2" style="width:100%; padding:8px 12px; border:1px solid #e0e0e0; border-radius:8px; outline:none; resize:vertical;"></textarea>
+                        <button onclick="enviarComentarioGlobal('sobre-el-investigador')" class="btn btn-primary" style="margin-top:10px; padding: 8px 20px; font-size: 0.95rem;">Enviar Mensaje</button>
+                    </div>
+                    <div id="commentAlerta-sobre-el-investigador" style="display:none; margin-top:10px; padding:10px; border-radius:8px; font-size:0.85rem;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Video/Media Section -->
+        <div class="video-section" id="media-del-proyecto">
+            <h2 class="section-title">
+                <i class="fas fa-film"></i> Contenido Multimedia
+            </h2>
+
+            <div id="project-media-container" class="video-container" style="text-align: center; overflow: visible;">
+                <!-- Dinámico -->
+            </div>
+
+            <!-- Comentarios Localizados - Media -->
+            <div class="section-comments" style="margin-top: 40px; border-top: 2px solid #eee; padding-top: 30px;">
+                <h3 style="font-size: 1.4rem; color: var(--primary-color); margin-bottom: 15px;"><i class="fas fa-comments"></i> Comentarios sobre el Material</h3>
+                <div class="listaComentarios-local" id="listaComentarios-media-del-proyecto">
+                    <p style="color:#999; font-size: 0.9rem;">Cargando comentarios...</p>
+                </div>
+                <div class="comment-form" style="padding: 20px; margin-top: 15px;">
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
+                        <input type="text" id="commentNombre-media-del-proyecto" placeholder="Tu nombre *" style="padding:10px 14px; border:2px solid #e0e0e0; border-radius:10px; outline:none; width: 100%;">
+                        <input type="email" id="commentEmail-media-del-proyecto" placeholder="Tu email (opcional)" style="padding:10px 14px; border:2px solid #e0e0e0; border-radius:10px; outline:none; width: 100%;">
+                    </div>
+                    <textarea id="commentTexto-media-del-proyecto" placeholder="¿Qué te pareció este material?..." rows="3" style="width:100%; padding:10px 14px; border:2px solid #e0e0e0; border-radius:10px; outline:none; resize:vertical;"></textarea>
+                    <button onclick="enviarComentarioGlobal('media-del-proyecto')" class="btn btn-primary" style="margin-top:12px;">Opinar sobre esto</button>
+                </div>
+                <div id="commentAlerta-media-del-proyecto" style="display:none; margin-top:10px; padding:10px; border-radius:8px; font-size:0.85rem;"></div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="btn-container">
+            <a href="rincon-estudiantil.html" class="btn btn-primary">
+                <i class="fas fa-arrow-left"></i> Volver a Proyectos
+            </a>
+            <a href="#seccion-comentarios" class="btn btn-secondary">
+                <i class="fas fa-comment"></i> Ver Comentarios
+            </a>
+            <a id="shareBtnVisor" class="btn btn-secondary" style="cursor: pointer;">
+                <i class="fas fa-share-alt"></i> Compartir Proyecto
+            </a>
+        </div>
+
+        <!-- ==================== SECCIÓN COMENTARIOS GENERALES ==================== -->
+        <div class="comments-section" id="seccion-comentarios">
+            <h2 class="section-title">
+                <i class="fas fa-comments"></i> Comentarios Generales
+            </h2>
+
+            <!-- Formulario para visitantes -->
+            <div class="comment-form" id="formularioComentario">
+                <h3 style="font-size:1.1rem; margin-bottom:16px; color:var(--primary-color);">Deja tu comentario</h3>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
+                    <input type="text" id="commentNombre" placeholder="Tu nombre *" 
+                           style="padding:10px 14px; border:2px solid #e0e0e0; border-radius:10px; font-size:0.9rem; outline:none; transition:border-color 0.3s;"
+                           onfocus="this.style.borderColor='var(--accent-color)'" onblur="this.style.borderColor='#e0e0e0'">
+                    <input type="email" id="commentEmail" placeholder="Tu email (opcional)" 
+                           style="padding:10px 14px; border:2px solid #e0e0e0; border-radius:10px; font-size:0.9rem; outline:none; transition:border-color 0.3s;"
+                           onfocus="this.style.borderColor='var(--accent-color)'" onblur="this.style.borderColor='#e0e0e0'">
+                </div>
+                <textarea id="commentTexto" placeholder="Escribe tu comentario sobre este proyecto..." rows="4"
+                          style="width:100%; padding:10px 14px; border:2px solid #e0e0e0; border-radius:10px; font-size:0.9rem; resize:vertical; outline:none; font-family:inherit; transition:border-color 0.3s;"
+                          onfocus="this.style.borderColor='var(--accent-color)'" onblur="this.style.borderColor='#e0e0e0'"></textarea>
+                <button onclick="enviarComentarioGlobal('general')" class="btn btn-primary" style="margin-top:12px; width:auto;">
+                    <i class="fas fa-paper-plane"></i> Enviar Comentario
+                </button>
+                <div id="commentAlerta" style="display:none; margin-top:10px; padding:10px; border-radius:8px; font-size:0.85rem;"></div>
+            </div>
+
+            <!-- Lista de comentarios -->
+            <div id="listaComentarios" style="margin-top:24px;">
+                <p style="color:#999; text-align:center; padding:20px;">Cargando comentarios...</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="modern-footer">
+        <div class="footer-content">
+            <div class="footer-column">
+                <h3>SOY PATRIMONIO</h3>
+                <p>Plataforma educativa interactiva diseñada para que los niños descubran, valoren y protejan el patrimonio histórico y cultural.</p>
+                <div class="social-links">
+                    <a href="#" class="social-link"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+                    <a href="#" class="social-link"><i class="fab fa-youtube"></i></a>
+                    <a href="#" class="social-link"><i class="fab fa-tiktok"></i></a>
+                </div>
+            </div>
+            <div class="footer-column">
+                <h3>Explorar</h3>
+                <ul class="footer-links">
+                    <li><a href="../index.html"><i class="fas fa-home"></i> Inicio</a></li>
+                    <li><a href="mapa-historico.html"><i class="fas fa-map-marker-alt"></i> Mapa Histórico</a></li>
+                    <li><a href="rincon-estudiantil.html"><i class="fas fa-graduation-cap"></i> Rincón Estudiantil</a></li>
+                    <li><a href="Explorando -ciudad.html"><i class="fas fa-city"></i> Explorando la Ciudad</a></li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h3>Colegios</h3>
+                <ul class="footer-links">
+                    <li><a href="san-martin-menu.html"><i class="fas fa-university"></i> San Martín de Tours</a></li>
+                    <li><a href="sugamuxi-menu.html"><i class="fas fa-school"></i> Colegio Sugamuxi</a></li>
+                    <li><a href="inceandes-menu.html"><i class="fas fa-school"></i> Colegio Inceandes</a></li>
+                    <li><a href="producion_cientifica.html"><i class="fas fa-flask"></i> Producción Científica</a></li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h3>Contacto</h3>
+                <ul class="footer-links">
+                    <li><a href="#"><i class="fas fa-envelope"></i> info@soypatrimonio.org</a></li>
+                    <li><a href="#"><i class="fas fa-phone"></i> +57 123 456 7890</a></li>
+                    <li><a href="#"><i class="fas fa-map-marker-alt"></i> Sogamoso, Boyacá</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="copyright">
+            <p>&copy; 2025 Soy Patrimonio. Todos los derechos reservados.</p>
+            <p style="margin-top: 10px; font-size: 0.9rem;">Diseñado con pasión para las futuras generaciones de guardianes del patrimonio.</p>
+        </div>
+    </footer>
+
+    <script src="../js/auth.js"></script>
+    <script src="../js/ui.js"></script>
+    <script src="../js/global.js"></script>
+    <script src="../js/visor-proyecto.js"></script>
+</body>
+
+</html>

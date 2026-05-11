@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="skinS" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#C68642"/>
+      <stop offset="100%" style="stop-color:#8B5A2B"/>
+    </linearGradient>
+    <linearGradient id="hairS" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#1A1A1A"/>
+      <stop offset="100%" style="stop-color:#000000"/>
+    </linearGradient>
+    <linearGradient id="robeS" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#8B6914"/>
+      <stop offset="100%" style="stop-color:#6B4F0F"/>
+    </linearGradient>
+    <radialGradient id="bgS" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" style="stop-color:#FFD700"/>
+      <stop offset="70%" style="stop-color:#FFA500"/>
+      <stop offset="100%" style="stop-color:#FF8C00"/>
+    </radialGradient>
+    <linearGradient id="goldS" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#FFD700"/>
+      <stop offset="50%" style="stop-color:#DAA520"/>
+      <stop offset="100%" style="stop-color:#B8860B"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <circle cx="100" cy="100" r="100" fill="url(#bgS)"/>
+  <g fill="#FFA500" opacity="0.85" filter="url(#glow)">
+    <polygon points="100,2 94,25 106,25"/>
+    <polygon points="100,198 94,175 106,175"/>
+    <polygon points="2,100 25,94 25,106"/>
+    <polygon points="198,100 175,94 175,106"/>
+    <polygon points="22,22 38,35 35,38"/>
+    <polygon points="178,22 162,35 165,38"/>
+    <polygon points="22,178 38,165 35,162"/>
+    <polygon points="178,178 162,165 165,162"/>
+    <polygon points="50,8 48,28 58,25"/>
+    <polygon points="150,8 152,28 142,25"/>
+    <polygon points="8,50 28,48 25,58"/>
+    <polygon points="192,50 172,48 175,58"/>
+    <polygon points="8,150 28,152 25,142"/>
+    <polygon points="192,150 172,152 175,142"/>
+    <polygon points="50,192 48,172 58,175"/>
+    <polygon points="150,192 152,172 142,175"/>
+  </g>
+  <rect x="78" y="122" width="44" height="32" fill="url(#skinS)"/>
+  <path d="M30 200 Q30 150 70 140 L70 155 Q100 168 130 155 L130 140 Q170 150 170 200 Z" fill="url(#robeS)"/>
+  <path d="M70 140 L70 185 Q100 198 130 185 L130 140" fill="#9B7B1A"/>
+  <path d="M70 155 Q100 145 130 155" stroke="url(#goldS)" stroke-width="6" fill="none"/>
+  <rect x="85" y="148" width="30" height="10" rx="3" fill="url(#goldS)"/>
+  <circle cx="78" cy="168" r="10" fill="url(#goldS)" filter="url(#glow)"/>
+  <circle cx="100" cy="162" r="12" fill="url(#goldS)" filter="url(#glow)"/>
+  <circle cx="122" cy="168" r="10" fill="url(#goldS)" filter="url(#glow)"/>
+  <circle cx="100" cy="162" r="6" fill="#FF8C00"/>
+  <ellipse cx="100" cy="86" rx="36" ry="40" fill="url(#skinS)"/>
+  <ellipse cx="64" cy="86" rx="5" ry="7" fill="url(#skinS)"/>
+  <ellipse cx="136" cy="86" rx="5" ry="7" fill="url(#skinS)"/>
+  <circle cx="64" cy="84" r="6" fill="url(#goldS)" filter="url(#glow)"/>
+  <circle cx="136" cy="84" r="6" fill="url(#goldS)" filter="url(#glow)"/>
+  <path d="M64 64 Q64 42 100 35 Q136 42 136 64 Q136 50 100 44 Q64 50 64 64" fill="url(#hairS)"/>
+  <path d="M70 60 Q70 48 100 42 Q130 48 130 60" fill="url(#hairS)"/>
+  <circle cx="100" cy="18" r="20" fill="url(#goldS)" stroke="#B8860B" stroke-width="3" filter="url(#glow)"/>
+  <circle cx="100" cy="18" r="12" fill="#FFD700"/>
+  <circle cx="100" cy="18" r="6" fill="#FF8C00"/>
+  <path d="M100 0 L96 12 L104 12 Z" fill="#FF8C00"/>
+  <path d="M100 36 L96 24 L104 24 Z" fill="#FF8C00"/>
+  <path d="M82 18 L94 14 L94 22 Z" fill="#FF8C00"/>
+  <path d="M118 18 L106 14 L106 22 Z" fill="#FF8C00"/>
+  <path d="M55 28 L100 12 L145 28" fill="url(#goldS)" stroke="#B8860B" stroke-width="2"/>
+  <path d="M60 28 L60 18 L140 18 L140 28" fill="url(#goldS)"/>
+  <circle cx="72" cy="24" r="5" fill="#FF6347"/>
+  <circle cx="128" cy="24" r="5" fill="#3498DB"/>
+  <path d="M78 76 Q88 70 98 76" stroke="#1A1A1A" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M102 76 Q112 70 122 76" stroke="#1A1A1A" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <ellipse cx="88" cy="86" rx="6" ry="4.5" fill="white"/>
+  <ellipse cx="112" cy="86" rx="6" ry="4.5" fill="white"/>
+  <circle cx="88" cy="86" r="3" fill="#1A1A1A"/>
+  <circle cx="112" cy="86" r="3" fill="#1A1A1A"/>
+  <circle cx="89" cy="84" r="1" fill="white"/>
+  <circle cx="113" cy="84" r="1" fill="white"/>
+  <path d="M100 86 L98 96 Q100 100 102 96 Z" fill="#8B5A2B"/>
+  <path d="M92 106 Q100 112 108 106" stroke="#5D3A1A" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M80 100 L84 96" stroke="url(#goldS)" stroke-width="4" stroke-linecap="round"/>
+  <path d="M120 100 L116 96" stroke="url(#goldS)" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="100" cy="106" r="2" fill="url(#goldS)"/>
+</svg>

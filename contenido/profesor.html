@@ -1,0 +1,1923 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#C9A227">
+    <meta name="description"
+        content="Panel de Profesor - Soy Patrimonio. Gestiona estudiantes, proyectos y calificaciones.">
+    <title>Panel Profesor — Soy Patrimonio</title>
+
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" href="/imagenes/logo_icon.ico">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Soy Patrimonio">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Sistema de diseño moderno -->
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="/css/panel-modern.css">
+    <link rel="stylesheet" href="/css/aceptar-trabajos.css">
+    <link rel="stylesheet" href="/css/gamificacion.css">
+    <link rel="stylesheet" href="/css/micro-interactions.css">
+    <link rel="stylesheet" href="/css/panel-animations.css">
+    <link rel="stylesheet" href="/css/mobile-responsive.css">
+    <link rel="stylesheet" href="/css/theme-toggle.css">
+    <link rel="stylesheet" href="/css/panel-profesor-v2.css">
+    <link rel="stylesheet" href="/css/gamificacion-animations.css">
+</head>
+
+<body>
+    <div class="panel-layout">
+
+        <!-- Backdrop móvil -->
+        <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+        <!-- ============================================================
+             SIDEBAR — orden FIJO, idéntico para todas las secciones
+             ============================================================ -->
+        <aside class="sidebar" id="sidebar" role="navigation" aria-label="Navegación principal">
+
+            <div class="sidebar-header">
+                <a href="#dashboard" class="sidebar-brand" data-section="dashboard">
+                    <div class="sidebar-brand-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6" />
+                        </svg>
+                    </div>
+                    <div class="sidebar-brand-text">
+                        <span class="sidebar-brand-name">Soy Patrimonio</span>
+                        <span class="sidebar-brand-tagline">Panel de Gestión</span>
+                    </div>
+                </a>
+            </div>
+
+            <div class="sidebar-user">
+                <div class="sidebar-avatar" id="avatarLetra">P</div>
+                <div class="sidebar-user-info">
+                    <span class="sidebar-user-name" id="nombreUsuario">Cargando...</span>
+                    <span class="sidebar-role-badge">Profesor</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+
+                <div class="nav-section">
+                    <span class="nav-section-title">Principal</span>
+                    <div class="nav-item active" data-section="dashboard" tabindex="0" role="button">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="3" width="7" height="7" rx="1" />
+                            <rect x="14" y="3" width="7" height="7" rx="1" />
+                            <rect x="3" y="14" width="7" height="7" rx="1" />
+                            <rect x="14" y="14" width="7" height="7" rx="1" />
+                        </svg>
+                        Inicio
+                    </div>
+                </div>
+
+                <div class="nav-section">
+                    <span class="nav-section-title">Gestión</span>
+
+                    <div class="nav-item" data-section="estudiantes" tabindex="0" role="button">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                            <circle cx="9" cy="7" r="4" />
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+                        </svg>
+                        Mis Estudiantes
+                        <span class="nav-item-badge" id="badgePendientes" style="display:none;">0</span>
+                    </div>
+
+                    <div class="nav-item" data-section="trabajos" tabindex="0" role="button">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                            <polyline points="14 2 14 8 20 8" />
+                            <line x1="16" y1="13" x2="8" y2="13" />
+                            <line x1="16" y1="17" x2="8" y2="17" />
+                        </svg>
+                        Proyectos
+                        <span class="nav-item-badge" id="badgePendTrab" style="display:none;">0</span>
+                    </div>
+
+                    <div class="nav-item" data-section="calificaciones" tabindex="0" role="button">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon
+                                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                        </svg>
+                        Calificaciones
+                    </div>
+
+                    <a href="/contenido/foros.html" class="nav-item">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                        </svg>
+                        Foros
+                    </a>
+
+                    <div class="nav-item" data-section="eventos" tabindex="0" role="button">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                            <line x1="16" y1="2" x2="16" y2="6"/>
+                            <line x1="8" y1="2" x2="8" y2="6"/>
+                            <line x1="3" y1="10" x2="21" y2="10"/>
+                            <path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/>
+                        </svg>
+                        Eventos
+                        <span class="nav-item-badge" id="badgeEventos" style="display:none;">0</span>
+                    </div>
+
+                    <div class="nav-item" data-section="produccion" tabindex="0" role="button">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M10 2v7.5L4.5 21h15L14 9.5V2" />
+                            <line x1="8" y1="2" x2="16" y2="2" />
+                        </svg>
+                        Produccion Cientifica
+                    </div>
+
+                    <div class="nav-item" data-section="canjes" tabindex="0" role="button">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="20 12 20 22 4 22 4 12"/>
+                            <rect x="2" y="7" width="20" height="5"/>
+                            <line x1="12" y1="22" x2="12" y2="7"/>
+                            <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/>
+                            <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>
+                        </svg>
+                        Canjes
+                        <span class="nav-item-badge" id="badgeCanjes" style="display:none;">0</span>
+                    </div>
+
+                    <div class="nav-item" data-section="gamificacion" tabindex="0" role="button">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="8" r="5"/>
+                            <path d="M3 21v-2a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v2"/>
+                            <path d="M12 3v2"/>
+                            <path d="M12 11v2"/>
+                            <circle cx="12" cy="8" r="2" fill="currentColor"/>
+                        </svg>
+                        Gamificación
+                    </div>
+                </div>
+
+                <div class="nav-section">
+                    <span class="nav-section-title">Cuenta</span>
+                    <div class="nav-item" data-section="perfil" tabindex="0" role="button">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                            <circle cx="12" cy="7" r="4" />
+                        </svg>
+                        Mi Perfil
+                    </div>
+                </div>
+
+                <div class="nav-section" style="margin-top: auto;">
+                    <a href="/index.html" class="nav-item" style="opacity: 0.7;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                            <polyline points="9 22 9 12 15 12 15 22" />
+                        </svg>
+                        Ir al Sitio
+                    </a>
+                </div>
+            </nav>
+
+            <div class="sidebar-theme-toggle">
+                <button class="theme-toggle-btn" data-theme-toggle aria-label="Cambiar tema" type="button">
+                    <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: none;">
+                        <circle cx="12" cy="12" r="5"/>
+                        <line x1="12" y1="1" x2="12" y2="3"/>
+                        <line x1="12" y1="21" x2="12" y2="23"/>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                        <line x1="1" y1="12" x2="3" y2="12"/>
+                        <line x1="21" y1="12" x2="23" y2="12"/>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                    </svg>
+                    <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                    </svg>
+                    <span>Cambiar tema</span>
+                </button>
+            </div>
+
+            <div class="sidebar-footer">
+                <button class="btn-logout" id="btnCerrarSesion" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                        <polyline points="16 17 21 12 16 7" />
+                        <line x1="21" y1="12" x2="9" y2="12" />
+                    </svg>
+                    Cerrar sesión
+                </button>
+            </div>
+        </aside>
+
+        <!-- ============================================================
+             CONTENIDO PRINCIPAL
+             ============================================================ -->
+        <main class="main-content">
+            <section class="hero-section" style="background-image: url(&apos;/imagenes/soguis2.png?v=hero20&apos;); background-size: cover; background-position: 25% center; background-repeat: no-repeat; background-color: #2c3e50; display: flex; align-items: center; justify-content: center; min-height: 35vh; padding: 50px 20px; text-align: center; color: white; position: relative; border-radius: 20px; margin: 20px; overflow: hidden;">
+                <div class="hero-content" style="max-width: 800px; width: 100%; margin: 0 auto; padding: 30px 25px; background: rgba(44, 62, 80, 0.85); border-radius: 20px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 20px 60px rgba(0,0,0,0.4);">
+                    <h1 style="font-size: clamp(1.6rem, 3.5vw, 2.5rem); font-weight: 900; margin: 0 0 10px; background: linear-gradient(to right, #fff, #ffd166); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; line-height: 1.2;">PANEL DEL PROFESOR</h1>
+                    <p style="font-size: clamp(0.95rem, 1.8vw, 1.1rem); margin: 0; opacity: 0.95; line-height: 1.6;">Gestión y seguimiento de proyectos sobre el patrimonio</p>
+                </div>
+            </section>
+
+            <!-- Header Mejorado del Profesor -->
+            <header class="prof-header">
+                <div class="prof-header-left">
+                    <button class="btn-menu-mobile" id="btnMenuMobile" aria-label="Abrir menú" type="button">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="3" y1="12" x2="21" y2="12" />
+                            <line x1="3" y1="6" x2="21" y2="6" />
+                            <line x1="3" y1="18" x2="21" y2="18" />
+                        </svg>
+                    </button>
+                    <div>
+                        <h1 class="prof-header-title" id="pageTitle">Dashboard</h1>
+                        <p class="prof-header-subtitle" id="pageSubtitle">Panel de Gestión</p>
+                    </div>
+                </div>
+
+                <!-- Barra de búsqueda -->
+                <div class="prof-search">
+                    <svg class="prof-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"/>
+                        <path d="M21 21l-4.35-4.35"/>
+                    </svg>
+                    <input type="text" class="prof-search-input" id="profSearchInput" placeholder="Buscar estudiantes, proyectos..." aria-label="Buscar">
+                </div>
+
+                <!-- Acciones del header -->
+                <div class="prof-header-actions">
+                    <!-- Actualizar -->
+                    <button class="prof-action-btn" id="btnRefrescarGlobal" title="Actualizar datos" type="button">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="23 4 23 10 17 10" />
+                            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+                        </svg>
+                    </button>
+
+                    <!-- Notificaciones -->
+                    <button class="prof-action-btn" id="btnProfNotificaciones" title="Notificaciones" type="button">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                        </svg>
+                        <span class="badge" id="profNotifBadge" style="display: none;">0</span>
+                    </button>
+
+                    <!-- Menú de perfil -->
+                    <div class="prof-dropdown" id="profDropdown">
+                        <button class="prof-avatar" id="profAvatar" aria-label="Menú de perfil" aria-expanded="false" type="button">
+                            <span id="profAvatarLetra">P</span>
+                        </button>
+                        <div class="prof-dropdown-menu" role="menu">
+                            <div class="prof-dropdown-item" style="pointer-events: none; opacity: 0.7;">
+                                <span id="profDropdownNombre" style="font-weight: 600;">Profesor</span>
+                            </div>
+                            <div class="prof-dropdown-divider"></div>
+                            <button class="prof-dropdown-item" data-go="perfil" role="menuitem" type="button">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                                    <circle cx="12" cy="7" r="4"/>
+                                </svg>
+                                Mi Perfil
+                            </button>
+                            <button class="prof-dropdown-item" data-go="gamificacion" role="menuitem" type="button">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="8" r="5"/>
+                                    <path d="M3 21v-2a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v2"/>
+                                </svg>
+                                Gamificación
+                            </button>
+                            <div class="prof-dropdown-divider"></div>
+                            <button class="prof-dropdown-item" id="btnCerrarSesionHeader" style="color: var(--color-error, #DC2626);" role="menuitem" type="button">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                                    <polyline points="16 17 21 12 16 7"/>
+                                    <line x1="21" y1="12" x2="9" y2="12"/>
+                                </svg>
+                                Cerrar sesión
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="content-area">
+
+                <!-- ============================================================
+                     SECCIÓN: DASHBOARD
+                     ============================================================ -->
+                <section class="section active" id="sec-dashboard">
+
+                    <!-- Hero del Profesor -->
+                    <div class="prof-hero fade-slide-in">
+                        <div class="prof-hero-content">
+                            <h2 class="prof-hero-greeting" id="profHeroGreeting">¡Bienvenido, Profesor!</h2>
+                            <p class="prof-hero-message">Gestiona tus estudiantes, revisa proyectos pendientes y monitorea el progreso de tu clase.</p>
+                            <div class="prof-hero-date">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                                    <line x1="16" y1="2" x2="16" y2="6"/>
+                                    <line x1="8" y1="2" x2="8" y2="6"/>
+                                    <line x1="3" y1="10" x2="21" y2="10"/>
+                                </svg>
+                                <span id="profHeroDate">Cargando fecha...</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- KPI Cards -->
+                    <div class="kpi-grid">
+                        <div class="kpi-card students fade-slide-in delay-1" data-go="estudiantes" tabindex="0" role="button">
+                            <div class="kpi-header">
+                                <div class="kpi-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                                        <circle cx="9" cy="7" r="4" />
+                                        <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                                        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                                    </svg>
+                                </div>
+                                <span class="kpi-trend up" id="kpiStudentsTrend">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polyline points="18 15 12 9 6 15"/>
+                                    </svg>
+                                    +5%
+                                </span>
+                            </div>
+                            <div class="kpi-value" id="stat-estudiantes">--</div>
+                            <div class="kpi-label">Estudiantes activos</div>
+                        </div>
+
+                        <div class="kpi-card pending fade-slide-in delay-2" data-go="trabajos" tabindex="0" role="button">
+                            <div class="kpi-header">
+                                <div class="kpi-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <circle cx="12" cy="12" r="10" />
+                                        <line x1="12" y1="8" x2="12" y2="12" />
+                                        <line x1="12" y1="16" x2="12.01" y2="16" />
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="kpi-value" id="stat-pendientes">--</div>
+                            <div class="kpi-label">Pendientes de revisión</div>
+                        </div>
+
+                        <div class="kpi-card graded fade-slide-in delay-3" tabindex="0" role="button">
+                            <div class="kpi-header">
+                                <div class="kpi-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polyline points="20 6 9 17 4 12" />
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="kpi-value" id="stat-trabajos">--</div>
+                            <div class="kpi-label">Proyectos calificados</div>
+                        </div>
+
+                        <div class="kpi-card visitors fade-slide-in delay-4" tabindex="0" role="button">
+                            <div class="kpi-header">
+                                <div class="kpi-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                        <circle cx="12" cy="12" r="3" />
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="kpi-value" id="stat-visitantes">--</div>
+                            <div class="kpi-label">Visitantes del sitio</div>
+                        </div>
+
+                        <div class="kpi-card coins fade-slide-in delay-5" tabindex="0" role="button" title="Total de monedas distribuidas a estudiantes">
+                            <div class="kpi-header">
+                                <div class="kpi-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <circle cx="12" cy="12" r="10"/>
+                                        <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/>
+                                        <path d="M12 18V6"/>
+                                    </svg>
+                                </div>
+                                <span class="kpi-trend up" id="kpiCoinsTrend">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polyline points="18 15 12 9 6 15"/>
+                                    </svg>
+                                    Activo
+                                </span>
+                            </div>
+                            <div class="kpi-value" id="stat-monedas">--</div>
+                            <div class="kpi-label">Monedas distribuidas</div>
+                        </div>
+                    </div>
+
+                    <!-- Panel de Acciones Rápidas -->
+                    <div class="quick-actions-panel">
+                        <button class="quick-action-card" data-go="trabajos" type="button">
+                            <div class="quick-action-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="9 11 12 14 22 4" />
+                                    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+                                </svg>
+                            </div>
+                            <span class="quick-action-label">Calificar Proyectos</span>
+                        </button>
+                        <button class="quick-action-card" data-go="eventos" type="button">
+                            <div class="quick-action-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                                    <line x1="16" y1="2" x2="16" y2="6"/>
+                                    <line x1="8" y1="2" x2="8" y2="6"/>
+                                    <line x1="3" y1="10" x2="21" y2="10"/>
+                                    <line x1="12" y1="14" x2="12" y2="18"/>
+                                    <line x1="10" y1="16" x2="14" y2="16"/>
+                                </svg>
+                            </div>
+                            <span class="quick-action-label">Crear Evento</span>
+                        </button>
+                        <button class="quick-action-card" data-go="canjes" type="button">
+                            <div class="quick-action-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="20 12 20 22 4 22 4 12"/>
+                                    <rect x="2" y="7" width="20" height="5"/>
+                                    <line x1="12" y1="22" x2="12" y2="7"/>
+                                </svg>
+                            </div>
+                            <span class="quick-action-label">Ver Canjes</span>
+                        </button>
+                        <a href="/contenido/foros.html" class="quick-action-card">
+                            <div class="quick-action-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                                </svg>
+                            </div>
+                            <span class="quick-action-label">Gestionar Foros</span>
+                        </a>
+                    </div>
+
+                    <!-- Grid de Analytics y Anuncios -->
+                    <div class="dashboard-grid">
+                        <!-- Gráfico de Analytics -->
+                        <div class="analytics-card">
+                            <div class="analytics-header">
+                                <h3 class="analytics-title">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <line x1="18" y1="20" x2="18" y2="10"/>
+                                        <line x1="12" y1="20" x2="12" y2="4"/>
+                                        <line x1="6" y1="20" x2="6" y2="14"/>
+                                    </svg>
+                                    Actividad Semanal
+                                </h3>
+                                <div class="analytics-tabs">
+                                    <button class="analytics-tab active" data-period="week" type="button">Semana</button>
+                                    <button class="analytics-tab" data-period="month" type="button">Mes</button>
+                                </div>
+                            </div>
+                            <div class="analytics-chart">
+                                <canvas id="profActivityChart"></canvas>
+                            </div>
+                            <div class="analytics-legend">
+                                <div class="analytics-legend-item">
+                                    <div class="analytics-legend-dot submissions"></div>
+                                    <span>Entregas</span>
+                                </div>
+                                <div class="analytics-legend-item">
+                                    <div class="analytics-legend-dot grades"></div>
+                                    <span>Calificaciones</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Centro de Anuncios -->
+                        <div class="announcements-card">
+                            <div class="announcements-header">
+                                <h3 class="announcements-title">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                                        <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                                    </svg>
+                                    Actividad Reciente
+                                </h3>
+                            </div>
+                            <div class="announcements-list" id="profAnnouncementsList">
+                                <div class="announcement-item">
+                                    <div class="announcement-icon info">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                            <polyline points="14 2 14 8 20 8"/>
+                                        </svg>
+                                    </div>
+                                    <div class="announcement-content">
+                                        <div class="announcement-text">Nuevo proyecto enviado</div>
+                                        <div class="announcement-meta">Hace 2 horas</div>
+                                    </div>
+                                </div>
+                                <div class="announcement-item">
+                                    <div class="announcement-icon success">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                                            <circle cx="9" cy="7" r="4"/>
+                                            <polyline points="16 11 18 13 22 9"/>
+                                        </svg>
+                                    </div>
+                                    <div class="announcement-content">
+                                        <div class="announcement-text">Nuevo estudiante registrado</div>
+                                        <div class="announcement-meta">Hace 5 horas</div>
+                                    </div>
+                                </div>
+                                <div class="announcement-item">
+                                    <div class="announcement-icon warning">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <polyline points="20 12 20 22 4 22 4 12"/>
+                                            <rect x="2" y="7" width="20" height="5"/>
+                                        </svg>
+                                    </div>
+                                    <div class="announcement-content">
+                                        <div class="announcement-text">Solicitud de canje pendiente</div>
+                                        <div class="announcement-meta">Ayer</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Métricas por Categoría -->
+                    <div class="course-metrics-card">
+                        <div class="course-metrics-header">
+                            <h3 class="course-metrics-title">Proyectos por Categoría</h3>
+                        </div>
+                        <div class="course-metrics-grid" id="categoryMetricsGrid">
+                            <div class="empty-state" style="grid-column:1/-1">Cargando...</div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Últimos Trabajos Enviados</h3>
+                            <button class="btn btn-ghost btn-sm" data-go="trabajos" type="button">Ver todos</button>
+                        </div>
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Estudiante</th>
+                                        <th>Título</th>
+                                        <th>Categoría</th>
+                                        <th>Estado</th>
+                                        <th>Fecha</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tablaUltimosTrabajos">
+                                    <tr>
+                                        <td colspan="5" class="empty-state">Cargando...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ============================================================
+                     SECCIÓN: ESTUDIANTES
+                     (antes aceptar-estudiantes.html)
+                     ============================================================ -->
+                <section class="section" id="sec-estudiantes">
+
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="metric-icon warning">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10" />
+                                    <line x1="12" y1="8" x2="12" y2="12" />
+                                    <line x1="12" y1="16" x2="12.01" y2="16" />
+                                </svg>
+                            </div>
+                            <div class="metric-value" id="stPend">0</div>
+                            <div class="metric-label">Pendientes</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-icon success">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="20 6 9 17 4 12" />
+                                </svg>
+                            </div>
+                            <div class="metric-value" id="stAcep">0</div>
+                            <div class="metric-label">Aceptados</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-icon error">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <line x1="18" y1="6" x2="6" y2="18" />
+                                    <line x1="6" y1="6" x2="18" y2="18" />
+                                </svg>
+                            </div>
+                            <div class="metric-value" id="stRech">0</div>
+                            <div class="metric-label">Rechazados</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-icon primary">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                                    <circle cx="9" cy="7" r="4" />
+                                </svg>
+                            </div>
+                            <div class="metric-value" id="stTotal">0</div>
+                            <div class="metric-label">Total</div>
+                        </div>
+                    </div>
+
+                    <div id="alertaGlobalEst" class="alert hidden"></div>
+
+                    <div class="card mb-6">
+                        <div class="card-header">
+                            <div class="btn-group">
+                                <button class="btn btn-primary btn-sm filtro-est filtro-btn activo" data-filtro="todos"
+                                    type="button">Todos</button>
+                                <button class="btn btn-ghost btn-sm filtro-est filtro-btn" data-filtro="pendiente"
+                                    type="button">
+                                    Pendientes
+                                    <span class="nav-item-badge" id="cntPend"
+                                        style="background:var(--color-warning)">0</span>
+                                </button>
+                                <button class="btn btn-ghost btn-sm filtro-est filtro-btn" data-filtro="aceptado"
+                                    type="button">Aceptados</button>
+                                <button class="btn btn-ghost btn-sm filtro-est filtro-btn" data-filtro="rechazado"
+                                    type="button">Rechazados</button>
+                            </div>
+                            <div class="form-group" style="margin:0; min-width:240px; max-width:320px; flex:1;">
+                                <input type="text" id="inputBuscar" class="form-input"
+                                    placeholder="🔍 Buscar por nombre o colegio...">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Estudiante</th>
+                                        <th>Colegio</th>
+                                        <th>Monedas / XP</th>
+                                        <th>Trabajos</th>
+                                        <th>Fecha de registro</th>
+                                        <th>Estado</th>
+                                        <th class="text-right">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbodyEstudiantes">
+                                    <tr>
+                                        <td colspan="7" class="empty-state">Cargando estudiantes...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ============================================================
+                     SECCIÓN: TRABAJOS (Proyectos)
+                     (antes aceptar-trabajos.html)
+                     ============================================================ -->
+                <section class="section" id="sec-trabajos">
+
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="metric-icon warning">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10" />
+                                    <line x1="12" y1="8" x2="12" y2="12" />
+                                    <line x1="12" y1="16" x2="12.01" y2="16" />
+                                </svg>
+                            </div>
+                            <div class="metric-value" id="stPendT">0</div>
+                            <div class="metric-label">Pendientes</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-icon success">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="20 6 9 17 4 12" />
+                                </svg>
+                            </div>
+                            <div class="metric-value" id="stAcepT">0</div>
+                            <div class="metric-label">Aceptados</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-icon error">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <line x1="18" y1="6" x2="6" y2="18" />
+                                    <line x1="6" y1="6" x2="18" y2="18" />
+                                </svg>
+                            </div>
+                            <div class="metric-value" id="stRechT">0</div>
+                            <div class="metric-label">Rechazados</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-icon primary">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polygon
+                                        points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                                </svg>
+                            </div>
+                            <div class="metric-value" id="stCalif">0</div>
+                            <div class="metric-label">Calificados</div>
+                        </div>
+                    </div>
+
+                    <div id="alertaGlobalTrab" class="alert hidden"></div>
+
+                    <div id="infoColegio" class="alert"
+                        style="display:none; background:var(--color-primary-subtle); border-color:rgba(201,162,39,0.3); color:var(--color-tierra);">
+                    </div>
+
+                    <div class="card mb-6">
+                        <div class="card-header">
+                            <div class="btn-group">
+                                <button class="btn btn-primary btn-sm filtro-trab filtro-btn activo" data-filtro="todos"
+                                    type="button">Todos</button>
+                                <button class="btn btn-ghost btn-sm filtro-trab filtro-btn" data-filtro="pendiente"
+                                    type="button">
+                                    Pendientes
+                                    <span class="nav-item-badge" id="cntPendT"
+                                        style="background:var(--color-warning)">0</span>
+                                </button>
+                                <button class="btn btn-ghost btn-sm filtro-trab filtro-btn" data-filtro="aceptado"
+                                    type="button">Aceptados</button>
+                                <button class="btn btn-ghost btn-sm filtro-trab filtro-btn" data-filtro="rechazado"
+                                    type="button">Rechazados</button>
+                                <button class="btn btn-ghost btn-sm filtro-trab filtro-btn" data-filtro="publicados"
+                                    type="button"
+                                    style="border-color:var(--color-primary); color:var(--color-primary);">
+                                    Mis Publicados
+                                    <span class="nav-item-badge" id="cntPubl"
+                                        style="background:var(--color-primary); color:var(--color-obsidiana);">0</span>
+                                </button>
+                            </div>
+                            <div class="form-group" style="margin:0; min-width:240px; max-width:320px; flex:1;">
+                                <input type="text" id="inputBuscarTrab" class="form-input"
+                                    placeholder="🔍 Buscar por título o estudiante...">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Trabajo</th>
+                                        <th>Estudiante</th>
+                                        <th>Categoría</th>
+                                        <th>Fecha</th>
+                                        <th>Estado</th>
+                                        <th>Estrellas</th>
+                                        <th class="text-right">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbodyTrabajos">
+                                    <tr>
+                                        <td colspan="7" class="empty-state">Cargando trabajos...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ============================================================
+                     SECCIÓN: CALIFICACIONES
+                     ============================================================ -->
+                <section class="section" id="sec-calificaciones">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Historial de Calificaciones</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="empty-state">
+                                <div class="empty-state-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polygon
+                                            points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                                    </svg>
+                                </div>
+                                <h4 class="empty-state-title">Calificaciones centralizadas</h4>
+                                <p class="empty-state-description">Las calificaciones se gestionan desde la sección de
+                                    Proyectos. Ve a "Proyectos" para revisar y calificar trabajos.</p>
+                                <button class="btn btn-primary mt-6" data-go="trabajos" type="button">Ir a
+                                    Proyectos</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ============================================================
+                     SECCIÓN: PRODUCCIÓN CIENTÍFICA
+                     ============================================================ -->
+                <section class="section" id="sec-produccion">
+                    <div class="card mb-6">
+                        <div class="card-header">
+                            <h3 class="card-title" id="tituloFormProduccion">Nueva publicación</h3>
+                        </div>
+                        <div class="card-body">
+                            <div id="alertaProduccion"></div>
+                            <form id="formProduccion" enctype="multipart/form-data">
+                                <input type="hidden" id="produccionId" value="">
+                                <div class="form-group">
+                                    <label class="form-label required" for="prodTitulo">Título</label>
+                                    <input type="text" class="form-input" id="prodTitulo" name="titulo" required
+                                        maxlength="200" placeholder="Ej: Investigación sobre cerámica muisca">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="prodDescripcion">Descripción</label>
+                                    <textarea class="form-textarea" id="prodDescripcion" name="descripcion" rows="4"
+                                        placeholder="Resumen de la publicación, metodología, hallazgos..."></textarea>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="prodImagen">Imagen (opcional)</label>
+                                    <input type="file" class="form-input" id="prodImagen" name="imagen"
+                                        accept="image/*">
+                                    <small style="color: var(--text-muted); font-size: var(--text-xs);">Formatos
+                                        aceptados: JPG, PNG, WEBP. Tamaño máximo recomendado: 5 MB.</small>
+                                </div>
+                                <div class="form-actions"
+                                    style="display:flex; gap:var(--space-3); justify-content:flex-end;">
+                                    <button type="button" class="btn btn-ghost" id="btnCancelarProduccion"
+                                        style="display:none;">Cancelar edición</button>
+                                    <button type="submit" class="btn btn-primary" id="btnGuardarProduccion">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                            width="16" height="16">
+                                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+                                            <polyline points="17 21 17 13 7 13 7 21" />
+                                            <polyline points="7 3 7 8 15 8" />
+                                        </svg>
+                                        Publicar
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Publicaciones existentes</h3>
+                            <button class="btn btn-ghost btn-sm" id="btnRecargarProduccion" type="button">Actualizar
+                                lista</button>
+                        </div>
+                        <div class="card-body" id="listaProduccion">
+                            <div class="empty-state">
+                                <h4 class="empty-state-title">Cargando publicaciones...</h4>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ============================================================
+                     SECCIÓN: CANJES DE RECOMPENSAS
+                     ============================================================ -->
+                <section class="section" id="sec-canjes">
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="metric-icon warning">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <polyline points="12 6 12 12 16 14"/>
+                                </svg>
+                            </div>
+                            <div class="metric-value" id="canjesPendientes">0</div>
+                            <div class="metric-label">Pendientes</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-icon success">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="20 6 9 17 4 12"/>
+                                </svg>
+                            </div>
+                            <div class="metric-value" id="canjesAprobados">0</div>
+                            <div class="metric-label">Aprobados</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-icon primary">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="20 12 20 22 4 22 4 12"/>
+                                    <rect x="2" y="7" width="20" height="5"/>
+                                </svg>
+                            </div>
+                            <div class="metric-value" id="canjesEntregados">0</div>
+                            <div class="metric-label">Entregados</div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Solicitudes de Canje</h3>
+                            <div class="btn-group">
+                                <button class="btn btn-primary btn-sm filtro-canje activo" data-filtro="pendiente">Pendientes</button>
+                                <button class="btn btn-ghost btn-sm filtro-canje" data-filtro="aprobado">Aprobados</button>
+                                <button class="btn btn-ghost btn-sm filtro-canje" data-filtro="entregado">Entregados</button>
+                                <button class="btn btn-ghost btn-sm filtro-canje" data-filtro="todos">Todos</button>
+                            </div>
+                        </div>
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Estudiante</th>
+                                        <th>Recompensa</th>
+                                        <th>Costo</th>
+                                        <th>Fecha</th>
+                                        <th>Estado</th>
+                                        <th class="text-right">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbodyCanjes">
+                                    <tr>
+                                        <td colspan="6" class="empty-state">Cargando solicitudes...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ============================================================
+                     SECCION: EVENTOS
+                     ============================================================ -->
+                <section class="section" id="sec-eventos">
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="metric-icon primary">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                                    <line x1="16" y1="2" x2="16" y2="6"/>
+                                    <line x1="8" y1="2" x2="8" y2="6"/>
+                                    <line x1="3" y1="10" x2="21" y2="10"/>
+                                </svg>
+                            </div>
+                            <div class="metric-value" id="eventosActivos">0</div>
+                            <div class="metric-label">Eventos Activos</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-icon warning">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <polyline points="12 6 12 12 16 14"/>
+                                </svg>
+                            </div>
+                            <div class="metric-value" id="eventosPendientes">0</div>
+                            <div class="metric-label">Pendientes Revision</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-icon success">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="20 6 9 17 4 12"/>
+                                </svg>
+                            </div>
+                            <div class="metric-value" id="eventosCompletados">0</div>
+                            <div class="metric-label">Completados</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-icon error">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/>
+                                    <path d="M12 18V6"/>
+                                </svg>
+                            </div>
+                            <div class="metric-value" id="eventosMonedas">0</div>
+                            <div class="metric-label">Monedas Otorgadas</div>
+                        </div>
+                    </div>
+
+                    <!-- Formulario crear evento -->
+                    <div class="card mb-6">
+                        <div class="card-header">
+                            <h3 class="card-title" id="tituloFormEvento">Crear Nuevo Evento</h3>
+                            <button class="btn btn-ghost btn-sm" id="btnCancelarEvento" style="display:none;" type="button">Cancelar</button>
+                        </div>
+                        <div class="card-body">
+                            <div id="alertaEvento"></div>
+                            <form id="formEvento">
+                                <input type="hidden" id="eventoId" value="">
+                                <div style="display:grid; grid-template-columns: 1fr 1fr; gap: var(--space-4);">
+                                    <div class="form-group">
+                                        <label class="form-label required" for="eventoTitulo">Titulo del Evento</label>
+                                        <input type="text" class="form-input" id="eventoTitulo" name="titulo" required maxlength="200" placeholder="Ej: Visita al Museo Arqueologico">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" for="eventoMaxPart">Max. Participantes (opcional)</label>
+                                        <input type="number" class="form-input" id="eventoMaxPart" name="max_participantes" min="1" placeholder="Sin limite">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="eventoDescripcion">Descripcion</label>
+                                    <textarea class="form-textarea" id="eventoDescripcion" name="descripcion" rows="3" placeholder="Describe el evento y lo que deben hacer los estudiantes para completarlo..."></textarea>
+                                </div>
+                                <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-4);">
+                                    <div class="form-group">
+                                        <label class="form-label required" for="eventoMonedas">Monedas Recompensa</label>
+                                        <input type="number" class="form-input" id="eventoMonedas" name="monedas_recompensa" value="10" min="1" max="1000" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label required" for="eventoPuntos">Puntos Recompensa</label>
+                                        <input type="number" class="form-input" id="eventoPuntos" name="puntos_recompensa" value="5" min="0" max="500" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label required" for="eventoFechaInicio">Fecha Inicio</label>
+                                        <input type="datetime-local" class="form-input" id="eventoFechaInicio" name="fecha_inicio" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label required" for="eventoFechaFin">Fecha Fin</label>
+                                        <input type="datetime-local" class="form-input" id="eventoFechaFin" name="fecha_fin" required>
+                                    </div>
+                                </div>
+                                <!-- ────────────────────────────────────────────────
+                                     SUBIR TRABAJOS / MATERIAL DEL EVENTO
+                                     Este menú solo aparece dentro del formulario de
+                                     crear evento (no se muestra en otras secciones).
+                                     ──────────────────────────────────────────────── -->
+                                <div class="form-group" style="margin-top: var(--space-4); padding: var(--space-4); background: var(--color-primary-subtle); border: 1px dashed var(--border-default); border-radius: var(--radius-md);">
+                                    <label class="form-label" for="eventoArchivo" style="display:flex; align-items:center; gap:8px;">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                            <polyline points="17 8 12 3 7 8"/>
+                                            <line x1="12" y1="3" x2="12" y2="15"/>
+                                        </svg>
+                                        Subir trabajo / material del evento (opcional)
+                                    </label>
+                                    <input type="file" class="form-input" id="eventoArchivo"
+                                           accept=".jpg,.jpeg,.png,.gif,.pdf,.doc,.docx,.ppt,.pptx,.mp4,.mp3,.webm,.ogg,.zip"
+                                           style="padding: 8px;">
+                                    <small style="color: var(--text-muted); font-size: 12px; display:block; margin-top: 4px;">
+                                        Formatos: imagen, PDF, Word, PowerPoint, video, audio o ZIP. Máx 25 MB.
+                                    </small>
+                                    <div id="eventoArchivoActual" style="margin-top: 8px; font-size: 13px; display:none;">
+                                        Archivo actual: <a id="eventoArchivoLink" href="#" target="_blank" rel="noopener"></a>
+                                        <button type="button" class="btn btn-ghost btn-sm" id="btnQuitarArchivoEvento" style="margin-left:8px;">Quitar</button>
+                                    </div>
+                                </div>
+
+                                <div class="form-actions" style="display:flex; gap:var(--space-3); justify-content:flex-end;">
+                                    <button type="submit" class="btn btn-primary" id="btnGuardarEvento">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                                            <line x1="12" y1="5" x2="12" y2="19"/>
+                                            <line x1="5" y1="12" x2="19" y2="12"/>
+                                        </svg>
+                                        Crear Evento
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Lista de eventos -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Mis Eventos</h3>
+                            <div class="btn-group">
+                                <button class="btn btn-primary btn-sm filtro-evento activo" data-filtro="activo">Activos</button>
+                                <button class="btn btn-ghost btn-sm filtro-evento" data-filtro="finalizado">Finalizados</button>
+                                <button class="btn btn-ghost btn-sm filtro-evento" data-filtro="todos">Todos</button>
+                            </div>
+                        </div>
+                        <div class="card-body" id="listaEventos">
+                            <div class="empty-state">
+                                <h4 class="empty-state-title">Cargando eventos...</h4>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Modal revisar participacion evento -->
+                <div class="modal" id="modalEventoParticipante">
+                    <div class="modal-content" style="max-width: 600px;">
+                        <div class="modal-header">
+                            <h3 id="modalEventoParticipanteTitulo">Revisar Participacion</h3>
+                            <button class="modal-close" onclick="cerrarModalEventoParticipante()" type="button">&times;</button>
+                        </div>
+                        <div class="modal-body" id="modalEventoParticipanteBody">
+                            <!-- Contenido dinamico -->
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-ghost" onclick="cerrarModalEventoParticipante()" type="button">Cancelar</button>
+                            <button class="btn btn-danger" id="btnRechazarParticipacion" type="button">Rechazar</button>
+                            <button class="btn btn-success" id="btnAceptarParticipacion" type="button" style="display: inline-flex; align-items: center; gap: 8px;">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" style="flex-shrink: 0;">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/>
+                                    <path d="M12 18V6"/>
+                                </svg>
+                                <span>Aceptar y Dar Recompensa</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============================================================
+                     SECCION: GAMIFICACION
+                     ============================================================ -->
+                <section class="section" id="sec-gamificacion">
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="metric-icon primary">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                                </svg>
+                            </div>
+                            <div class="metric-value" id="gamTotalPuntos">--</div>
+                            <div class="metric-label">Puntos Otorgados</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-icon warning">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/>
+                                    <path d="M12 18V6"/>
+                                </svg>
+                            </div>
+                            <div class="metric-value" id="gamTotalMonedas">--</div>
+                            <div class="metric-label">Monedas en Circulación</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-icon success">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="20 12 20 22 4 22 4 12"/>
+                                    <rect x="2" y="7" width="20" height="5"/>
+                                </svg>
+                            </div>
+                            <div class="metric-value" id="gamRecompensas">--</div>
+                            <div class="metric-label">Recompensas Activas</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-icon error">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <path d="M8 12h8"/>
+                                    <path d="M12 8v8"/>
+                                </svg>
+                            </div>
+                            <div class="metric-value" id="gamAvatares">--</div>
+                            <div class="metric-label">Avatares Disponibles</div>
+                        </div>
+                    </div>
+
+                    <!-- Tabs de gamificación -->
+                    <div class="card mb-6">
+                        <div class="card-header">
+                            <div class="btn-group">
+                                <button class="btn btn-primary btn-sm tab-gam activo" data-tab="config">Configuración</button>
+                                <button class="btn btn-ghost btn-sm tab-gam" data-tab="recompensas">Recompensas</button>
+                                <button class="btn btn-ghost btn-sm tab-gam" data-tab="avatares">Avatares</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Panel: Configuración de Puntos -->
+                    <div class="card gam-panel" id="panel-config">
+                        <div class="card-header">
+                            <h3 class="card-title">Configuración de Puntos y Monedas</h3>
+                            <button class="btn btn-ghost btn-sm" id="btnGuardarConfig" type="button">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                                    <polyline points="17 21 17 13 7 13 7 21"/>
+                                    <polyline points="7 3 7 8 15 8"/>
+                                </svg>
+                                Guardar Cambios
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div id="alertaConfigGam" class="alert hidden"></div>
+
+                            <h4 style="margin-bottom: var(--space-4); color: var(--color-xp); font-size: var(--text-base);">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18" style="vertical-align: middle; margin-right: var(--space-2);">
+                                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                                </svg>
+                                Puntos por Acciones
+                            </h4>
+                            <div class="config-grid" id="configPuntos">
+                                <p style="color: var(--text-muted)">Cargando configuración...</p>
+                            </div>
+
+                            <h4 style="margin: var(--space-6) 0 var(--space-4); color: var(--color-coin); font-size: var(--text-base);">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18" style="vertical-align: middle; margin-right: var(--space-2);">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/>
+                                    <path d="M12 18V6"/>
+                                </svg>
+                                Monedas por Acciones
+                            </h4>
+                            <div class="config-grid" id="configMonedas">
+                                <p style="color: var(--text-muted)">Cargando configuración...</p>
+                            </div>
+
+                            <h4 style="margin: var(--space-6) 0 var(--space-4); color: var(--color-level); font-size: var(--text-base);">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18" style="vertical-align: middle; margin-right: var(--space-2);">
+                                    <path d="M12 20V10"/>
+                                    <path d="M18 20V4"/>
+                                    <path d="M6 20v-4"/>
+                                </svg>
+                                Umbrales de Nivel
+                            </h4>
+                            <div class="config-grid" id="configNiveles">
+                                <p style="color: var(--text-muted)">Cargando configuración...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Panel: Gestión de Recompensas -->
+                    <div class="card gam-panel" id="panel-recompensas" style="display: none;">
+                        <div class="card-header">
+                            <h3 class="card-title">Gestionar Recompensas</h3>
+                            <button class="btn btn-primary btn-sm" id="btnNuevaRecompensa" type="button">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                                    <line x1="12" y1="5" x2="12" y2="19"/>
+                                    <line x1="5" y1="12" x2="19" y2="12"/>
+                                </svg>
+                                Nueva Recompensa
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div id="alertaRecompGam" class="alert hidden"></div>
+                            <div id="listaRecompensasAdmin" class="rewards-admin-grid">
+                                <p style="color: var(--text-muted)">Cargando recompensas...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Panel: Gestión de Avatares -->
+                    <div class="card gam-panel" id="panel-avatares" style="display: none;">
+                        <div class="card-header">
+                            <h3 class="card-title">Gestionar Avatares y Precios</h3>
+                            <button class="btn btn-primary btn-sm" id="btnNuevoAvatar" type="button">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                                    <line x1="12" y1="5" x2="12" y2="19"/>
+                                    <line x1="5" y1="12" x2="19" y2="12"/>
+                                </svg>
+                                Nuevo Avatar
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div id="alertaAvatarGam" class="alert hidden"></div>
+                            <div id="listaAvataresAdmin" class="avatars-admin-grid">
+                                <p style="color: var(--text-muted)">Cargando avatares...</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ============================================================
+                     SECCIÓN: PERFIL
+                     ============================================================ -->
+                <section class="section" id="sec-perfil">
+                    <div class="card" style="max-width: 500px;">
+                        <div class="card-header">
+                            <h3 class="card-title">Información Personal</h3>
+                        </div>
+                        <div class="card-body">
+                            <div id="alertaPerfil"></div>
+                            <div class="form-group">
+                                <label class="form-label required">Nombre</label>
+                                <input type="text" class="form-input" id="perfilNombre" placeholder="Tu nombre">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label required">Apellido</label>
+                                <input type="text" class="form-input" id="perfilApellido" placeholder="Tu apellido">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Teléfono</label>
+                                <input type="text" class="form-input" id="perfilTelefono" disabled
+                                    style="opacity: 0.6;">
+                            </div>
+                            <button class="btn btn-primary" id="btnGuardarPerfil" type="button">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16"
+                                    height="16">
+                                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+                                    <polyline points="17 21 17 13 7 13 7 21" />
+                                    <polyline points="7 3 7 8 15 8" />
+                                </svg>
+                                Guardar cambios
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card" style="max-width: 500px; margin-top: 24px;">
+                        <div class="card-header">
+                            <h3 class="card-title">Código de invitación de profesores</h3>
+                        </div>
+                        <div class="card-body">
+                            <p style="font-size: 13px; color: var(--text-secondary, #666); margin-bottom: 12px;">
+                                Este código es necesario para que otros profesores puedan registrarse.
+                                Compártelo solo con personas autorizadas. Puedes cambiarlo en cualquier momento.
+                            </p>
+                            <div id="alertaCodigoProfe"></div>
+                            <div class="form-group">
+                                <label class="form-label">Código actual</label>
+                                <div style="display: flex; gap: 8px; align-items: stretch;">
+                                    <input type="text" class="form-input" id="codigoProfeInput"
+                                        placeholder="Cargando..." maxlength="60"
+                                        style="letter-spacing: 1px; text-transform: uppercase;"
+                                        autocomplete="off">
+                                    <button class="btn btn-ghost" id="btnCopiarCodigoProfe" type="button"
+                                        title="Copiar al portapapeles" style="white-space: nowrap;">Copiar</button>
+                                </div>
+                                <small style="color: var(--text-muted, #888); font-size: 11px;">
+                                    Entre 6 y 60 caracteres. Solo letras, números, guiones y guion bajo.
+                                </small>
+                            </div>
+                            <button class="btn btn-primary" id="btnGuardarCodigoProfe" type="button">
+                                Guardar nuevo código
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card" style="max-width: 500px; margin-top: 24px;">
+                        <div class="card-header">
+                            <h3 class="card-title">Cambiar contraseña</h3>
+                        </div>
+                        <div class="card-body">
+                            <div id="alertaPasswordProf"></div>
+                            <div class="form-group">
+                                <label class="form-label required">Contraseña actual</label>
+                                <input type="password" inputmode="numeric" maxlength="15" class="form-input" id="passActualProf"
+                                    placeholder="Tu contraseña actual"
+                                    oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label required">Nueva contraseña (7–15 dígitos)</label>
+                                <input type="password" inputmode="numeric" maxlength="15" class="form-input" id="passNuevaProf"
+                                    placeholder="Nueva contraseña"
+                                    oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label required">Confirmar nueva contraseña</label>
+                                <input type="password" inputmode="numeric" maxlength="15" class="form-input" id="passConfirmProf"
+                                    placeholder="Repite la nueva contraseña"
+                                    oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+                            </div>
+                            <button class="btn btn-primary" id="btnCambiarPasswordProf" type="button">
+                                Actualizar contraseña
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <script>
+                    // ── Gestión del código de invitación de profesores ──
+                    (function() {
+                        const input = document.getElementById('codigoProfeInput');
+                        const btnGuardar = document.getElementById('btnGuardarCodigoProfe');
+                        const btnCopiar = document.getElementById('btnCopiarCodigoProfe');
+                        const alerta = document.getElementById('alertaCodigoProfe');
+                        if (!input || !btnGuardar) return;
+
+                        function token() {
+                            return localStorage.getItem('token_profesor') || localStorage.getItem('token') || '';
+                        }
+                        function showAlerta(msg, ok) {
+                            alerta.innerHTML = '<div style="padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:10px;background:' +
+                                (ok ? '#f0faf4;color:#1e6e3a;border:1px solid #a9dfbf' : '#fdf0f0;color:#b03a2e;border:1px solid #f5c6c2') +
+                                '">' + msg + '</div>';
+                            if (ok) setTimeout(() => { alerta.innerHTML = ''; }, 3500);
+                        }
+
+                        async function cargarCodigo() {
+                            try {
+                                const r = await fetch('/api/profesor/codigo', {
+                                    headers: { 'Authorization': 'Bearer ' + token() }
+                                });
+                                const d = await r.json();
+                                if (d && d.ok) {
+                                    input.value = d.codigo || '';
+                                    input.placeholder = 'Sin código definido';
+                                } else {
+                                    input.placeholder = 'No se pudo cargar';
+                                    showAlerta(d?.error || 'No se pudo cargar el código actual.');
+                                }
+                            } catch (e) {
+                                input.placeholder = 'Sin conexión';
+                                showAlerta('Error de conexión al cargar el código.');
+                            }
+                        }
+
+                        btnGuardar.addEventListener('click', async function() {
+                            const nuevo = (input.value || '').trim();
+                            if (nuevo.length < 6) return showAlerta('El código debe tener al menos 6 caracteres.');
+                            if (nuevo.length > 60) return showAlerta('El código no puede superar 60 caracteres.');
+                            if (!/^[A-Za-z0-9_\-]+$/.test(nuevo)) return showAlerta('Solo letras, números, guiones y guion bajo.');
+                            const tk = token();
+                            if (!tk) return showAlerta('Tu sesión expiró. Vuelve a iniciar sesión.');
+                            btnGuardar.disabled = true;
+                            const txt = btnGuardar.textContent;
+                            btnGuardar.textContent = 'Guardando...';
+                            try {
+                                const r = await fetch('/api/profesor/codigo', {
+                                    method: 'POST',
+                                    headers: {
+                                        'Content-Type': 'application/json',
+                                        'Authorization': 'Bearer ' + tk
+                                    },
+                                    body: JSON.stringify({ codigo: nuevo })
+                                });
+                                // Intentar leer el cuerpo como texto primero para no perder
+                                // detalles cuando la respuesta no sea JSON (p. ej. 401/500
+                                // devuelto por un proxy o una respuesta de fallback del SW).
+                                const raw = await r.text();
+                                let d = null;
+                                try { d = raw ? JSON.parse(raw) : null; } catch (_) {}
+
+                                if (d && d.ok) {
+                                    input.value = d.codigo;
+                                    showAlerta('Código actualizado correctamente.', true);
+                                } else if (d && (d.error || d.mensaje)) {
+                                    showAlerta(d.error || d.mensaje);
+                                } else if (r.status === 401) {
+                                    showAlerta('Tu sesión expiró. Vuelve a iniciar sesión.');
+                                } else if (r.status === 403) {
+                                    showAlerta('No tienes permisos para cambiar el código.');
+                                } else {
+                                    console.error('[codigo profesor] respuesta inesperada', r.status, raw);
+                                    showAlerta('No se pudo guardar el código (HTTP ' + r.status + ').');
+                                }
+                            } catch (e) {
+                                console.error('[codigo profesor] error de red:', e);
+                                showAlerta('Error de conexión al guardar: ' + (e?.message || e));
+                            } finally {
+                                btnGuardar.disabled = false;
+                                btnGuardar.textContent = txt;
+                            }
+                        });
+
+                        btnCopiar?.addEventListener('click', async function() {
+                            const v = (input.value || '').trim();
+                            if (!v) return showAlerta('No hay código para copiar.');
+                            try {
+                                await navigator.clipboard.writeText(v);
+                                showAlerta('Código copiado al portapapeles.', true);
+                            } catch (e) {
+                                input.select();
+                                document.execCommand('copy');
+                                showAlerta('Código copiado al portapapeles.', true);
+                            }
+                        });
+
+                        cargarCodigo();
+                    })();
+
+                    (function() {
+                        const btn = document.getElementById('btnCambiarPasswordProf');
+                        if (!btn) return;
+                        btn.addEventListener('click', async function() {
+                            const actual = (document.getElementById('passActualProf').value || '').trim();
+                            const nueva  = (document.getElementById('passNuevaProf').value || '').trim();
+                            const conf   = (document.getElementById('passConfirmProf').value || '').trim();
+                            const alerta = document.getElementById('alertaPasswordProf');
+                            const showAlerta = (msg, ok) => {
+                                alerta.innerHTML = '<div style="padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:10px;background:' +
+                                    (ok ? '#f0faf4;color:#1e6e3a;border:1px solid #a9dfbf' : '#fdf0f0;color:#b03a2e;border:1px solid #f5c6c2') +
+                                    '">' + msg + '</div>';
+                            };
+                            if (!actual || !nueva || !conf) return showAlerta('Completa todos los campos.');
+                            if (!/^\d{7,15}$/.test(nueva)) return showAlerta('La nueva contraseña debe tener entre 7 y 15 dígitos.');
+                            if (nueva !== conf) return showAlerta('La nueva contraseña y su confirmación no coinciden.');
+                            if (actual === nueva) return showAlerta('La nueva contraseña debe ser distinta a la actual.');
+                            let usuario = null;
+                            try {
+                                usuario = JSON.parse(localStorage.getItem('usuario_profesor') || localStorage.getItem('usuario') || 'null');
+                            } catch (e) {}
+                            if (!usuario || !usuario.id) return showAlerta('No se encontró tu sesión. Vuelve a iniciar sesión.');
+                            btn.disabled = true; btn.textContent = 'Actualizando...';
+                            try {
+                                const r = await fetch('/api/password/cambiar', {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({ usuario_id: usuario.id, password_actual: actual, nueva_password: nueva })
+                                });
+                                const d = await r.json();
+                                if (d.ok) {
+                                    showAlerta('Contraseña actualizada correctamente.', true);
+                                    document.getElementById('passActualProf').value = '';
+                                    document.getElementById('passNuevaProf').value = '';
+                                    document.getElementById('passConfirmProf').value = '';
+                                } else {
+                                    showAlerta(d.error || 'No se pudo actualizar la contraseña.');
+                                }
+                            } catch (e) {
+                                showAlerta('Error de conexión con el servidor.');
+                            } finally {
+                                btn.disabled = false; btn.textContent = 'Actualizar contraseña';
+                            }
+                        });
+                    })();
+                </script>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- ============================================================
+         MODAL ÚNICO COMPARTIDO (Estudiantes / Trabajos / Revisión)
+         IDs unificados — los scripts antiguos lo seguirán encontrando.
+         ============================================================ -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal" style="max-width:540px">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitulo">Título</h3>
+            </div>
+            <div class="modal-body" id="modalCuerpo"></div>
+            <div class="modal-footer" id="modalAcciones"></div>
+        </div>
+    </div>
+
+    <!-- Modal para Recompensas -->
+    <div class="modal-overlay" id="modalRecompensa">
+        <div class="modal" style="max-width: 500px;">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalRecompTitulo">Nueva Recompensa</h3>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="recompensaId" value="">
+                <div class="form-group">
+                    <label class="form-label required">Nombre</label>
+                    <input type="text" class="form-input" id="recompNombre" placeholder="Ej: Hora Libre" maxlength="100">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Descripción</label>
+                    <textarea class="form-textarea" id="recompDescripcion" rows="2" placeholder="Descripción de la recompensa"></textarea>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4);">
+                    <div class="form-group">
+                        <label class="form-label">Costo en Puntos</label>
+                        <input type="number" class="form-input" id="recompPuntos" value="0" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Costo en Monedas</label>
+                        <input type="number" class="form-input" id="recompMonedas" value="0" min="0">
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4);">
+                    <div class="form-group">
+                        <label class="form-label">Tipo</label>
+                        <select class="form-input" id="recompTipo">
+                            <option value="academica">Académica</option>
+                            <option value="virtual">Virtual</option>
+                            <option value="insignia">Insignia</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Stock (-1 = ilimitado)</label>
+                        <input type="number" class="form-input" id="recompStock" value="-1" min="-1">
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4);">
+                    <div class="form-group">
+                        <label class="form-label">Ícono (emoji)</label>
+                        <input type="text" class="form-input" id="recompIcono" maxlength="4"
+                               placeholder="Ej: ⏰ 🎬 ⚽ 🛡️ ➕"
+                               style="font-size: 1.4em; text-align: center;">
+                        <small style="color: var(--text-muted); font-size: 11px;">Pega un emoji o usa: clock, film, award, star, gift</small>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Color</label>
+                        <input type="color" class="form-input" id="recompColor" value="#C9A227" style="height: 40px; padding: 4px;">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="cerrarModalRecompensa()" type="button">Cancelar</button>
+                <button class="btn btn-primary" id="btnGuardarRecompensa" type="button">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para Avatares -->
+    <div class="modal-overlay" id="modalAvatar">
+        <div class="modal" style="max-width: 500px;">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalAvatarTitulo">Nuevo Avatar</h3>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="avatarId" value="">
+                <div class="form-group">
+                    <label class="form-label required">Nombre</label>
+                    <input type="text" class="form-input" id="avatarNombre" placeholder="Ej: Explorador" maxlength="100">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Descripción</label>
+                    <input type="text" class="form-input" id="avatarDescripcion" placeholder="Descripción breve" maxlength="255">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Costo en Monedas</label>
+                    <input type="number" class="form-input" id="avatarMonedas" value="0" min="0">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">
+                        <input type="checkbox" id="avatarGratis" style="margin-right: var(--space-2);">
+                        Es gratis para todos
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Imagen del Avatar</label>
+                    <input type="file" class="form-input" id="avatarImagen" accept="image/*">
+                    <small style="color: var(--text-muted); font-size: var(--text-xs);">
+                        Sube una imagen PNG o JPG. Se recomienda 200x200px.
+                    </small>
+                </div>
+                <div id="avatarPreview" style="text-align: center; margin-top: var(--space-3); display: none;">
+                    <img src="" alt="Preview" style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 3px solid var(--color-primary);">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="cerrarModalAvatar()" type="button">Cancelar</button>
+                <button class="btn btn-primary" id="btnGuardarAvatar" type="button">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal específico calificación (compatibilidad con profesor.js si lo usa) -->
+    <div class="modal-overlay" id="modalTrabajo">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTrabTitulo">Revisar trabajo</h3>
+            </div>
+            <div class="modal-body">
+                <p style="color: var(--text-secondary); font-size: var(--text-sm); margin-bottom: var(--space-5);"
+                    id="modalTrabDesc"></p>
+                <div class="form-group">
+                    <label class="form-label">Comentario para el estudiante</label>
+                    <textarea class="form-textarea" id="modalComentario" placeholder="Escribe un comentario..."
+                        rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Calificación (1 a 5)</label>
+                    <div class="rating-stars" id="modalEstrellas">
+                        <button class="rating-star" data-valor="1" type="button" aria-label="1 punto">1</button>
+                        <button class="rating-star" data-valor="2" type="button" aria-label="2 puntos">2</button>
+                        <button class="rating-star" data-valor="3" type="button" aria-label="3 puntos">3</button>
+                        <button class="rating-star" data-valor="4" type="button" aria-label="4 puntos">4</button>
+                        <button class="rating-star" data-valor="5" type="button" aria-label="5 puntos">5</button>
+                    </div>
+                </div>
+                <div id="alertaModal" class="alert hidden"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" id="btnCancelarModal" type="button">Cancelar</button>
+                <button class="btn btn-danger" id="btnRechazar" type="button">Rechazar</button>
+                <button class="btn btn-success" id="btnAceptar" type="button">Aceptar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         SCRIPTS — orden importa
+         1) Dependencias externas (GSAP, confetti)
+         2) Auth y router
+         3) Sistema de temas
+         4) Animaciones y gamificación
+         5) Lógica del panel
+         ============================================================ -->
+    <script src="/js/load-dependencies.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/theme-system.js"></script>
+    <script src="/js/panel-animations.js"></script>
+    <script src="/js/advanced-animations.js"></script>
+    <script src="/js/profesor.js"></script>
+    <!-- Chart.js para gráficos de analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+    (function() {
+        'use strict';
+
+        // Dropdown del perfil
+        const profDropdown = document.getElementById('profDropdown');
+        const profAvatar = document.getElementById('profAvatar');
+
+        if (profAvatar && profDropdown) {
+            profAvatar.addEventListener('click', function(e) {
+                e.stopPropagation();
+                profDropdown.classList.toggle('open');
+                profAvatar.setAttribute('aria-expanded', profDropdown.classList.contains('open'));
+            });
+
+            document.addEventListener('click', function(e) {
+                if (!profDropdown.contains(e.target)) {
+                    profDropdown.classList.remove('open');
+                    profAvatar.setAttribute('aria-expanded', 'false');
+                }
+            });
+
+            // Cerrar sesión desde header dropdown
+            const btnCerrarHeader = document.getElementById('btnCerrarSesionHeader');
+            if (btnCerrarHeader) {
+                btnCerrarHeader.addEventListener('click', function() {
+                    if (typeof cerrarSesion === 'function') {
+                        cerrarSesion();
+                    } else {
+                        localStorage.clear();
+                        window.location.href = '/index.html';
+                    }
+                });
+            }
+        }
+
+        // Actualizar fecha en hero
+        function updateHeroDate() {
+            const dateEl = document.getElementById('profHeroDate');
+            if (dateEl) {
+                const now = new Date();
+                const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                dateEl.textContent = now.toLocaleDateString('es-ES', options);
+            }
+        }
+
+        // Actualizar saludo según hora
+        function updateGreeting() {
+            const greetingEl = document.getElementById('profHeroGreeting');
+            if (greetingEl) {
+                const hora = new Date().getHours();
+                let saludo = 'Bienvenido';
+                if (hora >= 5 && hora < 12) saludo = 'Buenos días';
+                else if (hora >= 12 && hora < 19) saludo = 'Buenas tardes';
+                else saludo = 'Buenas noches';
+
+                const usuario = JSON.parse(localStorage.getItem('usuario_profesor') || localStorage.getItem('usuario') || '{}');
+                const nombre = usuario.nombre || 'Profesor';
+                greetingEl.textContent = `¡${saludo}, ${nombre}!`;
+
+                // Actualizar avatar
+                const avatarLetra = document.getElementById('profAvatarLetra');
+                const dropdownNombre = document.getElementById('profDropdownNombre');
+                if (avatarLetra) avatarLetra.textContent = nombre.charAt(0).toUpperCase();
+                if (dropdownNombre) dropdownNombre.textContent = nombre;
+            }
+        }
+
+        // Inicializar gráfico de actividad
+        function initActivityChart() {
+            const ctx = document.getElementById('profActivityChart');
+            if (!ctx) return;
+
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            const gridColor = isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)';
+            const textColor = isDark ? '#94A3B8' : '#64748B';
+
+            const weekDays = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+            const submissions = [3, 5, 2, 7, 4, 1, 2];
+            const grades = [2, 4, 3, 5, 6, 2, 1];
+
+            if (window.profActivityChart) {
+                window.profActivityChart.destroy();
+            }
+
+            window.profActivityChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: weekDays,
+                    datasets: [
+                        {
+                            label: 'Entregas',
+                            data: submissions,
+                            borderColor: '#C9A227',
+                            backgroundColor: 'rgba(201, 162, 39, 0.1)',
+                            fill: true,
+                            tension: 0.4,
+                            pointRadius: 4,
+                            pointHoverRadius: 6
+                        },
+                        {
+                            label: 'Calificaciones',
+                            data: grades,
+                            borderColor: '#3B82F6',
+                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                            fill: true,
+                            tension: 0.4,
+                            pointRadius: 4,
+                            pointHoverRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: isDark ? '#1E293B' : '#FFFFFF',
+                            titleColor: isDark ? '#F1F5F9' : '#1C1917',
+                            bodyColor: isDark ? '#94A3B8' : '#64748B',
+                            borderColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)',
+                            borderWidth: 1,
+                            padding: 12,
+                            cornerRadius: 8
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                color: textColor,
+                                font: { size: 11 }
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: gridColor
+                            },
+                            ticks: {
+                                color: textColor,
+                                font: { size: 11 },
+                                stepSize: 2
+                            }
+                        }
+                    },
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    }
+                }
+            });
+        }
+
+        // Actualizar KPI de pendientes
+        function updatePendingKPI() {
+            const pendingEl = document.getElementById('stat-pendientes');
+            if (pendingEl && pendingEl.textContent === '--') {
+                // Intentar obtener de otros elementos existentes
+                const badgePend = document.getElementById('cntPendT');
+                if (badgePend) {
+                    pendingEl.textContent = badgePend.textContent || '0';
+                }
+            }
+        }
+
+        // Tabs de analytics
+        const analyticsTabs = document.querySelectorAll('.analytics-tab');
+        analyticsTabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                analyticsTabs.forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                // Aquí se podrían cargar datos diferentes según el período
+            });
+        });
+
+        // Barra de búsqueda
+        const searchInput = document.getElementById('profSearchInput');
+        if (searchInput) {
+            searchInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    const query = this.value.trim().toLowerCase();
+                    if (query) {
+                        // Buscar en estudiantes o trabajos
+                        if (typeof mostrarSeccion === 'function') {
+                            mostrarSeccion('estudiantes');
+                        }
+                        const inputBuscar = document.getElementById('inputBuscar');
+                        if (inputBuscar) {
+                            inputBuscar.value = query;
+                            inputBuscar.dispatchEvent(new Event('input'));
+                        }
+                    }
+                }
+            });
+        }
+
+        // Inicializar cuando DOM esté listo
+        document.addEventListener('DOMContentLoaded', function() {
+            updateHeroDate();
+            updateGreeting();
+            updatePendingKPI();
+
+            // Esperar a Chart.js
+            if (typeof Chart !== 'undefined') {
+                initActivityChart();
+            } else {
+                const checkChart = setInterval(function() {
+                    if (typeof Chart !== 'undefined') {
+                        clearInterval(checkChart);
+                        initActivityChart();
+                    }
+                }, 100);
+            }
+
+            // Escuchar cambios de tema
+            window.addEventListener('themeChanged', function() {
+                setTimeout(initActivityChart, 100);
+            });
+        });
+    })();
+    </script>
+</body>
+
+</html>

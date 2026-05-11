@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="skinM" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#C68642"/>
+      <stop offset="100%" style="stop-color:#A66832"/>
+    </linearGradient>
+    <linearGradient id="hairM" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#1A1A1A"/>
+      <stop offset="100%" style="stop-color:#0D0D0D"/>
+    </linearGradient>
+    <linearGradient id="tunicM" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#8B0000"/>
+      <stop offset="100%" style="stop-color:#5C0000"/>
+    </linearGradient>
+    <radialGradient id="bgM" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" style="stop-color:#9B59B6"/>
+      <stop offset="100%" style="stop-color:#6B3A7D"/>
+    </radialGradient>
+    <linearGradient id="goldM" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#FFD700"/>
+      <stop offset="50%" style="stop-color:#C9A227"/>
+      <stop offset="100%" style="stop-color:#B8860B"/>
+    </linearGradient>
+  </defs>
+  <circle cx="100" cy="100" r="100" fill="url(#bgM)"/>
+  <rect x="78" y="128" width="44" height="30" fill="url(#skinM)"/>
+  <path d="M32 200 Q32 155 70 145 L70 158 Q100 168 130 158 L130 145 Q168 155 168 200 Z" fill="url(#tunicM)"/>
+  <path d="M70 145 L70 180 Q100 190 130 180 L130 145" fill="#A01010"/>
+  <path d="M55 160 L70 165 L70 200 L55 200 Z" fill="url(#tunicM)"/>
+  <path d="M145 160 L130 165 L130 200 L145 200 Z" fill="url(#tunicM)"/>
+  <path d="M70 160 Q100 150 130 160" stroke="url(#goldM)" stroke-width="4" fill="none"/>
+  <circle cx="85" cy="168" r="6" fill="url(#goldM)"/>
+  <circle cx="100" cy="165" r="7" fill="url(#goldM)"/>
+  <circle cx="115" cy="168" r="6" fill="url(#goldM)"/>
+  <ellipse cx="100" cy="90" rx="40" ry="44" fill="url(#skinM)"/>
+  <ellipse cx="60" cy="90" rx="6" ry="9" fill="url(#skinM)"/>
+  <ellipse cx="140" cy="90" rx="6" ry="9" fill="url(#skinM)"/>
+  <circle cx="60" cy="88" r="4" fill="url(#goldM)"/>
+  <circle cx="140" cy="88" r="4" fill="url(#goldM)"/>
+  <path d="M60 68 Q60 42 100 36 Q140 42 140 68 Q140 50 100 44 Q60 50 60 68" fill="url(#hairM)"/>
+  <path d="M65 64 Q65 48 100 42 Q135 48 135 64" fill="url(#hairM)"/>
+  <path d="M65 48 L65 70" stroke="#1A1A1A" stroke-width="3"/>
+  <path d="M135 48 L135 70" stroke="#1A1A1A" stroke-width="3"/>
+  <path d="M42 30 L100 8 L158 30" fill="url(#goldM)" stroke="#B8860B" stroke-width="2"/>
+  <circle cx="100" cy="16" r="8" fill="url(#goldM)" stroke="#B8860B" stroke-width="2"/>
+  <path d="M55 30 L55 22 L145 22 L145 30" fill="url(#goldM)"/>
+  <circle cx="70" cy="26" r="4" fill="#E74C3C"/>
+  <circle cx="130" cy="26" r="4" fill="#3498DB"/>
+  <circle cx="100" cy="24" r="5" fill="#2ECC71"/>
+  <path d="M72 78 Q82 72 92 78" stroke="#1A1A1A" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path d="M108 78 Q118 72 128 78" stroke="#1A1A1A" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <ellipse cx="82" cy="88" rx="8" ry="6" fill="white"/>
+  <ellipse cx="118" cy="88" rx="8" ry="6" fill="white"/>
+  <circle cx="82" cy="88" r="4" fill="#1A1A1A"/>
+  <circle cx="118" cy="88" r="4" fill="#1A1A1A"/>
+  <circle cx="83" cy="86" r="1.5" fill="white"/>
+  <circle cx="119" cy="86" r="1.5" fill="white"/>
+  <path d="M100 88 L98 100 Q100 104 102 100 Z" fill="#A66832"/>
+  <path d="M88 110 Q100 118 112 110" stroke="#6B4423" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M75 105 L78 102" stroke="url(#goldM)" stroke-width="3" stroke-linecap="round"/>
+  <path d="M125 105 L122 102" stroke="url(#goldM)" stroke-width="3" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,607 @@
+/**
+ * js/visor-proyecto.js
+ * Lógica para visualizar cualquier trabajo estudiantil con la interfaz de Juan Lorenzo.
+ */
+
+let TRABAJO_ID = null;
+
+const usuarioLogueado = JSON.parse(
+    localStorage.getItem("usuario") || sessionStorage.getItem("usuario") || "null"
+);
+
+// Estudiante logueado (para detectar autoría y mostrar botón Editar)
+const estudianteLogueado = JSON.parse(
+    localStorage.getItem("usuario_estudiante") ||
+    sessionStorage.getItem("usuario_estudiante") ||
+    "null"
+);
+const tokenEstudiante = localStorage.getItem("token_estudiante") ||
+    sessionStorage.getItem("token_estudiante") ||
+    localStorage.getItem("token") || "";
+
+document.addEventListener('DOMContentLoaded', () => {
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get('id');
+
+    if (!id) {
+        window.location.href = '../index.html';
+        return;
+    }
+
+    TRABAJO_ID = id;
+
+    cargarDetalleProyecto(id);
+    setupMobileMenu();
+    setupShareBtn();
+});
+
+function setupMobileMenu() {
+    const menuToggle = document.querySelector('.mobile-menu-toggle');
+    const navMenu = document.querySelector('.nav-menu');
+
+    if (!menuToggle || !navMenu) return;
+
+    menuToggle.addEventListener('click', () => {
+        const isExpanded = menuToggle.getAttribute('aria-expanded') === 'true';
+        menuToggle.setAttribute('aria-expanded', !isExpanded);
+        navMenu.classList.toggle('show');
+    });
+
+    document.addEventListener('click', (e) => {
+        if (!navMenu.contains(e.target) && !menuToggle.contains(e.target)) {
+            navMenu.classList.remove('show');
+            menuToggle.setAttribute('aria-expanded', 'false');
+        }
+    });
+}
+
+function setupShareBtn() {
+    const shareBtn = document.getElementById('shareBtnVisor');
+    if (shareBtn) {
+        shareBtn.addEventListener('click', async (e) => {
+            e.preventDefault();
+            const shareData = {
+                title: document.title,
+                text: 'Mira este proyecto de investigación cultural',
+                url: window.location.href
+            };
+
+            try {
+                if (navigator.share && navigator.canShare(shareData)) {
+                    await navigator.share(shareData);
+                } else {
+                    await navigator.clipboard.writeText(window.location.href);
+                    mostrarAlertaComment('General', 'Enlace copiado al portapapeles', 'success');
+                }
+            } catch (err) {
+                console.error('Error al compartir:', err);
+            }
+        });
+    }
+}
+
+async function cargarDetalleProyecto(id) {
+    try {
+        const res = await fetch(`/api/trabajo/${id}`);
+        const data = await res.json();
+
+        if (!data.ok) {
+            alert('Error al cargar el proyecto: ' + data.error);
+            window.location.href = 'rincon-estudiantil.html';
+            return;
+        }
+
+        const t = data.trabajo;
+
+        // Inyectar Metadatos
+        document.title = `${t.titulo} - Soy Patrimonio`;
+        document.getElementById('project-title').textContent = t.titulo;
+        
+        const cat = t.categoria || 'Patrimonio';
+        const elsCat = document.querySelectorAll('#project-category');
+        elsCat.forEach(el => el.textContent = cat);
+
+        document.getElementById('project-author').textContent = t.estudiante;
+        
+        const schoolName = t.colegio || 'Institución';
+        document.getElementById('breadcrumb-school').textContent = schoolName;
+        const pSchoolDetail = document.getElementById('project-school-detail');
+        if (pSchoolDetail) pSchoolDetail.textContent = schoolName;
+
+        document.getElementById('breadcrumb-title').textContent = t.titulo;
+        
+        const descText = t.descripcion || 'Sin descripción detallada.';
+        document.getElementById('project-description-short').textContent = descText.substring(0, 150) + (descText.length > 150 ? '...' : '');
+        document.getElementById('project-description').textContent = descText;
+        
+        const date = new Date(t.creado_en).toLocaleDateString('es-CO', { 
+            year: 'numeric', month: 'short', day: 'numeric' 
+        });
+        const pDate = document.getElementById('project-date');
+        if(pDate) pDate.textContent = date;
+
+        // Renderizar Media
+        renderizarMedia(t.archivo_url, t.titulo);
+
+        // Mostrar Estrellas si existen
+        if (t.estrellas > 0) {
+            const starBox = document.getElementById('rating-box');
+            const starContainer = document.getElementById('project-stars');
+            if (starBox && starContainer) {
+                starBox.style.display = 'block';
+                starContainer.innerHTML = ''.repeat(t.estrellas) + ''.repeat(5 - t.estrellas);
+                document.getElementById('profesor-feedback').textContent = t.comentario_prof || '';
+            }
+        }
+
+        // Botón Editar para el autor (solo si está logueado y el trabajo no está aceptado)
+        inyectarBotonEditar(t);
+
+        // Cargar Comentarios
+        cargarComentariosVisor();
+
+        // Ocultar Cargando
+        setTimeout(() => {
+            const overlay = document.getElementById('loadingOverlay');
+            if(overlay) overlay.style.opacity = '0';
+            setTimeout(() => overlay && (overlay.style.display = 'none'), 500);
+        }, 800);
+
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Error de conexión');
+    }
+}
+
+function renderizarMedia(url, titulo) {
+    const container = document.getElementById('project-media-container');
+    if (!container) return;
+
+    if (!url) {
+        container.innerHTML = `
+            <div class="media-placeholder" style="margin: 0 auto;">
+                <i class="fas fa-file-alt" style="font-size: 4rem; color: var(--dorado);"></i>
+                <p>Este proyecto se basa en texto de investigación.</p>
+            </div>
+        `;
+        return;
+    }
+
+    const ext = url.toLowerCase();
+    
+    if (ext.endsWith('.jpg') || ext.endsWith('.jpeg') || ext.endsWith('.png') || ext.endsWith('.gif')) {
+        container.innerHTML = `<img src="${url}" alt="${titulo}" class="main-project-image" style="max-width:100%; border-radius:15px; box-shadow: 0 10px 30px rgba(0,0,0,0.3);">`;
+    } else if (ext.endsWith('.mp4') || ext.endsWith('.webm') || ext.endsWith('.ogg')) {
+        container.innerHTML = `
+            <video class="video-real" controls style="width:100%; max-width:800px; border-radius:15px; margin: 0 auto; display: block; box-shadow: 0 10px 30px rgba(0,0,0,0.3);">
+                <source src="${url}" type="video/${ext.split('.').pop()}">
+                Tu navegador no soporta video.
+            </video>`;
+    } else if (ext.endsWith('.mp3') || ext.endsWith('.wav')) {
+        container.innerHTML = `
+            <div class="media-placeholder" style="margin: 0 auto;">
+                <i class="fas fa-music" style="font-size: 4rem; color: var(--dorado); margin-bottom:20px;"></i>
+                <audio controls style="width:80%;">
+                    <source src="${url}" type="audio/${ext.split('.').pop()}">
+                </audio>
+            </div>`;
+    } else if (ext.endsWith('.pdf')) {
+        container.innerHTML = `<iframe src="${url}" class="doc-viewer" title="Visor PDF"></iframe>`;
+    } else {
+        container.innerHTML = `
+            <div class="media-placeholder" style="margin: 0 auto;">
+                <i class="fas fa-file-download" style="font-size: 4rem; color: var(--dorado); margin-bottom:20px;"></i>
+                <a href="${url}" class="btn btn-secondary" download>Descargar Archivo del Proyecto</a>
+            </div>`;
+    }
+}
+
+// ── COMENTARIOS LOCALIZADOS (Igual a Juan Lorenzo) ────────────
+async function cargarComentariosVisor() {
+    if (!TRABAJO_ID) return;
+    
+    const listaGeneral = document.getElementById('listaComentarios');
+    const listaProyecto = document.getElementById('listaComentarios-sobre-el-proyecto');
+    const listaInvestigador = document.getElementById('listaComentarios-sobre-el-investigador');
+    const listaVideo = document.getElementById('listaComentarios-media-del-proyecto');
+
+    try {
+        const res = await fetch(`/api/comentarios-visitantes?trabajo_id=${TRABAJO_ID}`);
+        const datos = await res.json();
+
+        const emptyMsg = `
+            <div style="text-align:center; padding:20px; color:#999;">
+                <i class="fas fa-comment-slash" style="font-size:2rem; margin-bottom:10px; opacity:0.5;"></i>
+                <p style="font-size: 0.9rem;">Sé el primero en comentar aquí</p>
+            </div>`;
+
+        if (!datos.ok || !datos.comentarios || datos.comentarios.length === 0) {
+            if (listaGeneral) listaGeneral.innerHTML = emptyMsg;
+            if (listaProyecto) listaProyecto.innerHTML = emptyMsg;
+            if (listaInvestigador) listaInvestigador.innerHTML = emptyMsg;
+            if (listaVideo) listaVideo.innerHTML = emptyMsg;
+            return;
+        }
+
+        const sections = {
+            'sobre-el-proyecto': [],
+            'sobre-el-investigador': [],
+            'media-del-proyecto': [],
+            'general': []
+        };
+
+        const regex = /^\[(.*?)\]\s*(.*)$/s;
+        datos.comentarios.forEach(c => {
+            let text = c.comentario;
+            const match = text.match(regex);
+            if (match && match[1]) {
+                const sec = match[1];
+                const commentCopy = { ...c, comentario: match[2] };
+                if (sections[sec]) {
+                    sections[sec].push(commentCopy);
+                } else {
+                    sections['general'].push(c);
+                }
+            } else {
+                sections['general'].push(c);
+            }
+        });
+
+        if (listaGeneral) listaGeneral.innerHTML = sections['general'].length ? sections['general'].map(c => renderComentario(c)).join('') : emptyMsg;
+        if (listaProyecto) listaProyecto.innerHTML = sections['sobre-el-proyecto'].length ? sections['sobre-el-proyecto'].map(c => renderComentario(c)).join('') : emptyMsg;
+        if (listaInvestigador) listaInvestigador.innerHTML = sections['sobre-el-investigador'].length ? sections['sobre-el-investigador'].map(c => renderComentario(c)).join('') : emptyMsg;
+        if (listaVideo) listaVideo.innerHTML = sections['media-del-proyecto'].length ? sections['media-del-proyecto'].map(c => renderComentario(c)).join('') : emptyMsg;
+
+    } catch (e) {
+        console.error('Error cargando comentarios:', e);
+    }
+}
+
+function renderComentario(c) {
+    const avatarColor = c.avatar_color || getRandomColor(c.nombre);
+    const inicial = c.nombre ? c.nombre.charAt(0).toUpperCase() : '?';
+    const tiempoRel = tiempoRelativo(new Date(c.creado_en));
+    const esRespuesta = c.es_respuesta_estudiante;
+
+    let responderBtn = '';
+    if (usuarioLogueado && !esRespuesta) {
+        responderBtn = `
+            <button onclick="responderComentarioAutor('${escapeAttr(c.nombre)}')" 
+                    style="background:none;border:none;color:var(--accent-color, #c8a96e);cursor:pointer;font-size:0.8rem;padding:4px 0;font-weight:500;">
+                <i class="fas fa-reply"></i> Responder
+            </button>`;
+    }
+
+    return `
+    <div class="comment-item" style="display:flex; gap:14px; padding:18px; margin-bottom:12px; 
+                background:${esRespuesta ? 'rgba(200,169,110,0.06)' : '#fff'}; 
+                border-radius:12px; border:1px solid ${esRespuesta ? 'rgba(200,169,110,0.2)' : '#f0f0f0'};
+                ${esRespuesta ? 'margin-left:40px;' : ''}
+                box-shadow: 0 1px 4px rgba(0,0,0,0.04); transition: transform 0.2s;"
+         onmouseenter="this.style.transform='translateY(-1px)'" 
+         onmouseleave="this.style.transform='none'">
+        <div style="width:42px; height:42px; border-radius:50%; background:${avatarColor}; 
+                    display:flex; align-items:center; justify-content:center; color:#fff; 
+                    font-weight:700; font-size:1rem; flex-shrink:0; box-shadow:0 2px 8px rgba(0,0,0,0.12);">
+            ${inicial}
+        </div>
+        <div style="flex:1; min-width:0;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <strong style="color:var(--primary-color, #2c3e50); font-size:0.9rem;">
+                    ${escapeHtml(c.nombre)}
+                    ${esRespuesta ? '<span style="font-size:0.7rem;background:rgba(200,169,110,0.15);color:var(--accent-color,#c8a96e);padding:2px 8px;border-radius:10px;margin-left:6px;">Autor</span>' : ''}
+                </strong>
+                <span style="color:#999; font-size:0.75rem;">
+                    <i class="fas fa-clock" style="margin-right:3px;"></i>${tiempoRel}
+                </span>
+            </div>
+            <p style="color:#555; font-size:0.88rem; line-height:1.6; margin:0; word-break:break-word;">${escapeHtml(c.comentario)}</p>
+            ${responderBtn}
+        </div>
+    </div>`;
+}
+
+// Global para los HTML's onClick
+window.enviarComentarioGlobal = async function(seccion = 'general') {
+    let nombreId, emailId, textoId, alertaId;
+
+    if (seccion === 'general') {
+        nombreId = 'commentNombre';
+        emailId = 'commentEmail';
+        textoId = 'commentTexto';
+        alertaId = 'commentAlerta';
+    } else {
+        nombreId = `commentNombre-${seccion}`;
+        emailId = `commentEmail-${seccion}`;
+        textoId = `commentTexto-${seccion}`;
+        alertaId = `commentAlerta-${seccion}`;
+    }
+
+    const nombreElement = document.getElementById(nombreId);
+    const emailElement = document.getElementById(emailId);
+    const textoElement = document.getElementById(textoId);
+
+    if (!nombreElement || !textoElement) return;
+
+    const nombre = nombreElement.value.trim();
+    const email = emailElement ? emailElement.value.trim() : '';
+    const comentario = textoElement.value.trim();
+
+    if (!nombre) {
+        mostrarAlertaComment(alertaId, 'Por favor ingresa tu nombre', 'error');
+        return;
+    }
+    if (!comentario) {
+        mostrarAlertaComment(alertaId, 'Por favor escribe un comentario', 'error');
+        return;
+    }
+
+    const payloadComentario = seccion === 'general' ? comentario : `[${seccion}] ${comentario}`;
+
+    try {
+        const res = await fetch('/api/comentarios', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                trabajo_id: TRABAJO_ID,
+                nombre,
+                email: email || null,
+                comentario: payloadComentario
+            })
+        });
+        const datos = await res.json();
+
+        if (datos.ok) {
+            mostrarAlertaComment(alertaId, '¡Gracias por tu comentario!', 'success');
+            nombreElement.value = '';
+            if (emailElement) emailElement.value = '';
+            textoElement.value = '';
+            cargarComentariosVisor();
+        } else {
+            mostrarAlertaComment(alertaId, 'Error: ' + (datos.error || 'No se pudo enviar'), 'error');
+        }
+    } catch (e) {
+        mostrarAlertaComment(alertaId, 'Error de conexión con el servidor', 'error');
+    }
+};
+
+window.responderComentarioAutor = async function(nombreVisitante) {
+    const respuesta = prompt(`Responder a ${nombreVisitante}:`);
+    if (!respuesta || !respuesta.trim()) return;
+
+    try {
+        const res = await fetch('/api/comentarios', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                trabajo_id: TRABAJO_ID,
+                nombre: usuarioLogueado.nombre + ' ' + (usuarioLogueado.apellido || ''),
+                comentario: respuesta.trim(),
+                es_respuesta_estudiante: true
+            })
+        });
+        const datos = await res.json();
+        if (datos.ok) {
+            cargarComentariosVisor();
+        } else {
+            alert('Error: ' + (datos.error || 'No se pudo responder'));
+        }
+    } catch (e) {
+        alert('Error de conexión');
+    }
+};
+
+// Utilidades
+function mostrarAlertaComment(alertaId, msg, tipo) {
+    const alerta = document.getElementById(alertaId);
+    if (!alerta && alertaId === 'General') {
+        alert(msg);
+        return;
+    }
+    if (!alerta) return;
+    
+    alerta.textContent = msg;
+    alerta.style.display = 'block';
+    alerta.style.background = tipo === 'success' ? '#f0faf4' : '#fdf0f0';
+    alerta.style.color = tipo === 'success' ? '#1e6e3a' : '#b03a2e';
+    alerta.style.border = tipo === 'success' ? '1px solid #a9dfbf' : '1px solid #f5c6c2';
+    setTimeout(() => { alerta.style.display = 'none'; }, 5000);
+}
+
+function tiempoRelativo(fecha) {
+    const ahora = new Date();
+    const diff = ahora - fecha;
+    const mins = Math.floor(diff / 60000);
+    const hrs = Math.floor(diff / 3600000);
+    const dias = Math.floor(diff / 86400000);
+
+    if (mins < 1) return 'Ahora mismo';
+    if (mins < 60) return `Hace ${mins} min`;
+    if (hrs < 24) return `Hace ${hrs}h`;
+    if (dias < 7) return `Hace ${dias} día${dias > 1 ? 's' : ''}`;
+    return fecha.toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+function getRandomColor(name) {
+    const colores = ['#e74c3c', '#3498db', '#2ecc71', '#f39c12', '#9b59b6', '#1abc9c', '#e67e22', '#2c3e50'];
+    let hash = 0;
+    if (name) {
+        for (let i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
+    }
+    return colores[Math.abs(hash) % colores.length];
+}
+
+function escapeHtml(text) {
+    if (!text) return '';
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+function escapeAttr(text) {
+    if (!text) return '';
+    return text.replace(/'/g, "\\'").replace(/"/g, '\\"');
+}
+
+// ── EDITAR TRABAJO (solo para el autor logueado) ───────────────
+function inyectarBotonEditar(trabajo) {
+    if (!estudianteLogueado) return;
+    if (String(estudianteLogueado.id) !== String(trabajo.estudiante_id)) return;
+    if (trabajo.estado === 'aceptado') return; // Los publicados no se editan
+
+    // Añadir botón Editar en el contenedor de acciones
+    const btnContainer = document.querySelector('.btn-container');
+    if (!btnContainer) return;
+
+    const btnEditar = document.createElement('button');
+    btnEditar.className = 'btn btn-primary';
+    btnEditar.style.cssText = 'background:var(--accent-color,#c8a96e);color:#000;border:none;cursor:pointer;';
+    btnEditar.innerHTML = '<i class="fas fa-edit"></i> Editar mi trabajo';
+    btnEditar.onclick = () => abrirModalEditar(trabajo);
+    btnContainer.insertBefore(btnEditar, btnContainer.firstChild);
+
+    // Inyectar modal de edición en el DOM
+    const modalHtml = `
+    <div id="modalEditarTrabajo" style="position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:9500;
+         display:none;align-items:center;justify-content:center;padding:20px;">
+        <div style="background:#fff;border-radius:18px;padding:2rem;max-width:560px;width:100%;
+                    max-height:88vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.3);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.2rem;">
+                <h3 style="font-family:'Playfair Display',serif;font-size:1.4rem;color:#2c3e50;margin:0;">
+                    Editar Trabajo
+                </h3>
+                <button onclick="cerrarModalEditar()" style="background:none;border:none;font-size:1.4rem;
+                        cursor:pointer;color:#999;line-height:1;"></button>
+            </div>
+            <div id="alertaEditarTrabajo" style="display:none;padding:10px 14px;border-radius:8px;
+                 margin-bottom:14px;font-size:0.85rem;"></div>
+            <div style="margin-bottom:14px;">
+                <label style="font-size:0.82rem;font-weight:600;color:#555;display:block;margin-bottom:5px;">
+                    Título *
+                </label>
+                <input type="text" id="editTrabTitulo"
+                       style="width:100%;padding:9px 12px;border:1.5px solid #ddd;border-radius:8px;
+                              font-size:0.92rem;box-sizing:border-box;outline:none;"
+                       onfocus="this.style.borderColor='#c8a96e'" onblur="this.style.borderColor='#ddd'">
+            </div>
+            <div style="margin-bottom:14px;">
+                <label style="font-size:0.82rem;font-weight:600;color:#555;display:block;margin-bottom:5px;">
+                    Descripción
+                </label>
+                <textarea id="editTrabDescripcion" rows="5"
+                          style="width:100%;padding:9px 12px;border:1.5px solid #ddd;border-radius:8px;
+                                 font-size:0.92rem;resize:vertical;box-sizing:border-box;outline:none;
+                                 font-family:inherit;"
+                          onfocus="this.style.borderColor='#c8a96e'" onblur="this.style.borderColor='#ddd'"></textarea>
+            </div>
+            <div style="margin-bottom:20px;">
+                <label style="font-size:0.82rem;font-weight:600;color:#555;display:block;margin-bottom:5px;">
+                    Categoría
+                </label>
+                <select id="editTrabCategoria"
+                        style="width:100%;padding:9px 12px;border:1.5px solid #ddd;border-radius:8px;
+                               font-size:0.92rem;box-sizing:border-box;background:#fff;">
+                    <option value="">-- Selecciona --</option>
+                    <option value="Historia">Historia</option>
+                    <option value="Cultura">Cultura</option>
+                    <option value="Patrimonio">Patrimonio</option>
+                    <option value="Arte">Arte</option>
+                    <option value="Ciencia">Ciencia</option>
+                    <option value="Geografía">Geografía</option>
+                    <option value="Tradiciones">Tradiciones</option>
+                    <option value="Otro">Otro</option>
+                </select>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:12px;">
+                <button onclick="cerrarModalEditar()"
+                        style="padding:9px 22px;border:1.5px solid #ddd;background:none;border-radius:8px;
+                               cursor:pointer;font-size:0.9rem;">
+                    Cancelar
+                </button>
+                <button onclick="guardarEdicionTrabajo()" id="btnGuardarEdicionTrabajo"
+                        style="padding:9px 22px;background:#c8a96e;color:#000;border:none;border-radius:8px;
+                               cursor:pointer;font-size:0.9rem;font-weight:600;">
+                    Guardar cambios
+                </button>
+            </div>
+        </div>
+    </div>`;
+    document.body.insertAdjacentHTML('beforeend', modalHtml);
+}
+
+let _editTrabajoId = null;
+let _editEstudianteId = null;
+
+function abrirModalEditar(trabajo) {
+    _editTrabajoId = trabajo.id;
+    _editEstudianteId = trabajo.estudiante_id;
+
+    document.getElementById('editTrabTitulo').value = trabajo.titulo || '';
+    document.getElementById('editTrabDescripcion').value = trabajo.descripcion || '';
+    document.getElementById('editTrabCategoria').value = trabajo.categoria || '';
+
+    const alerta = document.getElementById('alertaEditarTrabajo');
+    if (alerta) alerta.style.display = 'none';
+
+    document.getElementById('modalEditarTrabajo').style.display = 'flex';
+}
+
+window.cerrarModalEditar = function () {
+    const modal = document.getElementById('modalEditarTrabajo');
+    if (modal) modal.style.display = 'none';
+};
+
+window.guardarEdicionTrabajo = async function () {
+    const titulo = document.getElementById('editTrabTitulo').value.trim();
+    const descripcion = document.getElementById('editTrabDescripcion').value.trim();
+    const categoria = document.getElementById('editTrabCategoria').value;
+    const alerta = document.getElementById('alertaEditarTrabajo');
+    const btn = document.getElementById('btnGuardarEdicionTrabajo');
+
+    function mostrarAlertaEdit(msg, tipo) {
+        alerta.textContent = msg;
+        alerta.style.display = 'block';
+        alerta.style.background = tipo === 'exito' ? '#f0faf4' : '#fdf0f0';
+        alerta.style.color = tipo === 'exito' ? '#1e6e3a' : '#b03a2e';
+        alerta.style.border = tipo === 'exito' ? '1px solid #a9dfbf' : '1px solid #f5c6c2';
+    }
+
+    if (!titulo) {
+        mostrarAlertaEdit('El título es obligatorio', 'error');
+        return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Guardando...';
+
+    try {
+        const formData = new FormData();
+        formData.append('titulo', titulo);
+        formData.append('descripcion', descripcion);
+        formData.append('categoria', categoria);
+        formData.append('estudiante_id', _editEstudianteId);
+
+        const res = await fetch(`/api/trabajo/${_editTrabajoId}`, {
+            method: 'PUT',
+            headers: { 'Authorization': 'Bearer ' + tokenEstudiante },
+            body: formData
+        });
+
+        const datos = await res.json();
+
+        if (datos.ok) {
+            mostrarAlertaEdit(' Trabajo actualizado correctamente', 'exito');
+            setTimeout(() => {
+                cerrarModalEditar();
+                location.reload();
+            }, 1200);
+        } else {
+            mostrarAlertaEdit('Error: ' + (datos.error || 'No se pudo actualizar'), 'error');
+        }
+    } catch (e) {
+        mostrarAlertaEdit('Error de conexión con el servidor', 'error');
+    } finally {
+        btn.disabled = false;
+        btn.textContent = 'Guardar cambios';
+    }
+};

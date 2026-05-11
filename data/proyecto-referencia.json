@@ -1,0 +1,42 @@
+{
+  "id": "ref-jla-001",
+  "titulo": "La Memoria del Sol: Patrimonio Sagrado de Sogamoso",
+  "autor": "Juan Lorenzo Alcántuz",
+  "estudiante": "Juan Lorenzo Alcántuz",
+  "colegio": "Colegio Inceandes",
+  "colegio_id": 1,
+  "descripcion": "Este proyecto de investigación explora la profunda conexión entre el pueblo Muisca y el culto solar que se desarrolló en Sogamoso, conocida como Suamox o 'Morada del Sol'. A través de un análisis histórico y cultural, documentamos las tradiciones ancestrales, los sitios sagrados y las prácticas rituales que hacían de esta región el centro espiritual más importante de la civilización Muisca.\n\nEl trabajo incluye visitas de campo al Museo Arqueológico de Sogamoso, entrevistas con historiadores locales, y un estudio comparativo de las fuentes coloniales con la tradición oral contemporánea. Se destaca la importancia de preservar estos conocimientos para las futuras generaciones.",
+  "categoria": "Patrimonio Inmaterial",
+  "archivo_url": "/imagenes/proyecto-referencia-portada.jpg",
+  "estado": "aceptado",
+  "estrellas": 5,
+  "comentario_prof": "Excelente trabajo de investigación que demuestra profundo conocimiento y respeto por nuestras raíces culturales. Un modelo a seguir para futuros proyectos.",
+  "creado_en": "2024-03-15T10:00:00.000Z",
+  "revisado_en": "2024-03-20T14:30:00.000Z",
+  "destacado": true,
+  "referencia": true,
+  "secciones": [
+    {
+      "titulo": "Introducción",
+      "contenido": "Sogamoso, cuyo nombre original en lengua Muisca es Suamox ('Morada del Sol'), fue el centro religioso y ceremonial más importante de la civilización Muisca. Este proyecto busca rescatar y documentar la memoria histórica de este legado cultural."
+    },
+    {
+      "titulo": "El Templo del Sol",
+      "contenido": "El Templo del Sol de Sogamoso era considerado el santuario más sagrado de los Muiscas. Aquí se realizaban las ceremonias más importantes del calendario ritual, incluyendo la coronación del Iraca, el sumo sacerdote muisca."
+    },
+    {
+      "titulo": "Tradiciones Vivas",
+      "contenido": "Aunque muchas prácticas se perdieron durante la colonización, algunas tradiciones persisten en la memoria colectiva. Las festividades del solsticio, la preparación de alimentos tradicionales y las historias orales mantienen vivo el legado ancestral."
+    },
+    {
+      "titulo": "Conclusiones",
+      "contenido": "La preservación del patrimonio cultural de Sogamoso es responsabilidad de todos. Este proyecto demuestra que los jóvenes pueden ser agentes activos en la recuperación de nuestra identidad histórica."
+    }
+  ],
+  "metadata": {
+    "palabras_clave": ["Muisca", "Templo del Sol", "Sogamoso", "Patrimonio", "Cultura ancestral"],
+    "duracion_investigacion": "3 meses",
+    "fuentes_consultadas": 12,
+    "visitas_campo": 5
+  }
+}

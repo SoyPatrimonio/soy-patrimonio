@@ -1,0 +1,9 @@
+node_modules/
+dist/
+uploads/
+imagenes/
+Producción Cientifica/
+video/
+package-lock.json
+*.min.js
+*.min.css

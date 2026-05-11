@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1a1a2e">
+    <meta name="description" content="Foros de discusion de Soy Patrimonio. Comparte ideas y aprende sobre el patrimonio cultural de Sogamoso con otros estudiantes y profesores.">
+    <title>Foros — Soy Patrimonio</title>
+    <link rel="icon" href="/imagenes/logo_icon.ico">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="stylesheet" href="/css/panel-v2.css">
+    <link rel="stylesheet" href="/css/mobile-responsive.css">
+    <!-- Fuentes del sitio: Cormorant Garamond (serif) + Outfit (sans) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap">
+    <style>
+        /* ============================================================
+           Paleta obsidiana-dorado específica de la página de Foros.
+           Mantiene coherencia con el dashboard principal.
+           ============================================================ */
+        :root {
+            --obsidiana: #1a1a2e;
+            --obsidiana-suave: #24243a;
+            --dorado: #c9a227;
+            --dorado-claro: #e8d48b;
+            --crema: #f5f0e8;
+            --texto-oscuro: #1a1a2e;
+            --texto-claro: #f5f0e8;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--crema);
+            color: var(--texto-oscuro);
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        /* Tipografía de títulos con Cormorant Garamond */
+        h1, h2, h3, h4, .foro-titulo, .hero-foros h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+        }
+
+        /* Header superior con enlace al panel */
+        .foros-header {
+            background: linear-gradient(135deg, var(--obsidiana) 0%, var(--obsidiana-suave) 100%);
+            color: var(--texto-claro);
+            padding: 40px 20px 80px;
+            position: relative;
+            overflow: hidden;
+        }
+        .foros-header::before {
+            content: "";
+            position: absolute; inset: 0;
+            background: radial-gradient(circle at 80% 20%, rgba(201,162,39,0.18), transparent 50%);
+            pointer-events: none;
+        }
+        .foros-header-inner {
+            max-width: 1100px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+        .foros-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--dorado-claro);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+            transition: color .2s;
+        }
+        .foros-back:hover { color: var(--dorado); }
+        .foros-header h1 {
+            font-size: clamp(2rem, 4vw, 3.2rem);
+            margin: 0 0 10px 0;
+            color: var(--dorado);
+        }
+        .foros-header p {
+            max-width: 720px;
+            font-size: 1.05rem;
+            color: rgba(245,240,232,0.85);
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        /* Contenedor principal */
+        .foros-main {
+            max-width: 1100px;
+            margin: -50px auto 40px;
+            padding: 0 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Barra de acciones */
+        .foros-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            justify-content: space-between;
+            background: #fff;
+            padding: 18px 22px;
+            border-radius: 16px;
+            box-shadow: 0 6px 18px rgba(26,26,46,0.08);
+            margin-bottom: 24px;
+        }
+        .foros-toolbar-info {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.4rem;
+            color: var(--obsidiana);
+        }
+        .foros-toolbar-info span {
+            color: var(--dorado);
+            font-weight: 700;
+        }
+        .btn-oro {
+            background: var(--dorado);
+            color: var(--obsidiana);
+            border: none;
+            padding: 10px 22px;
+            border-radius: 10px;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all .2s;
+        }
+        .btn-oro:hover {
+            background: #d8b03a;
+            transform: translateY(-1px);
+        }
+        .btn-oro:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .btn-fantasma {
+            background: transparent;
+            color: var(--obsidiana);
+            border: 1.5px solid var(--obsidiana);
+            padding: 8px 18px;
+            border-radius: 10px;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 500;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all .2s;
+        }
+        .btn-fantasma:hover {
+            background: var(--obsidiana);
+            color: var(--crema);
+        }
+
+        /* Grid de foros */
+        .foros-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 18px;
+        }
+        .foro-card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 22px;
+            box-shadow: 0 4px 14px rgba(26,26,46,0.06);
+            border: 1px solid rgba(26,26,46,0.06);
+            transition: all .25s;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-height: 160px;
+        }
+        .foro-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 28px rgba(26,26,46,0.12);
+            border-color: var(--dorado);
+        }
+        .foro-titulo {
+            font-size: 1.4rem;
+            color: var(--obsidiana);
+            margin: 0;
+        }
+        .foro-desc {
+            color: #555;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin: 0;
+            flex: 1;
+        }
+        .foro-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: #777;
+            border-top: 1px solid #eee;
+            padding-top: 10px;
+        }
+        .foro-meta strong {
+            color: var(--dorado);
+            font-weight: 600;
+        }
+
+        /* Estado vacío */
+        .foros-vacio {
+            background: #fff;
+            padding: 60px 30px;
+            border-radius: 16px;
+            text-align: center;
+            color: #666;
+        }
+        .foros-vacio h3 {
+            color: var(--obsidiana);
+            font-size: 1.6rem;
+            margin: 0 0 8px 0;
+        }
+
+        /* Panel de publicaciones */
+        .foro-panel {
+            display: none;
+            background: #fff;
+            border-radius: 16px;
+            padding: 24px;
+            margin-top: 20px;
+            box-shadow: 0 6px 20px rgba(26,26,46,0.08);
+        }
+        .foro-panel.visible { display: block; }
+        .publicacion {
+            padding: 14px 16px;
+            border-left: 3px solid var(--dorado);
+            background: #faf7ef;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+        .publicacion-autor {
+            font-weight: 600;
+            color: var(--obsidiana);
+            font-size: 0.95rem;
+            margin-bottom: 4px;
+        }
+        .publicacion-rol {
+            display: inline-block;
+            background: var(--dorado);
+            color: var(--obsidiana);
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            margin-left: 6px;
+            text-transform: uppercase;
+        }
+        .publicacion-texto {
+            color: #333;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin: 0;
+        }
+        .publicacion-fecha {
+            font-size: 0.75rem;
+            color: #888;
+            margin-top: 4px;
+        }
+
+        /* Formularios */
+        .form-foros {
+            display: grid;
+            gap: 12px;
+            margin-top: 18px;
+        }
+        .form-foros label {
+            font-weight: 500;
+            color: var(--obsidiana);
+            font-size: 0.9rem;
+        }
+        .form-foros input,
+        .form-foros textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1.5px solid #ddd;
+            border-radius: 10px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.95rem;
+            background: #fafafa;
+            transition: border-color .2s;
+            box-sizing: border-box;
+        }
+        .form-foros input:focus,
+        .form-foros textarea:focus {
+            outline: none;
+            border-color: var(--dorado);
+            background: #fff;
+        }
+
+        /* Modal */
+        .modal-foro {
+            position: fixed;
+            inset: 0;
+            background: rgba(26,26,46,0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            padding: 20px;
+        }
+        .modal-foro.abierto { display: flex; }
+        .modal-foro-box {
+            background: #fff;
+            border-radius: 16px;
+            padding: 28px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+        }
+        .modal-foro-box h3 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.8rem;
+            color: var(--obsidiana);
+            margin: 0 0 16px 0;
+        }
+        .modal-acciones {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        /* Aviso de sesión */
+        .aviso-sesion {
+            background: linear-gradient(135deg, #fef6da 0%, #fff 100%);
+            border: 1.5px solid var(--dorado-claro);
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin-bottom: 18px;
+            color: var(--obsidiana);
+        }
+        .aviso-sesion a {
+            color: var(--dorado);
+            font-weight: 600;
+            text-decoration: underline;
+        }
+
+        @media (max-width: 600px) {
+            .foros-toolbar { flex-direction: column; align-items: stretch; }
+            .btn-oro, .btn-fantasma { width: 100%; }
+            .foros-header { padding: 30px 16px 60px; }
+        }
+    </style>
+</head>
+<body>
+    <header class="foros-header" style="background-image: url(&apos;/imagenes/soguis2.png?v=hero20&apos;); background-size: cover; background-position: 25% center; background-repeat: no-repeat; background-color: #2c3e50; display: flex; align-items: center; justify-content: center; min-height: 60vh; padding: 80px 20px 60px; text-align: center; color: white; position: relative;">
+        <div class="foros-header-inner" style="max-width: 900px; width: 100%; margin: 0 auto; padding: 40px 35px; background: rgba(44, 62, 80, 0.85); border-radius: 20px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 20px 60px rgba(0,0,0,0.4);">
+            <a href="/index.html" class="foros-back" id="volverLink" style="color: #ffd166;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="15 18 9 12 15 6"/>
+                </svg>
+                Volver al inicio
+            </a>
+            <h1 style="font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 900; margin: 15px 0; background: linear-gradient(to right, #fff, #ffd166); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; line-height: 1.2;">Foros de Discusión</h1>
+            <p style="font-size: clamp(1rem, 2vw, 1.25rem); margin: 0; opacity: 0.95; line-height: 1.6;">Espacios abiertos para conversar sobre el patrimonio cultural de Sogamoso. Participa en los debates, comparte ideas y aprende con la comunidad educativa.</p>
+        </div>
+    </header>
+
+    <main class="foros-main">
+        <!-- Aviso de sesión para no autenticados -->
+        <div id="avisoSesion" class="aviso-sesion" style="display:none;">
+            Estás viendo los foros como visitante. <a href="/login.html">Inicia sesión</a> para participar en las discusiones.
+        </div>
+
+        <!-- Barra superior con acciones -->
+        <div class="foros-toolbar">
+            <div class="foros-toolbar-info">
+                <span id="contadorForos">0</span> foros activos
+            </div>
+            <button class="btn-oro" id="btnAbrirCrearForo" style="display:none;">Crear nuevo foro</button>
+        </div>
+
+        <!-- Lista de foros -->
+        <div class="foros-grid" id="listaForos">
+            <div class="foros-vacio">Cargando foros...</div>
+        </div>
+
+        <!-- Panel lateral de publicaciones del foro seleccionado -->
+        <div class="foro-panel" id="foroPanel">
+            <button class="btn-fantasma" id="btnCerrarPanel" style="margin-bottom:16px;">← Volver a la lista</button>
+            <h2 class="foro-titulo" id="foroPanelTitulo"></h2>
+            <p class="foro-desc" id="foroPanelDesc"></p>
+
+            <div id="foroPanelLista" style="margin-top:20px;"></div>
+
+            <div id="formResponderBox" style="display:none;">
+                <h3 style="margin-top:24px; font-size:1.3rem; color:var(--obsidiana);">Publicar respuesta</h3>
+                <div class="form-foros">
+                    <textarea id="inputRespuesta" rows="3" placeholder="Escribe tu mensaje..." maxlength="1000"></textarea>
+                    <div>
+                        <button class="btn-oro" id="btnPublicarRespuesta">Publicar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal: crear foro (solo profesor) -->
+    <div class="modal-foro" id="modalCrearForo">
+        <div class="modal-foro-box">
+            <h3>Crear nuevo foro</h3>
+            <div class="form-foros">
+                <label for="nuevoForoTitulo">Título del foro</label>
+                <input type="text" id="nuevoForoTitulo" placeholder="Ej: Debate sobre el Templo del Sol" maxlength="150">
+
+                <label for="nuevoForoDesc">Descripción</label>
+                <textarea id="nuevoForoDesc" rows="3" placeholder="Describe brevemente el tema del foro..." maxlength="500"></textarea>
+            </div>
+            <div class="modal-acciones">
+                <button class="btn-fantasma" id="btnCancelarCrearForo">Cancelar</button>
+                <button class="btn-oro" id="btnGuardarForo">Crear foro</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/auth.js"></script>
+    <script>
+        // ============================================================
+        // Página de Foros — Soy Patrimonio
+        // Acceso abierto a visitantes (solo lectura); publicación y
+        // creación de foros requieren sesión de profesor o estudiante.
+        // ============================================================
+        (function () {
+            "use strict";
+
+            // Detectar sesión activa sin forzar redirección
+            const sesionProf = (window.Auth && window.Auth.isLoggedIn("profesor")) ? window.Auth.getSession("profesor") : null;
+            const sesionEst  = (window.Auth && window.Auth.isLoggedIn("estudiante")) ? window.Auth.getSession("estudiante") : null;
+            const sesionActiva = sesionProf || sesionEst;
+            const rolActivo = sesionProf ? "profesor" : (sesionEst ? "estudiante" : null);
+            const usuario = sesionActiva ? sesionActiva.usuario : null;
+
+            // Ajustar el enlace "volver" según el contexto
+            const volverLink = document.getElementById("volverLink");
+            if (sesionProf) volverLink.href = "/contenido/profesor.html";
+            else if (sesionEst) volverLink.href = "/contenido/estudiante.html";
+
+            // Mostrar aviso de sesión si no hay usuario
+            if (!sesionActiva) {
+                document.getElementById("avisoSesion").style.display = "block";
+            }
+            // Solo el profesor ve el botón de crear foro
+            if (rolActivo === "profesor") {
+                document.getElementById("btnAbrirCrearForo").style.display = "inline-block";
+            }
+            // Solo usuarios autenticados (profesor o estudiante) ven el form de respuestas
+            if (sesionActiva) {
+                document.getElementById("formResponderBox").style.display = "block";
+            }
+
+            // ── Estado de navegación dentro del panel ─────────────
+            let foroSeleccionado = null;
+
+            // ── Cargar lista de foros ─────────────────────────────
+            async function cargarForos() {
+                const lista = document.getElementById("listaForos");
+                try {
+                    const res = await fetch("/api/foros");
+                    const data = await res.json();
+                    if (!data.ok || !data.foros || data.foros.length === 0) {
+                        lista.innerHTML = '<div class="foros-vacio"><h3>Sin foros activos</h3><p>Aún no se han creado foros. Si eres profesor, puedes crear el primero con el botón superior.</p></div>';
+                        document.getElementById("contadorForos").textContent = "0";
+                        return;
+                    }
+                    document.getElementById("contadorForos").textContent = data.foros.length;
+                    lista.innerHTML = data.foros.map(f =>
+                        `<article class="foro-card" data-id="${f.id}" data-titulo="${escHtml(f.titulo)}" data-desc="${escHtml(f.descripcion || '')}">
+                            <h3 class="foro-titulo">${escHtml(f.titulo)}</h3>
+                            <p class="foro-desc">${escHtml(f.descripcion || 'Sin descripción')}</p>
+                            <div class="foro-meta">
+                                <span><strong>${f.total_publicaciones || 0}</strong> publicaciones</span>
+                                <span>${escHtml(f.autor_nombre || 'Anónimo')}</span>
+                            </div>
+                        </article>`
+                    ).join("");
+                    lista.querySelectorAll(".foro-card").forEach(card => {
+                        card.addEventListener("click", () => abrirForo(
+                            card.dataset.id, card.dataset.titulo, card.dataset.desc
+                        ));
+                    });
+                } catch (err) {
+                    lista.innerHTML = '<div class="foros-vacio"><h3>Error al cargar</h3><p>No se pudo conectar con el servidor. Revisa tu conexión.</p></div>';
+                }
+            }
+
+            // ── Abrir panel de un foro y cargar sus publicaciones ─
+            async function abrirForo(id, titulo, desc) {
+                foroSeleccionado = id;
+                document.getElementById("listaForos").style.display = "none";
+                document.querySelector(".foros-toolbar").style.display = "none";
+                document.getElementById("foroPanel").classList.add("visible");
+                document.getElementById("foroPanelTitulo").textContent = titulo;
+                document.getElementById("foroPanelDesc").textContent = desc;
+
+                const panelLista = document.getElementById("foroPanelLista");
+                panelLista.innerHTML = '<p style="color:#777;">Cargando publicaciones...</p>';
+                try {
+                    const res = await fetch(`/api/foros/${id}/publicaciones`);
+                    const data = await res.json();
+                    if (!data.ok || !data.publicaciones || data.publicaciones.length === 0) {
+                        panelLista.innerHTML = '<p style="color:#777;">Aún no hay publicaciones. Sé el primero en participar.</p>';
+                        return;
+                    }
+                    panelLista.innerHTML = data.publicaciones.map(p => {
+                        const fecha = new Date(p.creado_en).toLocaleString("es-CO", {
+                            day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit"
+                        });
+                        const rolBadge = p.autor_rol
+                            ? `<span class="publicacion-rol">${escHtml(p.autor_rol)}</span>`
+                            : '';
+                        return `<div class="publicacion">
+                            <div class="publicacion-autor">${escHtml(p.autor_nombre || 'Anónimo')}${rolBadge}</div>
+                            <p class="publicacion-texto">${escHtml(p.contenido || '')}</p>
+                            <div class="publicacion-fecha">${fecha}</div>
+                        </div>`;
+                    }).join("");
+                } catch (err) {
+                    panelLista.innerHTML = '<p style="color:#c00;">Error al cargar publicaciones.</p>';
+                }
+            }
+
+            // ── Volver a la lista ─────────────────────────────────
+            document.getElementById("btnCerrarPanel").addEventListener("click", () => {
+                foroSeleccionado = null;
+                document.getElementById("listaForos").style.display = "";
+                document.querySelector(".foros-toolbar").style.display = "";
+                document.getElementById("foroPanel").classList.remove("visible");
+            });
+
+            // ── Modal crear foro ──────────────────────────────────
+            const modalCrear = document.getElementById("modalCrearForo");
+            document.getElementById("btnAbrirCrearForo").addEventListener("click", () => {
+                modalCrear.classList.add("abierto");
+            });
+            document.getElementById("btnCancelarCrearForo").addEventListener("click", () => {
+                modalCrear.classList.remove("abierto");
+            });
+            modalCrear.addEventListener("click", (e) => {
+                if (e.target === modalCrear) modalCrear.classList.remove("abierto");
+            });
+
+            document.getElementById("btnGuardarForo").addEventListener("click", async () => {
+                const titulo = document.getElementById("nuevoForoTitulo").value.trim();
+                const descripcion = document.getElementById("nuevoForoDesc").value.trim();
+                if (!titulo) {
+                    alert("El título es obligatorio");
+                    return;
+                }
+                if (!sesionProf) {
+                    alert("Solo el profesor puede crear foros");
+                    return;
+                }
+                const btn = document.getElementById("btnGuardarForo");
+                btn.disabled = true;
+                try {
+                    const res = await fetch("/api/foros", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "Authorization": "Bearer " + sesionProf.token
+                        },
+                        body: JSON.stringify({ titulo, descripcion, creado_por: usuario.id })
+                    });
+                    const data = await res.json();
+                    if (data.ok) {
+                        modalCrear.classList.remove("abierto");
+                        document.getElementById("nuevoForoTitulo").value = "";
+                        document.getElementById("nuevoForoDesc").value = "";
+                        cargarForos();
+                    } else {
+                        alert(data.error || "Error al crear foro");
+                    }
+                } catch (err) {
+                    alert("Error de conexión");
+                } finally {
+                    btn.disabled = false;
+                }
+            });
+
+            // ── Publicar respuesta en un foro ─────────────────────
+            document.getElementById("btnPublicarRespuesta").addEventListener("click", async () => {
+                const input = document.getElementById("inputRespuesta");
+                const texto = input.value.trim();
+                if (!texto || !foroSeleccionado || !sesionActiva) return;
+                const btn = document.getElementById("btnPublicarRespuesta");
+                btn.disabled = true;
+                try {
+                    const res = await fetch(`/api/foros/${foroSeleccionado}/publicaciones`, {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "Authorization": "Bearer " + sesionActiva.token
+                        },
+                        body: JSON.stringify({ contenido: texto, autor_id: usuario.id })
+                    });
+                    const data = await res.json();
+                    if (data.ok) {
+                        input.value = "";
+                        const titulo = document.getElementById("foroPanelTitulo").textContent;
+                        const desc = document.getElementById("foroPanelDesc").textContent;
+                        abrirForo(foroSeleccionado, titulo, desc);
+                    } else {
+                        alert(data.error || "Error al publicar");
+                    }
+                } catch (err) {
+                    alert("Error de conexión");
+                } finally {
+                    btn.disabled = false;
+                }
+            });
+
+            // ── Utilidad escape HTML ──────────────────────────────
+            function escHtml(txt) {
+                if (txt == null) return "";
+                const d = document.createElement("div");
+                d.textContent = String(txt);
+                return d.innerHTML;
+            }
+
+            // Iniciar
+            cargarForos();
+        })();
+    </script>
+</body>
+</html>

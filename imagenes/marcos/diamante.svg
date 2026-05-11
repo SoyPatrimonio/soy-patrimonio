@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="diamond" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#B9F2FF"/>
+      <stop offset="25%" stop-color="#E0FFFF"/>
+      <stop offset="50%" stop-color="#87CEEB"/>
+      <stop offset="75%" stop-color="#E0FFFF"/>
+      <stop offset="100%" stop-color="#00CED1"/>
+    </linearGradient>
+  </defs>
+  <circle cx="50" cy="50" r="46" fill="none" stroke="url(#diamond)" stroke-width="6"/>
+  <circle cx="50" cy="50" r="41" fill="none" stroke="#87CEEB" stroke-width="2"/>
+  <polygon points="50,5 55,15 50,12 45,15" fill="#00CED1"/>
+  <polygon points="50,95 55,85 50,88 45,85" fill="#00CED1"/>
+  <polygon points="5,50 15,55 12,50 15,45" fill="#00CED1"/>
+  <polygon points="95,50 85,55 88,50 85,45" fill="#00CED1"/>
+  <polygon points="18,18 25,25 22,20 25,17" fill="#B9F2FF"/>
+  <polygon points="82,18 75,25 78,20 75,17" fill="#B9F2FF"/>
+  <polygon points="18,82 25,75 22,80 25,83" fill="#B9F2FF"/>
+  <polygon points="82,82 75,75 78,80 75,83" fill="#B9F2FF"/>
+</svg>

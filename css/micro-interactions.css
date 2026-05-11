@@ -1,0 +1,575 @@
+/* ═══════════════════════════════════════════════════════════════════════════════
+   SOY PATRIMONIO · Micro-interactions v1.0
+   Animaciones sutiles y elegantes para una experiencia premium
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   HOVER EFFECTS - Efectos sutiles en hover
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/* Efecto de brillo sutil */
+.shine-effect {
+  position: relative;
+  overflow: hidden;
+}
+
+.shine-effect::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.1),
+    transparent
+  );
+  transition: left 0.6s ease;
+}
+
+.shine-effect:hover::after {
+  left: 100%;
+}
+
+/* Efecto de elevación suave */
+.lift-on-hover {
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 0.3s ease;
+}
+
+.lift-on-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+}
+
+/* Efecto de escala sutil */
+.scale-on-hover {
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.scale-on-hover:hover {
+  transform: scale(1.02);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   LOADING STATES - Estados de carga elegantes
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/* Skeleton loading */
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--color-canvas, #f5f5f5) 25%,
+    rgba(0, 0, 0, 0.04) 50%,
+    var(--color-canvas, #f5f5f5) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.5s ease-in-out infinite;
+  border-radius: var(--radius-md, 12px);
+}
+
+@keyframes skeleton-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Spinner minimalista */
+.spinner {
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--border-subtle, rgba(0,0,0,0.1));
+  border-top-color: var(--color-ochre, #C9A227);
+  border-radius: 50%;
+  animation: spinner-rotate 0.8s linear infinite;
+}
+
+@keyframes spinner-rotate {
+  to { transform: rotate(360deg); }
+}
+
+/* Dots loading */
+.loading-dots {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.loading-dots span {
+  width: 6px;
+  height: 6px;
+  background: var(--color-ochre, #C9A227);
+  border-radius: 50%;
+  animation: dots-bounce 1.4s ease-in-out infinite;
+}
+
+.loading-dots span:nth-child(1) { animation-delay: -0.32s; }
+.loading-dots span:nth-child(2) { animation-delay: -0.16s; }
+.loading-dots span:nth-child(3) { animation-delay: 0s; }
+
+@keyframes dots-bounce {
+  0%, 80%, 100% {
+    transform: scale(0.8);
+    opacity: 0.5;
+  }
+  40% {
+    transform: scale(1.2);
+    opacity: 1;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   PAGE TRANSITIONS - Transiciones de página
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/* Fade in from bottom */
+.page-enter {
+  animation: page-enter 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Stagger animation para listas */
+.stagger-list > * {
+  opacity: 0;
+  animation: stagger-item 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.stagger-list > *:nth-child(1) { animation-delay: 0ms; }
+.stagger-list > *:nth-child(2) { animation-delay: 60ms; }
+.stagger-list > *:nth-child(3) { animation-delay: 120ms; }
+.stagger-list > *:nth-child(4) { animation-delay: 180ms; }
+.stagger-list > *:nth-child(5) { animation-delay: 240ms; }
+.stagger-list > *:nth-child(6) { animation-delay: 300ms; }
+.stagger-list > *:nth-child(7) { animation-delay: 360ms; }
+.stagger-list > *:nth-child(8) { animation-delay: 420ms; }
+
+@keyframes stagger-item {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   BUTTON INTERACTIONS - Interacciones de botones
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/* Ripple effect para botones */
+.ripple-effect {
+  position: relative;
+  overflow: hidden;
+}
+
+.ripple-effect::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: width 0.6s ease, height 0.6s ease, opacity 0.6s ease;
+  opacity: 0;
+}
+
+.ripple-effect:active::before {
+  width: 300%;
+  height: 300%;
+  opacity: 1;
+  transition: width 0s, height 0s, opacity 0s;
+}
+
+/* Press effect */
+.press-effect {
+  transition: transform 0.15s ease;
+}
+
+.press-effect:active {
+  transform: scale(0.97);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   CARD INTERACTIONS - Interacciones de tarjetas
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/* Tilt effect sutil */
+.tilt-card {
+  transition: transform 0.3s ease;
+  transform-style: preserve-3d;
+}
+
+.tilt-card:hover {
+  transform: perspective(1000px) rotateX(2deg) rotateY(-2deg) scale(1.01);
+}
+
+/* Border glow on hover */
+.glow-border {
+  transition: box-shadow 0.3s ease;
+}
+
+.glow-border:hover {
+  box-shadow:
+    0 0 0 1px var(--color-ochre, #C9A227),
+    0 0 20px rgba(201, 162, 39, 0.15);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   INPUT INTERACTIONS - Interacciones de inputs
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/* Focus ring animado */
+.animated-focus {
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.animated-focus:focus {
+  outline: none;
+  border-color: var(--color-ochre, #C9A227);
+  box-shadow:
+    0 0 0 4px rgba(201, 162, 39, 0.1),
+    0 0 0 1px var(--color-ochre, #C9A227);
+}
+
+/* Label float effect */
+.float-label-group {
+  position: relative;
+}
+
+.float-label-group label {
+  position: absolute;
+  top: 50%;
+  left: 16px;
+  transform: translateY(-50%);
+  transition: all 0.2s ease;
+  pointer-events: none;
+  color: var(--color-ink-muted, #9CA3AF);
+  font-size: 14px;
+}
+
+.float-label-group input:focus + label,
+.float-label-group input:not(:placeholder-shown) + label {
+  top: 0;
+  transform: translateY(-50%) scale(0.85);
+  background: var(--color-paper, white);
+  padding: 0 6px;
+  color: var(--color-ochre, #C9A227);
+  font-weight: 600;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   NOTIFICATION ANIMATIONS - Animaciones de notificaciones
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/* Toast slide in */
+.toast-enter {
+  animation: toast-slide-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.toast-exit {
+  animation: toast-slide-out 0.3s ease forwards;
+}
+
+@keyframes toast-slide-in {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes toast-slide-out {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+
+/* Badge pulse */
+.pulse-badge {
+  animation: badge-pulse 2s ease-in-out infinite;
+}
+
+@keyframes badge-pulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4);
+  }
+  50% {
+    transform: scale(1.05);
+    box-shadow: 0 0 0 8px rgba(239, 68, 68, 0);
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   GAMIFICATION ANIMATIONS - Animaciones de gamificación
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/* Coin flip */
+.coin-flip {
+  animation: coin-flip 0.8s cubic-bezier(0.645, 0.045, 0.355, 1);
+}
+
+@keyframes coin-flip {
+  0% { transform: rotateY(0deg) scale(1); }
+  50% { transform: rotateY(180deg) scale(1.2); }
+  100% { transform: rotateY(360deg) scale(1); }
+}
+
+/* Level up celebration */
+.level-up {
+  animation: level-up 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes level-up {
+  0% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  50% {
+    transform: scale(1.3);
+    filter: brightness(1.3);
+  }
+  100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+}
+
+/* Points counter */
+.count-up {
+  animation: count-pulse 0.3s ease-out;
+}
+
+@keyframes count-pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.15); color: var(--color-ochre, #C9A227); }
+  100% { transform: scale(1); }
+}
+
+/* Star rating animation */
+.star-fill {
+  animation: star-fill 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes star-fill {
+  0% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.3);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   PROGRESS ANIMATIONS - Animaciones de progreso
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/* Progress bar fill */
+.progress-animate {
+  animation: progress-fill 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes progress-fill {
+  from { width: 0; }
+}
+
+/* Progress bar shimmer */
+.progress-shimmer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.3),
+    transparent
+  );
+  animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   MODAL ANIMATIONS - Animaciones de modales
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/* Modal backdrop */
+.modal-backdrop-enter {
+  animation: backdrop-fade 0.3s ease forwards;
+}
+
+@keyframes backdrop-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Modal content */
+.modal-content-enter {
+  animation: modal-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes modal-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   SCROLL ANIMATIONS - Animaciones de scroll
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/* Reveal on scroll */
+.reveal-on-scroll {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.reveal-on-scroll.revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Parallax hint */
+.parallax-subtle {
+  transition: transform 0.1s ease-out;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   SIDEBAR ANIMATIONS - Animaciones del sidebar
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/* Nav item active indicator */
+.nav-indicator {
+  position: relative;
+}
+
+.nav-indicator::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 3px;
+  height: 0;
+  background: var(--color-ochre, #C9A227);
+  border-radius: 0 3px 3px 0;
+  transform: translateY(-50%);
+  transition: height 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.nav-indicator.active::before {
+  height: 24px;
+}
+
+/* Icon bounce on hover */
+.icon-bounce:hover svg {
+  animation: icon-bounce 0.4s ease;
+}
+
+@keyframes icon-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   SUCCESS/ERROR STATES - Estados de éxito/error
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/* Success checkmark */
+.success-check {
+  animation: check-draw 0.4s cubic-bezier(0.65, 0, 0.35, 1) 0.2s forwards;
+  stroke-dasharray: 40;
+  stroke-dashoffset: 40;
+}
+
+@keyframes check-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+/* Success circle */
+.success-circle {
+  animation: circle-fill 0.3s ease forwards;
+  transform-origin: center;
+}
+
+@keyframes circle-fill {
+  from {
+    transform: scale(0);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Error shake */
+.error-shake {
+  animation: shake 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(-4px); }
+  20%, 40%, 60%, 80% { transform: translateX(4px); }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   REDUCED MOTION - Respeta preferencias de accesibilidad
+   ───────────────────────────────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .shine-effect::after,
+  .progress-shimmer::after {
+    animation: none !important;
+  }
+}

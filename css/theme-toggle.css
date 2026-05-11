@@ -1,0 +1,313 @@
+/* ═══════════════════════════════════════════════════════════════════════════════
+   THEME TOGGLE · SOY PATRIMONIO v2.0
+   Sistema de cambio de tema con transiciones suaves
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+/* ─────────────────────────────────────────────────────────────
+   TRANSICIÓN GLOBAL ENTRE TEMAS
+   ───────────────────────────────────────────────────────────── */
+
+/* Clase aplicada durante la transición de tema */
+body.theme-transitioning,
+body.theme-transitioning *,
+body.theme-transitioning *::before,
+body.theme-transitioning *::after {
+    transition:
+        background-color 0.4s ease,
+        border-color 0.4s ease,
+        color 0.3s ease,
+        box-shadow 0.4s ease,
+        fill 0.3s ease,
+        stroke 0.3s ease !important;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   BOTÓN DE TOGGLE DE TEMA
+   ───────────────────────────────────────────────────────────── */
+
+.theme-toggle-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-full, 9999px);
+    background: var(--color-sidebar-hover, rgba(255, 255, 255, 0.05));
+    border: 1px solid var(--color-sidebar-border, rgba(255, 255, 255, 0.08));
+    color: var(--color-sidebar-text, rgba(255, 255, 255, 0.7));
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.theme-toggle-btn:hover {
+    background: var(--color-sidebar-active, rgba(59, 130, 246, 0.15));
+    border-color: var(--color-secondary, #3B82F6);
+    color: var(--color-sidebar-text-active, #FFFFFF);
+    transform: scale(1.05);
+}
+
+.theme-toggle-btn:active {
+    transform: scale(0.95);
+}
+
+.theme-toggle-btn svg {
+    width: 20px;
+    height: 20px;
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.theme-toggle-btn:hover svg {
+    transform: rotate(15deg);
+}
+
+/* Efecto de brillo al hacer click */
+.theme-toggle-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at center, rgba(255, 255, 255, 0.3) 0%, transparent 70%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.theme-toggle-btn:active::after {
+    opacity: 1;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   TOGGLE COMPACTO PARA HEADER
+   ───────────────────────────────────────────────────────────── */
+
+.theme-toggle-compact {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-md, 12px);
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: rgba(255, 255, 255, 0.8);
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.theme-toggle-compact:hover {
+    background: rgba(255, 255, 255, 0.2);
+    color: #FFFFFF;
+}
+
+.theme-toggle-compact svg {
+    width: 18px;
+    height: 18px;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   TOGGLE PILL (ALTERNATIVA VISUAL)
+   ───────────────────────────────────────────────────────────── */
+
+.theme-toggle-pill {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1, 4px);
+    padding: 4px;
+    background: var(--border-subtle, rgba(15, 23, 42, 0.08));
+    border-radius: var(--radius-full, 9999px);
+    border: none;
+    cursor: pointer;
+}
+
+.theme-toggle-pill-option {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-full, 9999px);
+    background: transparent;
+    color: var(--color-ink-muted, #64748B);
+    transition: all 0.3s ease;
+}
+
+.theme-toggle-pill-option.active {
+    background: var(--color-paper, #FFFFFF);
+    color: var(--color-ink, #0F172A);
+    box-shadow: var(--shadow-ambient);
+}
+
+.theme-toggle-pill-option svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   ANIMACIÓN DE CAMBIO DE ÍCONO
+   ───────────────────────────────────────────────────────────── */
+
+@keyframes iconRotateIn {
+    0% {
+        opacity: 0;
+        transform: rotate(-90deg) scale(0.5);
+    }
+    100% {
+        opacity: 1;
+        transform: rotate(0) scale(1);
+    }
+}
+
+@keyframes iconRotateOut {
+    0% {
+        opacity: 1;
+        transform: rotate(0) scale(1);
+    }
+    100% {
+        opacity: 0;
+        transform: rotate(90deg) scale(0.5);
+    }
+}
+
+/* Sólo el botón redondo "icon-only" apila los íconos absolutamente.
+   Cuando el botón vive dentro de .sidebar-theme-toggle (lleva además
+   el texto "Cambiar tema") los íconos deben respetar el flujo flex
+   para no superponerse al label. */
+.theme-toggle-btn:not(.sidebar-theme-toggle *) .icon-sun,
+.theme-toggle-btn:not(.sidebar-theme-toggle *) .icon-moon {
+    position: absolute;
+}
+
+.sidebar-theme-toggle .theme-toggle-btn .icon-sun,
+.sidebar-theme-toggle .theme-toggle-btn .icon-moon {
+    position: static;
+    flex-shrink: 0;
+}
+
+.theme-toggle-btn .icon-sun,
+.theme-toggle-btn .icon-moon {
+    animation: iconRotateIn 0.4s ease forwards;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   EFECTO RIPPLE EN CAMBIO DE TEMA
+   ───────────────────────────────────────────────────────────── */
+
+.theme-ripple {
+    position: fixed;
+    border-radius: 50%;
+    background: var(--color-canvas, #F8FAFC);
+    pointer-events: none;
+    z-index: 99998;
+    transform: scale(0);
+    animation: themeRipple 0.8s ease-out forwards;
+}
+
+[data-theme="dark"] .theme-ripple {
+    background: var(--color-canvas, #0F172A);
+}
+
+@keyframes themeRipple {
+    0% {
+        transform: scale(0);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(3);
+        opacity: 0;
+    }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   INDICADOR DE TEMA ACTUAL
+   ───────────────────────────────────────────────────────────── */
+
+.theme-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2, 8px);
+    padding: var(--space-2, 8px) var(--space-3, 12px);
+    background: var(--color-primary-soft, rgba(30, 58, 95, 0.08));
+    border-radius: var(--radius-full, 9999px);
+    font-size: var(--text-xs, 0.75rem);
+    font-weight: 600;
+    color: var(--color-primary, #1E3A5F);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.theme-indicator svg {
+    width: 14px;
+    height: 14px;
+}
+
+[data-theme="dark"] .theme-indicator {
+    background: rgba(96, 165, 250, 0.15);
+    color: #60A5FA;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   POSICIONAMIENTO EN SIDEBAR
+   ───────────────────────────────────────────────────────────── */
+
+.sidebar-theme-toggle {
+    padding: var(--space-4, 16px) var(--space-6, 24px);
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.sidebar-theme-toggle .theme-toggle-btn {
+    width: 100%;
+    height: 44px;
+    border-radius: var(--radius-md, 12px);
+    gap: var(--space-2, 8px);
+}
+
+.sidebar-theme-toggle .theme-toggle-btn span {
+    font-size: var(--text-sm, 0.875rem);
+    font-weight: 500;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   RESPONSIVE
+   ───────────────────────────────────────────────────────────── */
+
+@media (max-width: 768px) {
+    .theme-toggle-btn {
+        width: 40px;
+        height: 40px;
+    }
+
+    .theme-toggle-btn svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    .theme-toggle-compact {
+        width: 32px;
+        height: 32px;
+    }
+
+    .theme-toggle-compact svg {
+        width: 16px;
+        height: 16px;
+    }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   RESPETA PREFERENCIAS DE MOVIMIENTO
+   ───────────────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+    .theme-toggle-btn,
+    .theme-toggle-btn svg,
+    .theme-toggle-compact,
+    .theme-toggle-pill-option,
+    body.theme-transitioning,
+    body.theme-transitioning * {
+        transition: none !important;
+        animation: none !important;
+    }
+
+    .theme-ripple {
+        display: none;
+    }
+}

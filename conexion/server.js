@@ -1,0 +1,1534 @@
+// conexion/server.js — Servidor principal v2.0
+// Soy Patrimonio · Sogamoso, Boyacá
+// CAMBIOS respecto a v1: se agregaron 2 líneas de gamificación (marcadas con ← NUEVO)
+// El resto del archivo es IDÉNTICO al original.
+
+require("dotenv").config({ path: require("path").join(__dirname, "../.env"), quiet: true });
+
+const cluster = require("cluster");
+const os = require("os");
+
+// Solo el primer worker (id===1) imprime el banner completo y los logs informativos.
+// Los demás workers permanecen silenciosos para no llenar la consola.
+// Debe declararse ANTES de llamar a iniciarServidor() para evitar TDZ en modo dev.
+const ES_WORKER_PRINCIPAL = !cluster.isWorker || cluster.worker?.id === 1;
+
+// ── Clustering ────────────────────────────────────────────────
+if (cluster.isPrimary && process.env.CLUSTER === "true") {
+    const numCPUs = os.cpus().length;
+    console.log(`\n>> Iniciando ${numCPUs} workers...`);
+    for (let i = 0; i < numCPUs; i++) cluster.fork();
+    cluster.on("exit", (worker) => {
+        console.error(`[!] Worker ${worker.process.pid} cayó. Reiniciando...`);
+        cluster.fork();
+    });
+} else {
+    iniciarServidor();
+}
+
+function iniciarServidor() {
+    const express = require("express");
+    const app = express();
+    const path = require("path");
+    const fs = require("fs");
+    // Versión leída del package.json para exponerla en /api/health
+    const SW_HINT_VERSION = (() => {
+        try { return require("../package.json").version || "0.0.0"; }
+        catch { return "0.0.0"; }
+    })();
+    const multer = require("multer");
+    const compression = require("compression");
+    const cors = require("cors");
+    const helmet = require("helmet");
+    const { rateLimit, ipKeyGenerator } = require("express-rate-limit");
+    const morgan = require("morgan");
+    const log = require("./logger");
+    const errorReporter = require("./error-reporter");
+
+    // ── Módulos internos ──────────────────────────────────────────
+    const { pool } = require("./db");
+    const authRoutes = require("./rutas/auth");
+    const passwordRoutes = require("./rutas/password");              // Recuperación / cambio de contraseña
+    const gamificacionRoutes = require("./gamificacion");           // ← NUEVO
+    const eventosRoutes = require("./rutas/eventos");                // Sistema de eventos
+    const { otorgarPuntos } = require("./gamificacion");             // Funcion para dar puntos/monedas
+    const { verificarToken, tokenOpcional } = require("./middleware/auth");
+    const { requiereRol } = require("./middleware/roles");
+    const {
+        sanitizarEntradas,
+        headersSeguridad,
+        logAuditoria
+    } = require("./middleware/security");
+    const { webpFallback } = require("./middleware/webp");
+
+    // Función de auditoría
+    const registrarAuditoria = logAuditoria(pool);
+
+    // ── Corrección única al arrancar ──────────────────────────────
+    // Repara registros donde activo=0 pero estado='aceptado' (causado
+    // por el DEFAULT antiguo de la columna estado). Sin esto el panel
+    // del profesor mostraba a estudiantes pendientes como aceptados y
+    // no aparecía el botón de aceptar.
+    pool.query(
+        `UPDATE usuarios
+         SET estado = 'pendiente'
+         WHERE rol = 'estudiante' AND activo = 0
+           AND (estado IS NULL OR estado = 'aceptado')`,
+        (err, r) => {
+            if (err && err.code !== "ER_BAD_FIELD_ERROR") {
+                console.warn("[fix-estado-pendientes]", err.message);
+            } else if (r && r.affectedRows) {
+                console.log(`[fix-estado-pendientes] ${r.affectedRows} estudiante(s) marcados como pendientes.`);
+            }
+        }
+    );
+
+    // ── Seed / sincronización del catálogo de recompensas ────────
+    // Lista canónica de recompensas. Las que falten se insertan en
+    // cada arranque (no se duplican si ya existen por nombre, y no
+    // se sobreescribe el costo de las que el profesor ya editó).
+    // El profesor puede editar/desactivar/agregar más desde su panel
+    // a través de /api/gamificacion/recompensas (POST/PUT/DELETE).
+    const recompensasBase = [
+        ["Hora libre",
+            "Una hora libre en clase para descansar, leer o repasar a tu gusto.",
+            "academica", 150, 50, "⏰", "#3498db"],
+        ["Tema libre en una actividad",
+            "Elige tú el tema de tu próximo trabajo o exposición.",
+            "academica", 100, 30, "📝", "#9b59b6"],
+        ["Ver una película en clase",
+            "Voto para que el grupo vea una película relacionada con el tema que estamos viendo.",
+            "academica", 200, 80, "🎬", "#e67e22"],
+        ["Insignia: Estudiante Destacado",
+            "Reconocimiento visible en tu perfil y en el ranking de la plataforma.",
+            "academica", 80, 50, "🏆", "#C9A227"],
+        ["Ticket para una película (tema libre)",
+            "Canjeable por una salida o sesión de cine en clase con película de tema libre.",
+            "academica", 120, 40, "🎟️", "#1abc9c"],
+        ["Ver un partido de la Selección Colombia",
+            "El grupo ve un partido de la Selección Colombia en clase (cuando aplique).",
+            "academica", 250, 100, "⚽", "#f1c40f"],
+        ["Salvar evaluación final",
+            "Te exime de presentar una evaluación final (una sola vez por periodo).",
+            "academica", 500, 200, "🛡️", "#c0392b"],
+        ["+5 puntos en una evaluación",
+            "Suma 5 puntos extra a la nota de una evaluación que tú elijas.",
+            "academica", 200, 80, "➕", "#27ae60"],
+        ["Salvarme de una tarea",
+            "Te eximes de entregar una tarea (no aplica a evaluaciones ni proyectos finales).",
+            "academica", 150, 60, "🦸", "#8e44ad"],
+        ["Mejora general (sube un nivel en una nota)",
+            "Sube un nivel (de 1 letra/valor) en una nota a tu elección.",
+            "academica", 180, 70, "📈", "#2980b9"]
+    ];
+
+    pool.query("SELECT nombre FROM recompensas_catalogo", (err, rows) => {
+        if (err) {
+            if (err.code !== "ER_NO_SUCH_TABLE") {
+                console.warn("[seed-recompensas]", err.message);
+            }
+            return;
+        }
+
+        const existentes = new Set((rows || []).map(r => r.nombre));
+        const faltantes = recompensasBase.filter(r => !existentes.has(r[0]));
+        if (faltantes.length === 0) return;
+
+        const ahora = new Date();
+        const filas = faltantes.map(r => [...r, -1, 1, ahora]);
+
+        pool.query(
+            `INSERT INTO recompensas_catalogo
+                (nombre, descripcion, tipo, costo_puntos, costo_monedas,
+                 icono, color, stock, activo, creado_en)
+             VALUES ?`,
+            [filas],
+            (e2, r2) => {
+                if (e2) console.warn("[seed-recompensas]", e2.message);
+                else console.log(`[seed-recompensas] ${r2.affectedRows} recompensa(s) nueva(s) agregada(s).`);
+            }
+        );
+    });
+
+    // ── Middleware Global ─────────────────────────────────────────
+    // Logging de requests. En desarrollo formato 'dev' (compacto + colores).
+    // En producción formato 'combined' (estándar Apache, parseable por logrotate).
+    if (process.env.NODE_ENV === "production") {
+        app.use(morgan("combined", {
+            // Saltar logs de archivos estáticos en prod para no inundar
+            skip: (req) => /\.(css|js|png|jpe?g|gif|svg|webp|ico|woff2?|ttf|map)$/i.test(req.path)
+        }));
+    } else if (ES_WORKER_PRINCIPAL) {
+        // En dev solo el worker principal loguea para no duplicar líneas
+        app.use(morgan("dev", {
+            skip: (req) => /\.(css|js|png|jpe?g|gif|svg|webp|ico|woff2?|ttf|map)$/i.test(req.path)
+        }));
+    }
+
+    app.use(compression());                          // Compresión gzip
+
+    // CORS: en producción, restringido a la lista de orígenes definida en
+    // la variable de entorno CORS_ORIGINS (separados por coma). En desarrollo,
+    // si la variable está vacía o NODE_ENV != 'production', se permite todo
+    // para no entorpecer el flujo local (incluyendo el tunnel de Cloudflare).
+    const allowedOrigins = (process.env.CORS_ORIGINS || "")
+        .split(",").map(s => s.trim()).filter(Boolean);
+
+    // Resolvemos las opciones de CORS por petición para poder comparar el
+    // header `Origin` con el `Host` real: si coinciden (same-origin), no es
+    // un cross-origin de verdad y debe pasar siempre — esto cubre acceso por
+    // localhost, LAN o cualquier dominio que sirva la propia app, sin tener
+    // que listarlos uno por uno en CORS_ORIGINS.
+    app.use(cors((req, cb) => {
+        const baseOptions = {
+            credentials: true,
+            methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+            allowedHeaders: ["Content-Type", "Authorization"]
+        };
+        const origin = req.headers.origin;
+        // Sin Origin (curl, healthchecks, server-to-server) → permitir.
+        if (!origin) return cb(null, { ...baseOptions, origin: true });
+
+        // Same-origin: el host del Origin coincide con el Host del request.
+        try {
+            const originHost = new URL(origin).host;
+            if (originHost === req.headers.host) {
+                return cb(null, { ...baseOptions, origin });
+            }
+        } catch { /* origin malformado: cae al chequeo de whitelist */ }
+
+        const permiteTodo = process.env.NODE_ENV !== "production"
+            || allowedOrigins.length === 0
+            || allowedOrigins.includes("*");
+        if (permiteTodo) return cb(null, { ...baseOptions, origin });
+
+        if (allowedOrigins.includes(origin)) {
+            return cb(null, { ...baseOptions, origin });
+        }
+        cb(new Error("Origen no permitido por CORS: " + origin));
+    }));
+
+    // Helmet con CSP personalizado (compatible con inline scripts de la app)
+    app.use(helmet({
+        contentSecurityPolicy: false, // Usamos headersSeguridad para CSP personalizado
+        crossOriginEmbedderPolicy: false,
+        crossOriginOpenerPolicy: { policy: "same-origin-allow-popups" }
+    }));
+
+    app.use(headersSeguridad);                       // Headers de seguridad + CSP
+
+    // Rate limiting:
+    // El tráfico real es 80+ estudiantes y 17 profesores compartiendo la misma
+    // IP pública (WiFi del colegio o tunnel de Cloudflare). Un límite por IP
+    // tradicional los bloquea a todos en segundos. Por eso usamos límites
+    // generosos en endpoints de auth y NO aplicamos rate limit global.
+    //
+    // Para fuerza bruta sobre credenciales (login) usamos un keyGenerator que
+    // combina IP + teléfono — así un atacante no puede saturar agotando la
+    // cuota IP del colegio.
+    // ipKeyGenerator es el helper oficial de express-rate-limit v8 que normaliza
+    // direcciones IPv6 (sin él, un atacante puede esquivar el límite cambiando
+    // el sufijo de su /64).
+    const claveLogin = (req, res) => {
+        const tel = req.body?.telefono || "";
+        return `${ipKeyGenerator(req, res)}::${tel}`;
+    };
+
+    const limiterLogin = rateLimit({
+        windowMs: 15 * 60 * 1000,
+        max: 30, // 30 intentos por (IP + teléfono) en 15 min
+        standardHeaders: true,
+        legacyHeaders: false,
+        keyGenerator: claveLogin,
+        message: { ok: false, error: "Demasiados intentos de inicio de sesión. Espera 15 minutos." }
+    });
+
+    const limiterRegistro = rateLimit({
+        windowMs: 60 * 60 * 1000,
+        max: 50, // 50 registros por IP en 1h (cubre clase entera, frena spam)
+        standardHeaders: true,
+        legacyHeaders: false,
+        message: { ok: false, error: "Demasiados registros desde esta red. Espera 1 hora." }
+    });
+
+    const limiterPassword = rateLimit({
+        windowMs: 60 * 60 * 1000,
+        max: 20, // recuperación de contraseña: muy generoso, frena spam
+        standardHeaders: true,
+        legacyHeaders: false,
+        message: { ok: false, error: "Demasiados intentos. Espera 1 hora." }
+    });
+
+    // Limiter para subida de archivos: protege contra abuso de almacenamiento.
+    const limiterUploads = rateLimit({
+        windowMs: 60 * 60 * 1000,
+        max: 30, // 30 uploads por IP/h (estudiante normal sube 1-3, abuso > 30)
+        standardHeaders: true,
+        legacyHeaders: false,
+        message: { ok: false, error: "Demasiadas subidas. Espera un momento." }
+    });
+
+    app.use("/api/login", limiterLogin);
+    app.use("/api/registro", limiterRegistro);
+    app.use("/api/password", limiterPassword);
+    app.use("/api/subir-trabajo", limiterUploads);
+    app.use("/api/produccion-cientifica", limiterUploads);
+    app.use("/api/gamificacion/avatares", limiterUploads);
+
+    app.use(express.json({ limit: "5mb" }));         // Body parser con límite
+    app.use(express.urlencoded({ extended: true, limit: "5mb" }));
+    app.use(sanitizarEntradas);                      // Sanitización XSS
+
+    // ── Archivos estáticos (con caché) ────────────────────────────
+    // Mapa explícito de MIME types para evitar que el navegador rechace
+    // recursos servidos con Content-Type incorrecto (ej. CSS devuelto como text/html).
+    const MIME_TYPES = {
+        ".css": "text/css; charset=utf-8",
+        ".js": "application/javascript; charset=utf-8",
+        ".mjs": "application/javascript; charset=utf-8",
+        ".json": "application/json; charset=utf-8",
+        ".map": "application/json; charset=utf-8",
+        ".html": "text/html; charset=utf-8",
+        ".htm": "text/html; charset=utf-8",
+        ".svg": "image/svg+xml",
+        ".png": "image/png",
+        ".jpg": "image/jpeg",
+        ".jpeg": "image/jpeg",
+        ".gif": "image/gif",
+        ".webp": "image/webp",
+        ".ico": "image/x-icon",
+        ".woff": "font/woff",
+        ".woff2": "font/woff2",
+        ".ttf": "font/ttf",
+        ".otf": "font/otf",
+        ".mp4": "video/mp4",
+        ".webm": "video/webm",
+        ".mp3": "audio/mpeg",
+        ".ogg": "audio/ogg",
+        ".pdf": "application/pdf"
+    };
+    // Extensiones consideradas "estáticas": si un archivo con una de estas
+    // extensiones NO existe, el servidor debe responder 404 en vez de entregar
+    // index.html (que provocaba el bug de MIME text/html en recursos .css/.js).
+    const STATIC_EXTENSIONS = new Set(Object.keys(MIME_TYPES));
+
+    function setStaticHeaders(res, filePath) {
+        const ext = path.extname(filePath).toLowerCase();
+        if (MIME_TYPES[ext]) {
+            res.setHeader("Content-Type", MIME_TYPES[ext]);
+        }
+    }
+
+    const cacheOptions = {
+        maxAge: process.env.NODE_ENV === "production" ? "1d" : "0",
+        etag: true,
+        setHeaders: setStaticHeaders
+    };
+    const cacheOptionsImg = { maxAge: "1h", etag: true, setHeaders: setStaticHeaders };
+    const cacheOptionsImmutable = { maxAge: "7d", immutable: true, setHeaders: setStaticHeaders };
+
+    app.use("/contenido", express.static(path.join(__dirname, "../contenido"), cacheOptions));
+
+    // En producción servimos primero los assets minificados de /dist/{css,js}
+    // (generados por `npm run build`). Si el archivo no existe ahí, se cae al
+    // original sin minificar. El HTML referencia siempre /css/foo.css y /js/foo.js
+    // — es transparente.
+    const PROD = process.env.NODE_ENV === "production";
+    const DIST_CSS = path.join(__dirname, "../dist/css");
+    const DIST_JS  = path.join(__dirname, "../dist/js");
+    if (PROD && fs.existsSync(DIST_CSS)) {
+        app.use("/css", express.static(DIST_CSS, cacheOptionsImmutable));
+    }
+    if (PROD && fs.existsSync(DIST_JS)) {
+        app.use("/js", express.static(DIST_JS, cacheOptionsImmutable));
+    }
+    app.use("/css", express.static(path.join(__dirname, "../css"), cacheOptions));
+    app.use("/js", express.static(path.join(__dirname, "../js"), cacheOptions));
+    // Font Awesome local (sirve sin depender del CDN — funciona en localhost sin internet)
+    app.use("/vendor/fontawesome", express.static(
+        path.join(__dirname, "../node_modules/@fortawesome/fontawesome-free"),
+        cacheOptionsImmutable
+    ));
+    // WebP fallback: si el cliente acepta image/webp y existe el .webp adyacente,
+    // se reescribe la URL para servirlo (transparente, no toca el HTML).
+    app.use("/imagenes", webpFallback({ root: path.join(__dirname, "../imagenes") }));
+    app.use("/img", webpFallback({ root: path.join(__dirname, "../imagenes") }));
+    app.use("/Producción Cientifica", webpFallback({ root: path.join(__dirname, "../Producción Cientifica") }));
+    app.use("/produccion-cientifica", webpFallback({ root: path.join(__dirname, "../Producción Cientifica") }));
+    app.use("/uploads", webpFallback({ root: path.join(__dirname, "../uploads") }));
+
+    app.use("/imagenes", express.static(path.join(__dirname, "../imagenes"), cacheOptions));
+    app.use("/img", express.static(path.join(__dirname, "../imagenes"), cacheOptionsImg));
+    app.use("/imagenparHero", express.static(path.join(__dirname, "../imagenparHero"), cacheOptions));
+    app.use("/video", express.static(path.join(__dirname, "../video"), cacheOptions));
+    app.use("/components", express.static(path.join(__dirname, "../components"), cacheOptions));
+    app.use("/data", express.static(path.join(__dirname, "../data"), cacheOptions));
+    app.use("/Producción Cientifica", express.static(path.join(__dirname, "../Producción Cientifica"), cacheOptions));
+    app.use("/produccion-cientifica", express.static(path.join(__dirname, "../Producción Cientifica"), cacheOptionsImmutable));
+
+    // ── Healthcheck (público, no autenticado) ─────────────────────
+    // Lo usan load balancers y monitores externos (Cloudflare, UptimeRobot,
+    // Kubernetes liveness probe). Devuelve 200 si el proceso vive y la DB
+    // responde, 503 si la conexión a MySQL falla.
+    const inicioProceso = Date.now();
+    app.get("/api/health", (req, res) => {
+        pool.query("SELECT 1 AS ok", (err) => {
+            const base = {
+                status: err ? "degraded" : "ok",
+                uptime_seg: Math.floor((Date.now() - inicioProceso) / 1000),
+                pid: process.pid,
+                env: process.env.NODE_ENV || "development",
+                version: SW_HINT_VERSION,
+                db: err ? "down" : "up"
+            };
+            res.status(err ? 503 : 200).json(base);
+        });
+    });
+
+    // ── Auth ──────────────────────────────────────────────────────
+    app.use("/api", authRoutes);
+    app.use("/api/password", passwordRoutes);
+
+    // ── Multer ────────────────────────────────────────────────────
+    const storage = multer.diskStorage({
+        destination: (req, file, cb) => {
+            const dir = path.join(__dirname, "../uploads");
+            if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+            cb(null, dir);
+        },
+        filename: (req, file, cb) => {
+            const ext = path.extname(file.originalname);
+            const name = Date.now() + "-" + Math.round(Math.random() * 1e9) + ext;
+            cb(null, name);
+        }
+    });
+
+    // Filtro de tipos de archivo permitidos
+    const fileFilter = (req, file, cb) => {
+        const tiposPermitidos = /\.(jpg|jpeg|png|gif|pdf|doc|docx|ppt|pptx|mp4|mp3|webm|ogg|zip)$/i;
+        if (tiposPermitidos.test(path.extname(file.originalname))) {
+            cb(null, true);
+        } else {
+            cb(new Error("Tipo de archivo no permitido"), false);
+        }
+    };
+
+    const upload = multer({
+        storage,
+        limits: { fileSize: 25 * 1024 * 1024 },
+        fileFilter
+    });
+    app.use("/uploads", express.static(path.join(__dirname, "../uploads"), cacheOptions));
+
+    // ── Multer para Producción Científica ─────────────────────────
+    const storageProduccion = multer.diskStorage({
+        destination: (req, file, cb) => {
+            const dir = path.join(__dirname, "../Producción Cientifica");
+            if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+            cb(null, dir);
+        },
+        filename: (req, file, cb) => {
+            const ext = path.extname(file.originalname);
+            const titulo = (req.body.titulo || "imagen").replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ\s]/g, "").trim().substring(0, 50);
+            const name = Date.now() + " " + titulo + ext;
+            cb(null, name);
+        }
+    });
+    const uploadProduccion = multer({
+        storage: storageProduccion,
+        limits: { fileSize: 10 * 1024 * 1024 },
+        fileFilter: (req, file, cb) => {
+            if (/\.(jpg|jpeg|png|gif|webp|avif)$/i.test(path.extname(file.originalname))) {
+                cb(null, true);
+            } else {
+                cb(new Error("Solo se permiten imágenes"), false);
+            }
+        }
+    });
+
+    // ── Multer para Avatares ──────────────────────────────────────
+    const storageAvatares = multer.diskStorage({
+        destination: (req, file, cb) => {
+            const dir = path.join(__dirname, "../imagenes/avatares");
+            if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+            cb(null, dir);
+        },
+        filename: (req, file, cb) => {
+            const ext = path.extname(file.originalname);
+            const nombre = (req.body.nombre || "avatar").replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ\s-]/g, "").trim().substring(0, 30);
+            const name = Date.now() + "-" + nombre.toLowerCase().replace(/\s+/g, "-") + ext;
+            cb(null, name);
+        }
+    });
+    const uploadAvatares = multer({
+        storage: storageAvatares,
+        limits: { fileSize: 5 * 1024 * 1024 },
+        fileFilter: (req, file, cb) => {
+            if (/\.(jpg|jpeg|png|gif|webp|svg)$/i.test(path.extname(file.originalname))) {
+                cb(null, true);
+            } else {
+                cb(new Error("Solo se permiten imágenes (JPG, PNG, GIF, WEBP, SVG)"), false);
+            }
+        }
+    });
+
+    // ── Endpoints de Avatares con upload ───────────────────────────
+    // Truthy seguro contra valores que llegan como string desde FormData
+    // ("0", "false") y que en JS son truthy si se evalúan directamente.
+    const aBooleano = v => v === true || v === 1 || v === "1" || v === "true";
+
+    // Listado para administración (incluye inactivos, a diferencia de /tienda)
+    app.get("/api/gamificacion/avatares", verificarToken, requiereRol("profesor"), (req, res) => {
+        pool.query(
+            `SELECT id, nombre, descripcion, imagen_url, costo_monedas, costo_puntos,
+                    es_gratis, activo, creado_en
+             FROM avatares_catalogo
+             ORDER BY activo DESC, costo_monedas ASC, id ASC`,
+            (err, rows) => {
+                if (err) return res.json({ ok: false, error: err.message });
+                res.json({ ok: true, avatares: rows });
+            }
+        );
+    });
+
+    app.post("/api/gamificacion/avatares", verificarToken, requiereRol("profesor"), uploadAvatares.single("imagen"), (req, res) => {
+        const { nombre, descripcion, costo_monedas, es_gratis } = req.body;
+        if (!nombre) return res.json({ ok: false, error: "Nombre es obligatorio" });
+
+        const imagen_url = req.file ? "/imagenes/avatares/" + req.file.filename : "/imagenes/avatares/default.svg";
+
+        pool.query(
+            `INSERT INTO avatares_catalogo
+             (nombre, descripcion, imagen_url, costo_monedas, costo_puntos, es_gratis, activo, creado_en)
+             VALUES (?, ?, ?, ?, 0, ?, 1, NOW())`,
+            [nombre, descripcion || null, imagen_url, parseInt(costo_monedas) || 0, aBooleano(es_gratis) ? 1 : 0],
+            (err, result) => {
+                if (err) return res.json({ ok: false, error: err.message });
+                res.json({ ok: true, id: result.insertId, imagen_url });
+            }
+        );
+    });
+
+    app.put("/api/gamificacion/avatares/:id", verificarToken, requiereRol("profesor"), uploadAvatares.single("imagen"), (req, res) => {
+        const { nombre, descripcion, costo_monedas, es_gratis, activo } = req.body;
+        const avatarId = req.params.id;
+
+        let campos = [];
+        let valores = [];
+
+        if (nombre !== undefined) { campos.push("nombre = ?"); valores.push(nombre); }
+        if (descripcion !== undefined) { campos.push("descripcion = ?"); valores.push(descripcion); }
+        if (costo_monedas !== undefined) { campos.push("costo_monedas = ?"); valores.push(parseInt(costo_monedas) || 0); }
+        if (es_gratis !== undefined) { campos.push("es_gratis = ?"); valores.push(aBooleano(es_gratis) ? 1 : 0); }
+        if (activo !== undefined) { campos.push("activo = ?"); valores.push(aBooleano(activo) ? 1 : 0); }
+        if (req.file) { campos.push("imagen_url = ?"); valores.push("/imagenes/avatares/" + req.file.filename); }
+
+        if (campos.length === 0) return res.json({ ok: false, error: "Nada que actualizar" });
+
+        valores.push(avatarId);
+
+        pool.query(
+            `UPDATE avatares_catalogo SET ${campos.join(", ")} WHERE id = ?`,
+            valores,
+            (err) => {
+                if (err) return res.json({ ok: false, error: err.message });
+                res.json({ ok: true, mensaje: "Avatar actualizado" });
+            }
+        );
+    });
+
+    // Borrado lógico: pone activo=0 para no romper compras/equipados históricos
+    app.delete("/api/gamificacion/avatares/:id", verificarToken, requiereRol("profesor"), (req, res) => {
+        pool.query(
+            "UPDATE avatares_catalogo SET activo = 0 WHERE id = ?",
+            [req.params.id],
+            (err) => {
+                if (err) return res.json({ ok: false, error: err.message });
+                res.json({ ok: true });
+            }
+        );
+    });
+
+    // ── Gamificación (después de endpoints con upload) ───────────
+    app.use("/api/gamificacion", gamificacionRoutes);
+    app.use("/api/eventos", eventosRoutes);                          // Rutas de eventos
+
+    // ── Estadísticas (público) ────────────────────────────────────
+    app.get("/api/estadisticas", (req, res) => {
+        pool.query(
+            `SELECT
+            (SELECT COUNT(*) FROM usuarios WHERE rol='estudiante' AND activo=1) AS exploradores_activos,
+            (SELECT COUNT(*) FROM trabajos)                                      AS trabajos_estudiantiles,
+            (SELECT COUNT(*) FROM trabajos WHERE estado='aceptado')              AS insignias_otorgadas,
+            (SELECT COUNT(*) FROM usuarios WHERE rol='estudiante' AND activo=0)  AS visitantes_totales`,
+            (err, r) => {
+                if (err) return res.json({ ok: false, error: err.message });
+                res.json({ ok: true, estadisticas: r[0] });
+            }
+        );
+    });
+
+    // ── Estudiantes (protegido: profesor) ─────────────────────────
+    // Las rutas GET /api/estudiantes y POST /api/estudiantes/:id/(aceptar|rechazar)
+    // están definidas en conexion/rutas/auth.js (router) y son las que sirve Express
+    // — antes había duplicados aquí que quedaban inalcanzables. Eliminados.
+
+    // ── Buscar usuarios ───────────────────────────────────────────
+    app.get("/api/buscar", verificarToken, requiereRol("profesor"), (req, res) => {
+        const { rol, nombre } = req.query;
+        let sql = `SELECT u.id, u.nombre, u.apellido, u.telefono, u.activo, u.creado_en,
+                      c.nombre AS colegio_nombre
+               FROM usuarios u
+               LEFT JOIN colegios c ON u.colegio_id=c.id WHERE 1=1`;
+        const params = [];
+        if (rol) { sql += " AND u.rol=?"; params.push(rol); }
+        if (nombre) { sql += " AND LOWER(u.nombre) LIKE ?"; params.push("%" + nombre.toLowerCase() + "%"); }
+        sql += " ORDER BY u.creado_en DESC";
+        pool.query(sql, params, (err, r) => {
+            if (err) return res.json({ ok: false, error: err.message });
+            res.json({ ok: true, usuarios: r });
+        });
+    });
+
+    // ── Dar de baja ───────────────────────────────────────────────
+    // Antes: confiaba en `solicitanteId` del body para validar rol → un atacante
+    // podía mandar el id de cualquier profesor. Ahora el solicitante se obtiene
+    // del JWT y se exige rol profesor antes de ejecutar nada.
+    app.post("/api/dar-de-baja", verificarToken, requiereRol("profesor"), (req, res) => {
+        const solicitanteId = req.usuario.id;
+        const { objetivoId } = req.body;
+        if (!objetivoId) return res.json({ ok: false, error: "Falta objetivoId" });
+        pool.query("UPDATE usuarios SET activo=0 WHERE id=?", [objetivoId], (err) => {
+            if (err) return res.json({ ok: false, error: err.message });
+            registrarAuditoria(solicitanteId, "dar_de_baja", `Objetivo ID: ${objetivoId}`, req);
+            res.json({ ok: true });
+        });
+    });
+
+    // ── Actualizar perfil ─────────────────────────────────────────
+    // El usuario solo puede actualizar SU propio perfil. Antes el `usuarioId` venía
+    // del body y permitía a cualquiera modificar el perfil de cualquier otro.
+    app.post("/api/actualizar-perfil", verificarToken, (req, res) => {
+        const usuarioId = req.usuario.id;
+        const { nombre, apellido } = req.body;
+        if (!nombre || !apellido)
+            return res.json({ ok: false, error: "Nombre y apellido son obligatorios" });
+        pool.query(
+            "UPDATE usuarios SET nombre=?, apellido=? WHERE id=?",
+            [nombre.trim(), apellido.trim(), usuarioId],
+            (err) => {
+                if (err) return res.json({ ok: false, error: err.message });
+                res.json({ ok: true });
+            }
+        );
+    });
+
+    // ── Subir trabajo ─────────────────────────────────────────────
+    // Solo estudiantes autenticados, y el trabajo siempre se asigna al usuario
+    // del token, ignorando cualquier `estudiante_id` que llegue por body/FormData.
+    app.post("/api/subir-trabajo", verificarToken, requiereRol("estudiante"), upload.single("archivo"), async (req, res) => {
+        const { titulo, descripcion, categoria, colegio_id } = req.body;
+        const estudiante_id = req.usuario.id;
+
+        if (!titulo)
+            return res.json({ ok: false, error: "Faltan campos obligatorios" });
+
+        const archivo_url = req.file ? "/uploads/" + req.file.filename : '';
+
+        try {
+            const [result] = await pool.promise().query(
+                `INSERT INTO trabajos (titulo, descripcion, categoria, archivo_url, estudiante_id, colegio_id, estado, creado_en)
+                 VALUES (?, ?, ?, ?, ?, ?, 'pendiente', NOW())`,
+                [titulo, descripcion || null, categoria || null, archivo_url, estudiante_id, colegio_id || null]
+            );
+
+            registrarAuditoria(estudiante_id, "subir_trabajo", `Trabajo: ${titulo}`, req);
+
+            // Otorgar puntos y monedas por subir trabajo
+            const recompensa = await otorgarPuntos(estudiante_id, "subir_trabajo", result.insertId, `Subiste: ${titulo}`);
+
+            // Obtener monedas actuales
+            const [[perfil]] = await pool.promise().query(
+                "SELECT monedas_total FROM usuarios WHERE id = ?", [estudiante_id]
+            );
+            recompensa.monedas_total = perfil?.monedas_total || 0;
+
+            res.json({
+                ok: true,
+                id: result.insertId,
+                mensaje: "Trabajo enviado. Esperando aprobacion del profesor.",
+                recompensa
+            });
+        } catch (err) {
+            res.json({ ok: false, error: err.message });
+        }
+    });
+
+    // ── Listar trabajos (panel profesor) ─────────────────────────
+    // Nota: /api/trabajos también está definido en rutas/auth.js (gana ese router).
+    // Mantenemos auth aquí por defensa en profundidad por si se reordena el mount.
+    app.get("/api/trabajos", verificarToken, requiereRol("profesor"), (req, res) => {
+        const { estado, colegio_id } = req.query;
+        let sql = `SELECT t.*,
+                      CONCAT(u.nombre,' ',COALESCE(u.apellido,'')) AS estudiante,
+                      t.categoria AS categoria
+               FROM trabajos t
+               LEFT JOIN usuarios u ON t.estudiante_id=u.id
+               WHERE 1=1`;
+        const params = [];
+        if (estado && estado !== "todos") { sql += " AND t.estado=?"; params.push(estado); }
+        if (colegio_id) {
+            // Filtrar por colegio del trabajo O por colegio del estudiante (compatibilidad)
+            sql += " AND (t.colegio_id=? OR u.colegio_id=?)";
+            params.push(colegio_id, colegio_id);
+        }
+        sql += " ORDER BY t.creado_en DESC";
+        pool.query(sql, params, (err, r) => {
+            if (err) return res.json({ ok: false, error: err.message });
+            res.json({ ok: true, trabajos: r });
+        });
+    });
+
+    // ── Trabajos por colegio (público) ────────────────────────────
+    app.get("/api/trabajos/colegio/:id", (req, res) => {
+        pool.query(
+            `SELECT t.id, t.titulo, t.descripcion, t.archivo_url, t.creado_en, t.categoria,
+                CONCAT(u.nombre,' ',COALESCE(u.apellido,'')) AS estudiante,
+                c.nombre AS colegio
+         FROM trabajos t
+         JOIN usuarios u ON t.estudiante_id=u.id
+         JOIN colegios c ON u.colegio_id=c.id
+         WHERE u.colegio_id=? AND t.estado='aceptado'
+         ORDER BY t.creado_en DESC`,
+            [req.params.id],
+            (err, r) => {
+                if (err) return res.json({ ok: false, error: err.message });
+                res.json({ ok: true, trabajos: r });
+            }
+        );
+    });
+
+    // ── Proyecto de referencia (cargado una vez al inicio) ────────
+    let proyectoReferencia = null;
+    try {
+        proyectoReferencia = require("../data/proyecto-referencia.json");
+    } catch (e) {
+        console.warn("Proyecto de referencia no encontrado:", e.message);
+    }
+
+    // ── Galería pública con paginación ────────────────────────────
+    app.get("/api/galeria", (req, res) => {
+        const { colegio_id, categoria, q, limit = 12, offset = 0, incluir_referencia } = req.query;
+        const lim = Math.min(parseInt(limit) || 12, 50);
+        const off = parseInt(offset) || 0;
+
+        let whereClauses = ["t.estado = 'aceptado'"];
+        const params = [];
+
+        if (colegio_id) {
+            whereClauses.push("(t.colegio_id = ? OR u.colegio_id = ?)");
+            params.push(colegio_id, colegio_id);
+        }
+        if (categoria) {
+            whereClauses.push("t.categoria = ?");
+            params.push(categoria);
+        }
+        if (q) {
+            whereClauses.push("(t.titulo LIKE ? OR t.descripcion LIKE ? OR u.nombre LIKE ?)");
+            const search = `%${q}%`;
+            params.push(search, search, search);
+        }
+
+        const whereSQL = whereClauses.join(" AND ");
+
+        // Count total
+        pool.query(
+            `SELECT COUNT(*) AS total FROM trabajos t
+         LEFT JOIN usuarios u ON t.estudiante_id = u.id
+         WHERE ${whereSQL}`,
+            params,
+            (errCount, countRes) => {
+                if (errCount) return res.json({ ok: false, error: errCount.message });
+
+                const total = countRes[0]?.total || 0;
+
+                // Get paginated data
+                pool.query(
+                    `SELECT t.id, t.titulo, t.descripcion, t.archivo_url, t.creado_en, t.categoria,
+                        CONCAT(u.nombre,' ',COALESCE(u.apellido,'')) AS estudiante,
+                        c.nombre AS colegio, c.id AS colegio_id
+                 FROM trabajos t
+                 LEFT JOIN usuarios u ON t.estudiante_id = u.id
+                 LEFT JOIN colegios c ON COALESCE(t.colegio_id, u.colegio_id) = c.id
+                 WHERE ${whereSQL}
+                 ORDER BY t.creado_en DESC
+                 LIMIT ? OFFSET ?`,
+                    [...params, lim, off],
+                    (err, r) => {
+                        if (err) return res.json({ ok: false, error: err.message });
+
+                        let data = r || [];
+                        let totalConRef = total;
+
+                        // Inyectar proyecto de referencia solo en primera página y si no hay filtros específicos
+                        if (proyectoReferencia && off === 0 && incluir_referencia !== 'false') {
+                            const refProyecto = {
+                                id: proyectoReferencia.id,
+                                titulo: proyectoReferencia.titulo,
+                                descripcion: proyectoReferencia.descripcion,
+                                archivo_url: proyectoReferencia.archivo_url,
+                                creado_en: proyectoReferencia.creado_en,
+                                categoria: proyectoReferencia.categoria,
+                                estudiante: proyectoReferencia.estudiante,
+                                colegio: proyectoReferencia.colegio,
+                                colegio_id: proyectoReferencia.colegio_id,
+                                referencia: true,
+                                destacado: true,
+                                estrellas: proyectoReferencia.estrellas
+                            };
+                            data = [refProyecto, ...data];
+                            totalConRef = total + 1;
+                        }
+
+                        res.json({ ok: true, data, total: totalConRef, limit: lim, offset: off });
+                    }
+                );
+            }
+        );
+    });
+
+    // ── Proyecto de referencia (endpoint específico) ──────────────
+    app.get("/api/proyecto-referencia", (req, res) => {
+        if (!proyectoReferencia) {
+            return res.status(404).json({ ok: false, error: "Proyecto de referencia no disponible" });
+        }
+        res.json({ ok: true, proyecto: proyectoReferencia });
+    });
+
+    // ── Producción Científica: listar imágenes ────────────────────
+    app.get("/api/produccion-cientifica/imagenes", async (req, res) => {
+        const fsPromises = require("fs").promises;
+        try {
+            const dir = path.join(__dirname, "..", "Producción Cientifica");
+            const files = await fsPromises.readdir(dir);
+
+            // Deduplicar por nombre base: prefiere el formato original (jpg/png) sobre la variante .webp optimizada
+            const porBase = new Map();
+            for (const f of files) {
+                if (!/\.(jpe?g|png|webp|avif|gif)$/i.test(f)) continue;
+                const base = f.replace(/\.[^.]+$/, "");
+                const existente = porBase.get(base);
+                const esWebp = /\.webp$/i.test(f);
+                if (!existente || (/\.webp$/i.test(existente) && !esWebp)) {
+                    porBase.set(base, f);
+                }
+            }
+
+            const imagenes = Array.from(porBase.values())
+                .map(f => ({
+                    nombre: f,
+                    url: `/produccion-cientifica/${encodeURIComponent(f)}`,
+                    año: f.match(/^(\d{4})/)?.[1] || null,
+                    titulo: f.replace(/^\d{4}\s*/, '').replace(/\.[^.]+$/, '').trim()
+                }))
+                .sort((a, b) => (b.año || '0').localeCompare(a.año || '0'));
+            res.json({ ok: true, imagenes, total: imagenes.length });
+        } catch (err) {
+            if (err.code === 'ENOENT') {
+                return res.json({ ok: true, imagenes: [], total: 0, mensaje: "Carpeta vacía o no existe" });
+            }
+            res.status(500).json({ ok: false, error: err.message });
+        }
+    });
+
+    // ── Colegios públicos ─────────────────────────────────────────
+    app.get("/api/colegios", (req, res) => {
+        pool.query(
+            `SELECT c.id, c.nombre, COUNT(t.id) AS total_trabajos
+         FROM colegios c
+         LEFT JOIN trabajos t ON (t.colegio_id = c.id OR t.estudiante_id IN (SELECT id FROM usuarios WHERE colegio_id = c.id))
+                              AND t.estado = 'aceptado'
+         GROUP BY c.id, c.nombre
+         ORDER BY c.nombre`,
+            (err, r) => {
+                if (err) return res.json({ ok: false, error: err.message });
+                res.json({ ok: true, colegios: r });
+            }
+        );
+    });
+
+    // ── Detalle de un trabajo ─────────────────────────────────────
+    app.get("/api/trabajo/:id", (req, res) => {
+        pool.query(
+            `SELECT t.*, CONCAT(u.nombre,' ',COALESCE(u.apellido,'')) AS estudiante,
+                u.id AS estudiante_id, t.categoria, c.nombre AS colegio
+         FROM trabajos t
+         JOIN usuarios u ON t.estudiante_id=u.id
+         LEFT JOIN colegios c ON u.colegio_id=c.id
+         WHERE t.id=?`,
+            [req.params.id],
+            (err, r) => {
+                if (err) return res.json({ ok: false, error: err.message });
+                if (!r[0]) return res.json({ ok: false, error: "No encontrado" });
+                res.json({ ok: true, trabajo: r[0] });
+            }
+        );
+    });
+
+    // ── Mis trabajos (estudiante) ─────────────────────────────────
+    app.get("/api/mis-trabajos/:estudiante_id", (req, res) => {
+        pool.query(
+            `SELECT t.id, t.titulo, t.descripcion, t.categoria, t.archivo_url, 
+                t.estado, t.estrellas, t.comentario_prof, t.creado_en
+         FROM trabajos t
+         WHERE t.estudiante_id = ?
+         ORDER BY t.creado_en DESC`,
+            [req.params.estudiante_id],
+            (err, r) => {
+                if (err) return res.json({ ok: false, error: err.message });
+                res.json({ ok: true, trabajos: r });
+            }
+        );
+    });
+
+    // ── Editar trabajo ────────────────────────────────────────────
+    // El estudiante solo puede editar SUS propios trabajos. El WHERE incluye
+    // estudiante_id = req.usuario.id, así si manda otro id, no actualiza nada.
+    app.put("/api/trabajo/:id", verificarToken, requiereRol("estudiante"), upload.single("archivo"), (req, res) => {
+        const { titulo, descripcion, categoria } = req.body;
+        const estudiante_id = req.usuario.id;
+        const archivo_url = req.file ? "/uploads/" + req.file.filename : null;
+        let sql = `UPDATE trabajos SET titulo=?, descripcion=?, categoria=?`;
+        const params = [titulo, descripcion, categoria];
+        if (archivo_url) { sql += ", archivo_url=?"; params.push(archivo_url); }
+        sql += " WHERE id=? AND estudiante_id=?";
+        params.push(req.params.id, estudiante_id);
+        pool.query(sql, params, (err) => {
+            if (err) return res.json({ ok: false, error: err.message });
+            res.json({ ok: true });
+        });
+    });
+
+    // ── Revisar trabajo (profesor) ────────────────────────────────
+    app.post("/api/revisar-trabajo", verificarToken, requiereRol("profesor"), (req, res) => {
+        const { trabajoId, estado, comentario, estrellas } = req.body;
+        const profesorId = req.usuario.id;
+
+        pool.query(
+            `UPDATE trabajos
+         SET estado = ?,
+             comentario_prof = ?,
+             estrellas = ?,
+             revisado_por = ?,
+             revisado_en = NOW()
+         WHERE id = ?`,
+            [estado, comentario || null, estrellas || 0, profesorId, trabajoId],
+            (err, _result) => {
+                if (err) return res.json({ ok: false, error: err.message });
+
+                // Crear notificación para el estudiante
+                pool.query(`SELECT estudiante_id, titulo FROM trabajos WHERE id = ?`, [trabajoId], (err2, rows) => {
+                    if (!err2 && rows[0]) {
+                        const estudianteId = rows[0].estudiante_id;
+                        const tipo = estado === "aceptado" ? "trabajo_aceptado" : "trabajo_rechazado";
+                        const msg = estado === "aceptado"
+                            ? `¡Tu trabajo "${rows[0].titulo}" ha sido aceptado${estrellas ? ` con ${estrellas} estrella(s)` : ""}!`
+                            : `Tu trabajo "${rows[0].titulo}" ha sido rechazado. ${comentario || ""}`;
+
+                        // Otorgar puntos si el trabajo fue aceptado (GAMIFICACION)
+                        if (estado === "aceptado") {
+                            (async () => {
+                                try {
+                                    // Otorgar puntos base por trabajo aceptado
+                                    const base = await otorgarPuntos(
+                                        estudianteId, "trabajo_aceptado",
+                                        trabajoId, `Trabajo aceptado: ${rows[0].titulo}`
+                                    );
+                                    let totalMonedas = base?.monedas || 0;
+                                    let totalPuntos  = base?.puntos  || 0;
+
+                                    // Bonus por estrellas: 10 monedas por estrella
+                                    // 5 estrellas = 50, 4 = 40, 3 = 30, 2 = 20, 1 = 10
+                                    const bonusEstrella = estrellas ? estrellas * 10 : 0;
+                                    if (bonusEstrella > 0) {
+                                        await pool.promise().query(
+                                            `UPDATE usuarios SET monedas_total = monedas_total + ? WHERE id = ?`,
+                                            [bonusEstrella, estudianteId]
+                                        );
+                                        await pool.promise().query(
+                                            `INSERT INTO monedas_log (usuario_id, tipo, cantidad, concepto, referencia_id, creado_en)
+                                             VALUES (?, 'credito', ?, ?, ?, NOW())`,
+                                            [estudianteId, bonusEstrella, `Bonus ${estrellas} estrellas`, trabajoId]
+                                        );
+                                        totalMonedas += bonusEstrella;
+                                    }
+
+                                    // Bonus por 5 estrellas
+                                    if (estrellas === 5) {
+                                        const bonus5 = await otorgarPuntos(
+                                            estudianteId, "trabajo_5_estrellas",
+                                            trabajoId, `5 estrellas en: ${rows[0].titulo}`
+                                        );
+                                        totalMonedas += bonus5?.monedas || 0;
+                                        totalPuntos  += bonus5?.puntos  || 0;
+                                    }
+
+                                    // Obtener total de monedas del usuario
+                                    const [[usuario]] = await pool.promise().query(
+                                        `SELECT monedas_total FROM usuarios WHERE id = ?`, [estudianteId]
+                                    );
+
+                                    // Insertar notificacion con datos de recompensa
+                                    const datosRecompensa = JSON.stringify({
+                                        monedas: totalMonedas,
+                                        puntos: totalPuntos,
+                                        estrellas: estrellas || 0,
+                                        monedas_total: usuario?.monedas_total || 0
+                                    });
+
+                                    await pool.promise().query(
+                                        `INSERT INTO notificaciones (usuario_id, tipo, titulo, mensaje, referencia_id, datos, creado_en)
+                                         VALUES (?, 'trabajo_aceptado', ?, ?, ?, ?, NOW())`,
+                                        [estudianteId, `Trabajo Aceptado +${totalMonedas} monedas`, msg, trabajoId, datosRecompensa]
+                                    );
+                                } catch (e) {
+                                    console.error("[Gamificacion] Error otorgando recompensa:", e.message);
+                                    // Fallback sin datos
+                                    pool.query(
+                                        `INSERT INTO notificaciones (usuario_id, tipo, mensaje, referencia_id, creado_en)
+                                         VALUES (?, 'trabajo_aceptado', ?, ?, NOW())`,
+                                        [estudianteId, msg, trabajoId]
+                                    );
+                                }
+                            })();
+                        } else {
+                            // Trabajo rechazado - notificacion sin recompensa
+                            pool.query(
+                                `INSERT INTO notificaciones (usuario_id, tipo, mensaje, referencia_id, creado_en)
+                                 VALUES (?, ?, ?, ?, NOW())`,
+                                [estudianteId, tipo, msg, trabajoId]
+                            );
+                        }
+                    }
+                });
+
+                registrarAuditoria(profesorId, "revisar_trabajo", `Trabajo ${trabajoId}: ${estado}`, req);
+                res.json({ ok: true });
+            }
+        );
+    });
+
+    // ── Notificaciones ────────────────────────────────────────────
+    app.get("/api/notificaciones/:usuario_id", (req, res) => {
+        pool.query(
+            `SELECT * FROM notificaciones 
+         WHERE usuario_id = ? 
+         ORDER BY creado_en DESC 
+         LIMIT 50`,
+            [req.params.usuario_id],
+            (err, r) => {
+                if (err) return res.json({ ok: false, error: err.message });
+                res.json({ ok: true, notificaciones: r });
+            }
+        );
+    });
+
+    app.post("/api/notificaciones/leer", (req, res) => {
+        const { usuario_id, notificacion_id } = req.body;
+        let sql, params;
+        if (notificacion_id) {
+            sql = `UPDATE notificaciones SET leida = 1 WHERE id = ? AND usuario_id = ?`;
+            params = [notificacion_id, usuario_id];
+        } else {
+            sql = `UPDATE notificaciones SET leida = 1 WHERE usuario_id = ?`;
+            params = [usuario_id];
+        }
+        pool.query(sql, params, (err) => {
+            if (err) return res.json({ ok: false, error: err.message });
+            res.json({ ok: true });
+        });
+    });
+
+    app.get("/api/notificaciones/:usuario_id/no-leidas", (req, res) => {
+        pool.query(
+            `SELECT COUNT(*) AS total FROM notificaciones WHERE usuario_id = ? AND leida = 0`,
+            [req.params.usuario_id],
+            (err, r) => {
+                if (err) return res.json({ ok: false, error: err.message });
+                res.json({ ok: true, total: r[0].total });
+            }
+        );
+    });
+
+    // ── Comentarios de visitantes ─────────────────────────────────
+    app.get("/api/comentarios-visitantes", (req, res) => {
+        const { estudiante_id, trabajo_id } = req.query;
+        let sql = `SELECT * FROM comentarios_visitantes WHERE aprobado=1`;
+        const params = [];
+        if (trabajo_id) {
+            sql += ` AND trabajo_id = ?`;
+            params.push(trabajo_id);
+        } else if (estudiante_id) {
+            sql += ` AND trabajo_id IN (SELECT id FROM trabajos WHERE estudiante_id=?)`;
+            params.push(estudiante_id);
+        }
+        sql += ` ORDER BY creado_en DESC`;
+        pool.query(sql, params, (err, r) => {
+            if (err) return res.json({ ok: false, error: err.message });
+            res.json({ ok: true, comentarios: r });
+        });
+    });
+
+    app.post("/api/comentarios", tokenOpcional, async (req, res) => {
+        const { trabajo_id, nombre, email, comentario, parent_id, es_respuesta_estudiante } = req.body;
+        if (!trabajo_id || !nombre || !comentario)
+            return res.json({ ok: false, error: "Nombre y comentario son obligatorios" });
+
+        // Si dice ser una respuesta del estudiante, exigimos token válido y
+        // tomamos el id del JWT (no del body, que es manipulable). Si no hay
+        // sesión, se trata como comentario público de visitante.
+        let estudiante_id = null;
+        let respuestaEstudianteVerificada = false;
+        if (es_respuesta_estudiante && req.usuario && req.usuario.rol === "estudiante") {
+            estudiante_id = req.usuario.id;
+            respuestaEstudianteVerificada = true;
+        }
+
+        // Generar color de avatar aleatorio
+        const colores = ["#e74c3c", "#3498db", "#2ecc71", "#f39c12", "#9b59b6", "#1abc9c", "#e67e22", "#2c3e50"];
+        const avatar_color = colores[Math.floor(Math.random() * colores.length)];
+
+        try {
+            const [result] = await pool.promise().query(
+                `INSERT INTO comentarios_visitantes (trabajo_id, nombre, email, comentario, avatar_color, parent_id, es_respuesta_estudiante, aprobado, creado_en)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, 1, NOW())`,
+                [trabajo_id, nombre, email || null, comentario, avatar_color, parent_id || null, respuestaEstudianteVerificada ? 1 : 0]
+            );
+
+            let recompensa = null;
+
+            // Si es respuesta de estudiante (con token válido), dar recompensa
+            if (respuestaEstudianteVerificada && estudiante_id) {
+                recompensa = await otorgarPuntos(estudiante_id, "responder_visitante", result.insertId, "Respondiste a un visitante");
+
+                const [[perfil]] = await pool.promise().query(
+                    "SELECT monedas_total FROM usuarios WHERE id = ?", [estudiante_id]
+                );
+                recompensa.monedas_total = perfil?.monedas_total || 0;
+            }
+
+            // Notificar al estudiante si es un comentario de visitante
+            if (!respuestaEstudianteVerificada) {
+                const [rows] = await pool.promise().query(
+                    `SELECT estudiante_id, titulo FROM trabajos WHERE id = ?`, [trabajo_id]
+                );
+                if (rows[0]) {
+                    await pool.promise().query(
+                        `INSERT INTO notificaciones (usuario_id, tipo, mensaje, referencia_id, creado_en)
+                         VALUES (?, 'comentario_nuevo', ?, ?, NOW())`,
+                        [rows[0].estudiante_id, `${nombre} comento en tu trabajo "${rows[0].titulo}"`, trabajo_id]
+                    ).catch(() => {});
+                }
+            }
+
+            res.json({ ok: true, id: result.insertId, avatar_color, recompensa });
+        } catch (err) {
+            // Fallback para schema antiguo
+            pool.query(
+                `INSERT INTO comentarios_visitantes (trabajo_id, nombre, email, comentario, aprobado, creado_en)
+                 VALUES (?, ?, ?, ?, 1, NOW())`,
+                [trabajo_id, nombre, email || null, comentario],
+                (err2, result2) => {
+                    if (err2) return res.json({ ok: false, error: err2.message });
+                    res.json({ ok: true, id: result2.insertId, avatar_color });
+                }
+            );
+        }
+    });
+
+    // ── Producción Científica: publicaciones (CRUD profesor) ──────
+    // Tabla esperada: producciones_cientificas (id, titulo, descripcion, imagen_url,
+    // creado_por, creado_en). Si la tabla no existe, se crea al primer uso.
+    // Tabla creada por la migración inicial — no-op
+    function asegurarTablaProduccion(callback) { callback(null); }
+
+    app.get("/api/produccion-cientifica", (req, res) => {
+        asegurarTablaProduccion((errT) => {
+            if (errT) return res.json({ ok: false, error: errT.message });
+            pool.query(
+                `SELECT * FROM producciones_cientificas ORDER BY creado_en DESC`,
+                (err, r) => {
+                    if (err) return res.json({ ok: false, error: err.message });
+                    res.json({ ok: true, publicaciones: r });
+                }
+            );
+        });
+    });
+
+    app.post("/api/produccion-cientifica", verificarToken, requiereRol("profesor"), uploadProduccion.single("imagen"), (req, res) => {
+        const { titulo, descripcion } = req.body;
+        const profesor_id = req.usuario.id;
+        if (!titulo) {
+            return res.json({ ok: false, error: "El título es obligatorio" });
+        }
+        const imagen_url = req.file ? "/produccion-cientifica/" + encodeURIComponent(req.file.filename) : null;
+        asegurarTablaProduccion((errT) => {
+            if (errT) return res.json({ ok: false, error: errT.message });
+            pool.query(
+                `INSERT INTO producciones_cientificas (titulo, descripcion, imagen_url, creado_por, creado_en)
+             VALUES (?, ?, ?, ?, NOW())`,
+                [titulo, descripcion || null, imagen_url, profesor_id],
+                (err, result) => {
+                    if (err) return res.json({ ok: false, error: err.message });
+                    registrarAuditoria(profesor_id, "publicar_produccion", `Produccion: ${titulo}`, req);
+                    res.json({ ok: true, id: result.insertId, imagen_url });
+                }
+            );
+        });
+    });
+
+    app.put("/api/produccion-cientifica/:id", verificarToken, requiereRol("profesor"), uploadProduccion.single("imagen"), (req, res) => {
+        const { titulo, descripcion } = req.body;
+        let sql = `UPDATE producciones_cientificas SET titulo=?, descripcion=?`;
+        const params = [titulo, descripcion || null];
+        if (req.file) {
+            sql += ", imagen_url=?";
+            params.push("/produccion-cientifica/" + encodeURIComponent(req.file.filename));
+        }
+        sql += " WHERE id=?";
+        params.push(req.params.id);
+        pool.query(sql, params, (err) => {
+            if (err) return res.json({ ok: false, error: err.message });
+            res.json({ ok: true });
+        });
+    });
+
+    app.delete("/api/produccion-cientifica/:id", verificarToken, requiereRol("profesor"), (req, res) => {
+        const profesor_id = req.usuario.id;
+        pool.query(`DELETE FROM producciones_cientificas WHERE id=?`, [req.params.id], (err) => {
+            if (err) return res.json({ ok: false, error: err.message });
+            registrarAuditoria(profesor_id, "eliminar_produccion", `Producción ID: ${req.params.id}`, req);
+            res.json({ ok: true });
+        });
+    });
+
+    // ── Comentarios públicos del sitio (home) ─────────────────────
+    // Tabla esperada: comentarios_sitio (id, usuario_id, nombre, mensaje, creado_en)
+    // Tabla creada por la migración inicial — no-op
+    function asegurarTablaComentariosSitio(callback) { callback(null); }
+
+    app.get("/api/comentarios-sitio", (req, res) => {
+        asegurarTablaComentariosSitio((errT) => {
+            if (errT) return res.json({ ok: false, error: errT.message });
+            pool.query(
+                `SELECT c.id, c.nombre, c.mensaje, c.creado_en, c.usuario_id
+             FROM comentarios_sitio c
+             ORDER BY c.creado_en DESC LIMIT 50`,
+                (err, r) => {
+                    if (err) return res.json({ ok: false, error: err.message });
+                    res.json({ ok: true, comentarios: r });
+                }
+            );
+        });
+    });
+
+    app.post("/api/comentarios-sitio", verificarToken, requiereRol("estudiante"), (req, res) => {
+        const usuario_id = req.usuario.id;
+        const { mensaje } = req.body;
+        if (!mensaje || !mensaje.trim()) {
+            return res.json({ ok: false, error: "Mensaje obligatorio" });
+        }
+        // Solo estudiantes activos pueden comentar desde el home
+        pool.query(
+            "SELECT nombre, apellido, rol FROM usuarios WHERE id=? AND activo=1",
+            [usuario_id],
+            (errU, rU) => {
+                if (errU || !rU[0] || rU[0].rol !== "estudiante") {
+                    return res.json({ ok: false, error: "Solo estudiantes con sesión activa pueden comentar" });
+                }
+                const nombre = `${rU[0].nombre} ${rU[0].apellido || ""}`.trim();
+                asegurarTablaComentariosSitio((errT) => {
+                    if (errT) return res.json({ ok: false, error: errT.message });
+                    pool.query(
+                        `INSERT INTO comentarios_sitio (usuario_id, nombre, mensaje, creado_en)
+                     VALUES (?, ?, ?, NOW())`,
+                        [usuario_id, nombre, mensaje.trim().slice(0, 1000)],
+                        (err, result) => {
+                            if (err) return res.json({ ok: false, error: err.message });
+                            res.json({ ok: true, id: result.insertId, nombre });
+                        }
+                    );
+                });
+            }
+        );
+    });
+
+    // ── Foros ─────────────────────────────────────────────────────
+    app.get("/api/foros", (req, res) => {
+        pool.query(
+            `SELECT f.*,
+                CONCAT(u.nombre,' ',COALESCE(u.apellido,'')) AS autor_nombre,
+                (SELECT COUNT(*) FROM publicaciones_foro p WHERE p.foro_id=f.id) AS total_publicaciones
+         FROM foros f
+         LEFT JOIN usuarios u ON f.creado_por=u.id
+         WHERE f.activo=1
+         ORDER BY f.creado_en DESC`,
+            (err, r) => {
+                if (err) return res.json({ ok: false, error: err.message });
+                res.json({ ok: true, foros: r });
+            }
+        );
+    });
+
+    app.post("/api/foros", verificarToken, (req, res) => {
+        const { titulo, descripcion } = req.body;
+        const creado_por = req.usuario.id;
+        if (!titulo)
+            return res.json({ ok: false, error: "El título es obligatorio" });
+        pool.query(
+            `INSERT INTO foros (titulo, descripcion, creado_por, activo, creado_en)
+         VALUES (?, ?, ?, 1, NOW())`,
+            [titulo, descripcion || null, creado_por],
+            (err, result) => {
+                if (err) return res.json({ ok: false, error: err.message });
+                res.json({ ok: true, id: result.insertId });
+            }
+        );
+    });
+
+    app.get("/api/foros/:id/publicaciones", (req, res) => {
+        pool.query(
+            `SELECT p.*,
+                CONCAT(u.nombre,' ',COALESCE(u.apellido,'')) AS autor_nombre,
+                u.rol AS autor_rol,
+                ac.imagen_url AS avatar_url
+         FROM publicaciones_foro p
+         LEFT JOIN usuarios u ON p.autor_id=u.id
+         LEFT JOIN avatares_catalogo ac ON u.avatar_id=ac.id
+         WHERE p.foro_id=? AND p.parent_id IS NULL
+         ORDER BY p.creado_en ASC`,
+            [req.params.id],
+            (err, r) => {
+                if (err) return res.json({ ok: false, error: err.message });
+                res.json({ ok: true, publicaciones: r });
+            }
+        );
+    });
+
+    app.post("/api/foros/:id/publicaciones", verificarToken, async (req, res) => {
+        const { contenido, parent_id, titulo } = req.body;
+        const autor_id = req.usuario.id;
+        if (!contenido)
+            return res.json({ ok: false, error: "El contenido es obligatorio" });
+
+        try {
+            const [result] = await pool.promise().query(
+                `INSERT INTO publicaciones_foro (foro_id, autor_id, parent_id, titulo, contenido, creado_en)
+                 VALUES (?, ?, ?, ?, ?, NOW())`,
+                [req.params.id, autor_id, parent_id || null, titulo || null, contenido]
+            );
+
+            // Verificar si es estudiante para dar recompensa
+            const [[usuario]] = await pool.promise().query(
+                "SELECT rol FROM usuarios WHERE id = ?", [autor_id]
+            );
+
+            let recompensa = null;
+            if (usuario && usuario.rol === "estudiante") {
+                recompensa = await otorgarPuntos(autor_id, "publicar_foro", result.insertId, "Publicacion en foro");
+
+                // Obtener monedas actuales
+                const [[perfil]] = await pool.promise().query(
+                    "SELECT monedas_total FROM usuarios WHERE id = ?", [autor_id]
+                );
+                recompensa.monedas_total = perfil?.monedas_total || 0;
+            }
+
+            res.json({ ok: true, id: result.insertId, recompensa });
+        } catch (err) {
+            res.json({ ok: false, error: err.message });
+        }
+    });
+
+    // ── Página raíz → index.html ──────────────────────────────────
+    app.get("/", (req, res) => {
+        res.sendFile(path.join(__dirname, "../index.html"));
+    });
+
+    // ── Rutas de páginas HTML ─────────────────────────────────────
+    app.get("/login.html", (req, res) => {
+        res.sendFile(path.join(__dirname, "../login.html"));
+    });
+
+    app.get("/Registro.html", (req, res) => {
+        res.sendFile(path.join(__dirname, "../Registro.html"));
+    });
+
+    app.get("/index.html", (req, res) => {
+        res.sendFile(path.join(__dirname, "../index.html"));
+    });
+
+    // Rutas explícitas de páginas en /contenido para evitar confusiones
+    app.get("/contenido/foros.html", (req, res) => {
+        res.setHeader("Content-Type", "text/html; charset=utf-8");
+        res.sendFile(path.join(__dirname, "../contenido/foros.html"));
+    });
+
+    // ── PWA: manifest y service worker ────────────────────────────
+    app.get("/manifest.json", (req, res) => {
+        res.setHeader("Content-Type", "application/manifest+json; charset=utf-8");
+        res.sendFile(path.join(__dirname, "../manifest.json"));
+    });
+
+    app.get("/sw.js", (req, res) => {
+        res.setHeader("Content-Type", "application/javascript; charset=utf-8");
+        res.setHeader("Service-Worker-Allowed", "/");
+        // El service worker NO debe cachearse: si lo hace, los usuarios
+        // se quedan con una versión vieja durante días.
+        res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+        res.sendFile(path.join(__dirname, "../sw.js"));
+    });
+
+    app.get("/offline.html", (req, res) => {
+        res.setHeader("Content-Type", "text/html; charset=utf-8");
+        res.sendFile(path.join(__dirname, "../offline.html"));
+    });
+
+    // ── SEO: robots.txt y sitemap.xml ─────────────────────────────
+    app.get("/robots.txt", (req, res) => {
+        res.setHeader("Content-Type", "text/plain; charset=utf-8");
+        res.sendFile(path.join(__dirname, "../robots.txt"));
+    });
+
+    app.get("/sitemap.xml", (req, res) => {
+        res.setHeader("Content-Type", "application/xml; charset=utf-8");
+        res.sendFile(path.join(__dirname, "../sitemap.xml"));
+    });
+
+    // ── Fallback para archivos estáticos ──────────────────────────
+    app.use((req, res, next) => {
+        // Si es una ruta de API, pasar al 404 handler
+        if (req.path.startsWith("/api/")) {
+            return next();
+        }
+
+        const ext = path.extname(req.path).toLowerCase();
+        const archivo = path.join(__dirname, "..", decodeURIComponent(req.path));
+
+        // Intentar servir el archivo real si existe (con MIME correcto)
+        if (fs.existsSync(archivo) && fs.statSync(archivo).isFile()) {
+            return res.sendFile(archivo, { headers: MIME_TYPES[ext] ? { "Content-Type": MIME_TYPES[ext] } : {} });
+        }
+
+        // Si la URL apunta a un recurso estático (.css, .js, imágenes, etc.)
+        // y NO existe, devolver 404 — NO servir index.html (evita el bug de MIME).
+        if (STATIC_EXTENSIONS.has(ext)) {
+            return res.status(404).type("text/plain").send("Recurso no encontrado: " + req.path);
+        }
+
+        // Solo para rutas sin extensión o .html, servir index.html (SPA-like).
+        if (req.accepts("html")) {
+            return res.sendFile(path.join(__dirname, "../index.html"));
+        }
+
+        next();
+    });
+
+    // ── 404 Handler ───────────────────────────────────────────────
+    app.use((req, res) => {
+        if (req.path.startsWith("/api/")) {
+            return res.status(404).json({ ok: false, error: "Endpoint no encontrado" });
+        }
+        const ext = path.extname(req.path).toLowerCase();
+        if (STATIC_EXTENSIONS.has(ext)) {
+            return res.status(404).type("text/plain").send("Recurso no encontrado");
+        }
+        res.status(404).sendFile(path.join(__dirname, "../index.html"));
+    });
+
+    // ── Manejo global de errores ──────────────────────────────────
+    // El parámetro `next` es necesario aunque no se use: Express identifica
+    // este middleware como error-handler por la aridad (4 args).
+    // eslint-disable-next-line no-unused-vars
+    app.use((err, req, res, next) => {
+        const isProduction = process.env.NODE_ENV === "production";
+
+        // Loguear en dev siempre; en prod, todo lo que termine en 5xx (incluye
+        // los errores sin .status que default-ean a 500).
+        const httpStatus = err.status || 500;
+        if (!isProduction || httpStatus >= 500) {
+            log.error(
+                { err: { message: err.message, code: err.code, stack: err.stack }, method: req.method, path: req.path },
+                "Request error"
+            );
+        }
+
+        if (err instanceof multer.MulterError) {
+            if (err.code === "LIMIT_FILE_SIZE") {
+                return res.status(400).json({ ok: false, error: "El archivo es demasiado grande (máximo 50MB)" });
+            }
+            return res.status(400).json({ ok: false, error: "Error al subir archivo: " + err.message });
+        }
+
+        res.status(err.status || 500).json({
+            ok: false,
+            error: isProduction ? "Error interno del servidor" : err.message
+        });
+    });
+
+    // ── Iniciar servidor ──────────────────────────────────────────
+    const PORT = process.env.PORT || 3000;
+    const { getLocalIPs } = require("./utils/get-ip");
+
+    const server = app.listen(PORT, "0.0.0.0", () => {
+        if (!ES_WORKER_PRINCIPAL) return; // los demás workers no imprimen nada
+        const ips = getLocalIPs();
+        const numWorkers = process.env.CLUSTER === "true" ? os.cpus().length : 1;
+        console.log("\n═══════════════════════════════════════════════════════");
+        console.log("  SOY PATRIMONIO — Servidor activo");
+        console.log("═══════════════════════════════════════════════════════");
+        console.log(`  Local:     http://localhost:${PORT}`);
+        ips.forEach(ip => {
+            console.log(`  Red (${ip.name}): http://${ip.address}:${PORT}`);
+        });
+        console.log("───────────────────────────────────────────────────────");
+        console.log(`  Workers: ${numWorkers}  ·  Pool Postgres: ${process.env.MAX_CONNECTIONS || 100} conexiones`);
+        console.log("═══════════════════════════════════════════════════════\n");
+    });
+
+    // ── Graceful shutdown ─────────────────────────────────────────
+    process.on("SIGTERM", () => {
+        console.log("Cerrando servidor...");
+        server.close(() => {
+            pool.end(() => {
+                console.log("Pool Postgres cerrado");
+                process.exit(0);
+            });
+        });
+    });
+
+    process.on("SIGINT", () => {
+        console.log("\nCerrando servidor...");
+        server.close(() => {
+            pool.end(() => {
+                console.log("Pool Postgres cerrado");
+                process.exit(0);
+            });
+        });
+    });
+
+    // ── Manejo de errores no capturados ───────────────────────────
+    process.on("uncaughtException", (err) => {
+        log.fatal({ err: { message: err.message, stack: err.stack } }, "uncaughtException");
+        errorReporter.report(err, { extra: { source: "uncaughtException" } });
+        // En producción, salimos con código de error para que el supervisor
+        // (systemd/pm2/cluster) reinicie. En dev, dejamos vivo para debug.
+        if (process.env.NODE_ENV === "production") process.exit(1);
+    });
+
+    process.on("unhandledRejection", (reason) => {
+        log.error({ reason: String(reason) }, "unhandledRejection");
+        errorReporter.report(reason, { extra: { source: "unhandledRejection" } });
+    });
+
+} // Fin de iniciarServidor()

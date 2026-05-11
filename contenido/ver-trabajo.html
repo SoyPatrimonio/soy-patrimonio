@@ -1,0 +1,313 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#c9a84c">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Soy Patrimonio">
+    <meta name="description" content="Visualiza trabajos estudiantiles sobre el patrimonio cultural de Sogamoso. Explora investigaciones y proyectos de la comunidad educativa.">
+    <title>Trabajo - Soy Patrimonio</title>
+    <link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css?v=7.2.0">
+    <link rel="icon" href="/imagenes/logo_icon.ico">
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="/css/proyecto-juan-lorenzo.css">
+    <link rel="stylesheet" href="/css/mobile-responsive.css">
+</head>
+
+<body>
+
+    <header class="modern-header" role="banner">
+        <div class="header-container">
+            <a href="/index.html" class="logo-container" aria-label="Soy Patrimonio - Inicio">
+                <div class="logo-icon" aria-hidden="true">
+                    <i class="fas fa-landmark"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>SOY PATRIMONIO</h1>
+                    <span>Sogamoso - Descubre, Aprende y Protege</span>
+                </div>
+            </a>
+
+            <button class="mobile-menu-toggle" aria-label="Abrir menú">
+                <i class="fas fa-bars"></i>
+                <i class="fas fa-times"></i>
+            </button>
+
+            <nav class="nav-container">
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="/index.html" class="nav-link">
+                            <i class="fas fa-home"></i> Inicio
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="mapa-historico.html" class="nav-link">
+                            <i class="fas fa-map-marked-alt"></i> Mapa Hist&oacute;rico
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="rincon-estudiantil.html" class="nav-link active">
+                            <i class="fas fa-graduation-cap"></i> Rinc&oacute;n Estudiantil
+                        </a>
+                    </li>
+                    <li class="nav-item nav-auth" role="none" id="navAuthContainer">
+                        <a href="/login.html" class="nav-link nav-btn-login" role="menuitem">
+                            <i class="fas fa-sign-in-alt"></i> Iniciar Sesi&oacute;n
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <section class="hero-section" style="background-image: url(&apos;/imagenes/soguis2.png?v=hero20&apos;); background-size: cover; background-position: 25% center; background-repeat: no-repeat; background-color: #2c3e50; display: flex; align-items: center; justify-content: center; min-height: 45vh; padding: 60px 20px; text-align: center; color: white; position: relative; border-radius: 20px; margin-bottom: 30px;">
+            <div class="hero-content" style="max-width: 800px; width: 100%; margin: 0 auto; padding: 35px 30px; background: rgba(44, 62, 80, 0.85); border-radius: 20px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 20px 60px rgba(0,0,0,0.4);">
+                <h1 style="font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 900; margin: 0 0 12px; background: linear-gradient(to right, #fff, #ffd166); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; line-height: 1.2;">DETALLE DEL TRABAJO</h1>
+                <p style="font-size: clamp(0.95rem, 1.8vw, 1.15rem); margin: 0; opacity: 0.95; line-height: 1.6;">Patrimonio cultural documentado por estudiantes de Sogamoso</p>
+            </div>
+        </section>
+
+        <div class="breadcrumb" id="breadcrumb">
+            <a href="/index.html"><i class="fas fa-home"></i> Inicio</a>
+            <i class="fas fa-chevron-right"></i>
+            <a href="rincon-estudiantil.html">Rinc&oacute;n Estudiantil</a>
+            <i class="fas fa-chevron-right"></i>
+            <span id="breadcrumb-titulo">Cargando...</span>
+        </div>
+
+        <div id="contenido-trabajo">
+            <div class="skeleton skeleton-card" style="height:200px;margin-bottom:20px;"></div>
+            <div class="skeleton skeleton-card" style="height:300px;"></div>
+        </div>
+
+        <div id="error-trabajo" style="display:none;text-align:center;padding:60px 20px;">
+            <i class="fas fa-exclamation-triangle" style="font-size:4rem;color:#e74c3c;margin-bottom:20px;"></i>
+            <h2 style="color:var(--primary-color);margin-bottom:10px;">Trabajo no encontrado</h2>
+            <p style="color:#666;margin-bottom:30px;">El trabajo que buscas no existe o a&uacute;n no ha sido aprobado.</p>
+            <a href="/index.html" class="cta-button">
+                <i class="fas fa-home"></i> Volver al inicio
+            </a>
+        </div>
+    </main>
+
+    <footer class="modern-footer">
+        <div class="footer-content">
+            <div class="footer-column">
+                <h3>SOY PATRIMONIO</h3>
+                <p>Plataforma educativa interactiva para descubrir y proteger el patrimonio cultural.</p>
+            </div>
+            <div class="footer-column">
+                <h3>Explorar</h3>
+                <ul class="footer-links">
+                    <li><a href="/index.html"><i class="fas fa-home"></i> Inicio</a></li>
+                    <li><a href="rincon-estudiantil.html"><i class="fas fa-graduation-cap"></i> Rinc&oacute;n Estudiantil</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="copyright">
+            <p>&copy; 2025 Soy Patrimonio. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <script src="/js/auth.js"></script>
+    <script src="/js/ui.js"></script>
+    <script src="/js/global.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            if (typeof Auth !== 'undefined') Auth.mostrarSesionHeader();
+            if (typeof UI !== 'undefined') UI.initMenuHamburguesa();
+            cargarTrabajo();
+        });
+
+        async function cargarTrabajo() {
+            var params = new URLSearchParams(window.location.search);
+            var id = params.get('id');
+            if (!id) {
+                mostrarError();
+                return;
+            }
+
+            try {
+                var res = await fetch('/api/trabajo/' + id);
+                var data = await res.json();
+
+                if (!data.ok || !data.trabajo || data.trabajo.estado !== 'aceptado') {
+                    mostrarError();
+                    return;
+                }
+
+                renderizarTrabajo(data.trabajo);
+            } catch (e) {
+                mostrarError();
+            }
+        }
+
+        function mostrarError() {
+            document.getElementById('contenido-trabajo').style.display = 'none';
+            document.getElementById('error-trabajo').style.display = 'block';
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            var div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function renderizarTrabajo(t) {
+            document.title = escapeHtml(t.titulo) + ' - Soy Patrimonio';
+            document.getElementById('breadcrumb-titulo').innerHTML = '<i class="fas fa-file-alt"></i> ' + escapeHtml(t.titulo);
+
+            var fecha = new Date(t.creado_en).toLocaleDateString('es-CO', { year: 'numeric', month: 'long', day: 'numeric' });
+            var categoria = t.categoria || 'General';
+
+            var html = '';
+            html += '<div class="proyecto-hero">';
+            html += '  <div class="proyecto-hero-content">';
+            html += '    <h1 class="proyecto-title">' + escapeHtml(t.titulo) + '</h1>';
+            html += '    <p class="proyecto-subtitle">' + escapeHtml(t.descripcion || 'Sin descripción disponible.') + '</p>';
+            html += '    <div class="proyecto-badges">';
+            html += '      <span class="badge">' + escapeHtml(categoria) + '</span>';
+            html += '      <span class="badge badge-secondary"><i class="fas fa-calendar"></i> ' + fecha + '</span>';
+            html += '    </div>';
+            html += '  </div>';
+            html += '</div>';
+
+            html += '<div class="content-grid">';
+            html += '  <div class="content-card">';
+            html += '    <h2 class="section-title"><i class="fas fa-info-circle"></i> Contenido del Trabajo</h2>';
+            html += '    <p style="white-space:pre-wrap;line-height:1.8;">' + escapeHtml(t.descripcion || 'Este trabajo no tiene descripción adicional.') + '</p>';
+
+            if (t.archivo_url) {
+                var ext = t.archivo_url.split('.').pop().toLowerCase();
+                html += '    <h3 class="section-title" style="margin-top:30px;"><i class="fas fa-paperclip"></i> Archivo adjunto</h3>';
+                if (['jpg','jpeg','png','gif','webp'].indexOf(ext) !== -1) {
+                    html += '    <img src="' + t.archivo_url + '" alt="Imagen del trabajo" style="max-width:100%;border-radius:12px;margin-top:15px;">';
+                } else if (['mp4','webm','ogg'].indexOf(ext) !== -1) {
+                    html += '    <video controls style="max-width:100%;border-radius:12px;margin-top:15px;"><source src="' + t.archivo_url + '"></video>';
+                } else if (ext === 'pdf') {
+                    html += '    <iframe src="' + t.archivo_url + '" style="width:100%;height:500px;border:none;border-radius:12px;margin-top:15px;"></iframe>';
+                } else {
+                    html += '    <a href="' + t.archivo_url + '" target="_blank" class="btn-oro" style="margin-top:15px;"><i class="fas fa-download"></i> Descargar archivo</a>';
+                }
+            }
+            html += '  </div>';
+
+            html += '  <div class="content-card">';
+            html += '    <h2 class="section-title"><i class="fas fa-user-circle"></i> Autor</h2>';
+            html += '    <div style="text-align:center;margin-bottom:20px;">';
+            html += '      <div style="width:100px;height:100px;background:var(--gradient-primary);border-radius:50%;margin:0 auto 15px;display:flex;align-items:center;justify-content:center;font-size:2.5rem;color:white;">';
+            html += '        <i class="fas fa-user-graduate"></i>';
+            html += '      </div>';
+            html += '      <h3 style="color:var(--primary-color);margin-bottom:5px;">' + escapeHtml(t.estudiante) + '</h3>';
+            html += '      <p style="color:#666;font-size:0.9rem;"><i class="fas fa-school"></i> ' + escapeHtml(t.colegio || 'Colegio no especificado') + '</p>';
+            html += '    </div>';
+            html += '    <ul style="list-style:none;padding:0;">';
+            html += '      <li style="padding:8px 0;border-bottom:1px solid #eee;"><i class="fas fa-tag" style="width:20px;color:var(--accent-color);"></i> <strong>Categoría:</strong> ' + escapeHtml(categoria) + '</li>';
+            html += '      <li style="padding:8px 0;border-bottom:1px solid #eee;"><i class="fas fa-calendar-alt" style="width:20px;color:var(--accent-color);"></i> <strong>Publicado:</strong> ' + fecha + '</li>';
+            html += '      <li style="padding:8px 0;"><i class="fas fa-check-circle" style="width:20px;color:#27ae60;"></i> <strong>Estado:</strong> Aprobado</li>';
+            html += '    </ul>';
+            html += '  </div>';
+            html += '</div>';
+
+            html += '<div class="btn-container" style="margin-top:40px;">';
+            html += '  <button onclick="history.back()" class="btn btn-primary"><i class="fas fa-arrow-left"></i> Volver</button>';
+            html += '  <button onclick="compartir()" class="btn btn-secondary"><i class="fas fa-share-alt"></i> Compartir</button>';
+            html += '</div>';
+
+            html += '<div class="comments-section" id="seccion-comentarios" style="margin-top:50px;">';
+            html += '  <h2 class="section-title"><i class="fas fa-comments"></i> Comentarios</h2>';
+            html += '  <div id="listaComentarios"><p style="color:#999;text-align:center;">Cargando comentarios...</p></div>';
+            html += '  <div class="comment-form" style="margin-top:20px;padding:20px;">';
+            html += '    <h3 style="margin-bottom:15px;color:var(--primary-color);">Deja tu comentario</h3>';
+            html += '    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">';
+            html += '      <input type="text" id="commentNombre" placeholder="Tu nombre *" style="padding:10px;border:1px solid #ddd;border-radius:8px;">';
+            html += '      <input type="email" id="commentEmail" placeholder="Tu email (opcional)" style="padding:10px;border:1px solid #ddd;border-radius:8px;">';
+            html += '    </div>';
+            html += '    <textarea id="commentTexto" rows="3" placeholder="Escribe tu comentario..." style="width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;resize:vertical;"></textarea>';
+            html += '    <button onclick="enviarComentario(' + t.id + ')" class="btn-oro" style="margin-top:12px;"><i class="fas fa-paper-plane"></i> Enviar</button>';
+            html += '  </div>';
+            html += '</div>';
+
+            document.getElementById('contenido-trabajo').innerHTML = html;
+            cargarComentarios(t.id);
+        }
+
+        async function cargarComentarios(trabajoId) {
+            try {
+                var res = await fetch('/api/comentarios-visitantes?trabajo_id=' + trabajoId);
+                var data = await res.json();
+                var lista = document.getElementById('listaComentarios');
+                if (!data.ok || !data.comentarios || data.comentarios.length === 0) {
+                    lista.innerHTML = '<p style="color:#999;text-align:center;padding:20px;">No hay comentarios aún. ¡Sé el primero!</p>';
+                    return;
+                }
+                var html = '';
+                data.comentarios.forEach(function(c) {
+                    var fecha = new Date(c.creado_en).toLocaleDateString('es-CO');
+                    html += '<div style="padding:15px;border-bottom:1px solid #eee;display:flex;gap:12px;">';
+                    html += '  <div style="width:40px;height:40px;background:' + (c.avatar_color || '#2c3e50') + ';border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:bold;">' + escapeHtml(c.nombre.charAt(0).toUpperCase()) + '</div>';
+                    html += '  <div style="flex:1;">';
+                    html += '    <strong>' + escapeHtml(c.nombre) + '</strong> <span style="color:#999;font-size:0.8rem;">' + fecha + '</span>';
+                    html += '    <p style="margin-top:5px;color:#444;">' + escapeHtml(c.comentario) + '</p>';
+                    html += '  </div>';
+                    html += '</div>';
+                });
+                lista.innerHTML = html;
+            } catch (e) {
+                document.getElementById('listaComentarios').innerHTML = '<p style="color:#e74c3c;text-align:center;">Error al cargar comentarios</p>';
+            }
+        }
+
+        async function enviarComentario(trabajoId) {
+            var nombre = document.getElementById('commentNombre').value.trim();
+            var email = document.getElementById('commentEmail').value.trim();
+            var texto = document.getElementById('commentTexto').value.trim();
+
+            if (!nombre || !texto) {
+                if (typeof UI !== 'undefined') UI.toast('Nombre y comentario son obligatorios', 'error');
+                return;
+            }
+
+            try {
+                var res = await fetch('/api/comentarios', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ trabajo_id: trabajoId, nombre: nombre, email: email, comentario: texto })
+                });
+                var data = await res.json();
+                if (data.ok) {
+                    if (typeof UI !== 'undefined') UI.toast('Comentario enviado', 'success');
+                    document.getElementById('commentNombre').value = '';
+                    document.getElementById('commentEmail').value = '';
+                    document.getElementById('commentTexto').value = '';
+                    cargarComentarios(trabajoId);
+                } else {
+                    if (typeof UI !== 'undefined') UI.toast(data.error || 'Error al enviar', 'error');
+                }
+            } catch (e) {
+                if (typeof UI !== 'undefined') UI.toast('Error de conexión', 'error');
+            }
+        }
+
+        function compartir() {
+            var url = window.location.href;
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(url).then(function() {
+                    if (typeof UI !== 'undefined') UI.toast('URL copiada al portapapeles', 'success');
+                });
+            } else {
+                if (typeof UI !== 'undefined') UI.toast('No se pudo copiar la URL', 'error');
+            }
+        }
+    </script>
+
+</body>
+
+</html>

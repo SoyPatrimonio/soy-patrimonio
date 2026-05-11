@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node -e ' *)",
+      "Bash(node -c \"C:/Users/sebas/Documents/Soy Patrimonio/js/profesor.js\")",
+      "Bash(node -c \"C:/Users/sebas/Documents/Soy Patrimonio/js/estudiante.js\")",
+      "Bash(node -c \"C:/Users/sebas/Documents/Soy Patrimonio/js/aceptar-trabajos.js\")",
+      "Bash(node -c \"C:/Users/sebas/Documents/Soy Patrimonio/js/aceptar-estudiantes.js\")",
+      "Bash(node -c \"C:/Users/sebas/Documents/Soy Patrimonio/js/subir-trabajo.js\")",
+      "Bash(npx skills *)",
+      "mcp__claude_ai_Supabase__execute_sql"
+    ]
+  }
+}

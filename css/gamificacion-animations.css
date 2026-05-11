@@ -1,0 +1,485 @@
+/* ═══════════════════════════════════════════════════════════════════════════════
+   GAMIFICACIÓN ANIMATIONS v2.0 · SOY PATRIMONIO
+   Estilos para animaciones de gamificación profesionales
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+/* ─────────────────────────────────────────────────────────────
+   VARIABLES DE ANIMACIÓN
+   ───────────────────────────────────────────────────────────── */
+
+:root {
+    --anim-gold: #FBBF24;
+    --anim-gold-dark: #D97706;
+    --anim-xp: #6366F1;
+    --anim-xp-dark: #4F46E5;
+    --anim-streak: #F43F5E;
+    --anim-streak-dark: #E11D48;
+    --anim-success: #10B981;
+    --anim-coin: #F59E0B;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   EFECTO TILT 3D EN BADGES Y CARDS
+   ───────────────────────────────────────────────────────────── */
+
+.badge-tilt,
+.badge-mini,
+.shop-item,
+.gam-stat-box,
+.badge-item,
+.reward-card {
+    transition: transform 0.15s ease-out;
+    transform-style: preserve-3d;
+    will-change: transform;
+}
+
+.badge-tilt:hover,
+.badge-mini:hover,
+.shop-item:hover {
+    box-shadow:
+        0 20px 40px rgba(0, 0, 0, 0.15),
+        0 0 20px rgba(201, 162, 39, 0.1);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   BADGE DESBLOQUEADO - BRILLO METÁLICO
+   ───────────────────────────────────────────────────────────── */
+
+.badge-mini.unlocked,
+.badge-item.unlocked {
+    position: relative;
+    overflow: hidden;
+}
+
+.badge-mini.unlocked::before,
+.badge-item.unlocked::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(
+        45deg,
+        transparent 40%,
+        rgba(255, 255, 255, 0.3) 50%,
+        transparent 60%
+    );
+    animation: metallicShine 3s ease-in-out infinite;
+    pointer-events: none;
+}
+
+@keyframes metallicShine {
+    0% { transform: translateX(-100%) rotate(45deg); }
+    100% { transform: translateX(100%) rotate(45deg); }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   BARRA DE XP ANIMADA
+   ───────────────────────────────────────────────────────────── */
+
+.level-xp-fill,
+.gam-progress-fill,
+.hero-progress-fill,
+.xp-bar-fill {
+    position: relative;
+    overflow: hidden;
+}
+
+.level-xp-fill::after,
+.gam-progress-fill::after,
+.hero-progress-fill::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.4),
+        transparent
+    );
+    animation: xpBarShine 2.5s ease-in-out infinite;
+}
+
+@keyframes xpBarShine {
+    0% { left: -100%; }
+    50%, 100% { left: 100%; }
+}
+
+/* Efecto de llenado líquido */
+.xp-bar-liquid {
+    background: linear-gradient(
+        90deg,
+        var(--anim-gold) 0%,
+        var(--anim-gold-dark) 50%,
+        var(--anim-gold) 100%
+    );
+    background-size: 200% 100%;
+    animation: liquidFlow 3s ease-in-out infinite;
+}
+
+@keyframes liquidFlow {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   LLAMA DE RACHA
+   ───────────────────────────────────────────────────────────── */
+
+.streak-flame-icon {
+    position: relative;
+    display: inline-flex;
+    animation: flameFloat 1.5s ease-in-out infinite;
+}
+
+@keyframes flameFloat {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-3px) scale(1.05); }
+}
+
+.streak-flame-icon svg {
+    filter: drop-shadow(0 0 8px rgba(244, 63, 94, 0.5));
+}
+
+/* Intensidad de llama basada en días */
+.streak-flame-icon[data-days="7"] svg {
+    filter: drop-shadow(0 0 12px rgba(244, 63, 94, 0.7));
+}
+
+.streak-flame-icon[data-days="14"] svg {
+    filter: drop-shadow(0 0 16px rgba(251, 191, 36, 0.8));
+    animation: flameFloat 1s ease-in-out infinite, flamePulse 0.5s ease-in-out infinite alternate;
+}
+
+.streak-flame-icon[data-days="30"] svg {
+    filter: drop-shadow(0 0 20px rgba(251, 191, 36, 1));
+    animation: flameFloat 0.8s ease-in-out infinite, flamePulse 0.3s ease-in-out infinite alternate;
+}
+
+@keyframes flamePulse {
+    0% { filter: drop-shadow(0 0 12px rgba(251, 191, 36, 0.6)); }
+    100% { filter: drop-shadow(0 0 20px rgba(251, 191, 36, 1)); }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   CONTADOR DE XP ANIMADO
+   ───────────────────────────────────────────────────────────── */
+
+.xp-counter-animated {
+    display: inline-block;
+    font-variant-numeric: tabular-nums;
+}
+
+.xp-counter-animated.counting {
+    animation: countPulse 0.1s ease-in-out;
+}
+
+@keyframes countPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   MONEDA ANIMADA
+   ───────────────────────────────────────────────────────────── */
+
+.coin-animated {
+    animation: coinSpin 3s linear infinite;
+    transform-style: preserve-3d;
+}
+
+@keyframes coinSpin {
+    0% { transform: rotateY(0deg); }
+    100% { transform: rotateY(360deg); }
+}
+
+.coin-bounce {
+    animation: coinBounce 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes coinBounce {
+    0% { transform: scale(0) rotate(-180deg); }
+    60% { transform: scale(1.2) rotate(20deg); }
+    100% { transform: scale(1) rotate(0deg); }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   NIVEL UP BURST
+   ───────────────────────────────────────────────────────────── */
+
+.level-up-burst {
+    position: relative;
+}
+
+.level-up-burst::before,
+.level-up-burst::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+
+.level-up-burst::before {
+    background: radial-gradient(circle, rgba(251, 191, 36, 0.4) 0%, transparent 70%);
+    animation: burstExpand 1s ease-out forwards;
+}
+
+.level-up-burst::after {
+    border: 2px solid var(--anim-gold);
+    animation: ringExpand 0.8s ease-out forwards;
+}
+
+@keyframes burstExpand {
+    0% { width: 0; height: 0; opacity: 1; }
+    100% { width: 300%; height: 300%; opacity: 0; }
+}
+
+@keyframes ringExpand {
+    0% { width: 100%; height: 100%; opacity: 1; }
+    100% { width: 200%; height: 200%; opacity: 0; }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   PARTÍCULAS FLOTANTES
+   ───────────────────────────────────────────────────────────── */
+
+.particles-container {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.particle {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background: var(--anim-gold);
+    border-radius: 50%;
+    opacity: 0;
+    animation: particleFloat 2s ease-out forwards;
+}
+
+@keyframes particleFloat {
+    0% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-100px) scale(0);
+    }
+}
+
+/* Variaciones de partículas */
+.particle:nth-child(odd) {
+    background: var(--anim-xp);
+    animation-duration: 2.5s;
+}
+
+.particle:nth-child(3n) {
+    width: 6px;
+    height: 6px;
+    animation-duration: 1.8s;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   TRANSICIONES ENTRE SECCIONES
+   ───────────────────────────────────────────────────────────── */
+
+.section {
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.section.exiting {
+    opacity: 0;
+    transform: translateX(-20px);
+}
+
+.section.entering {
+    animation: sectionEnter 0.4s ease forwards;
+}
+
+@keyframes sectionEnter {
+    0% {
+        opacity: 0;
+        transform: translateX(20px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Stagger para elementos hijos */
+.section.entering .card,
+.section.entering .metric-card,
+.section.entering .kpi-card {
+    opacity: 0;
+    animation: cardEnter 0.4s ease forwards;
+}
+
+.section.entering .card:nth-child(1) { animation-delay: 0.05s; }
+.section.entering .card:nth-child(2) { animation-delay: 0.1s; }
+.section.entering .card:nth-child(3) { animation-delay: 0.15s; }
+.section.entering .card:nth-child(4) { animation-delay: 0.2s; }
+
+@keyframes cardEnter {
+    0% {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   HOVER EFFECTS MEJORADOS
+   ───────────────────────────────────────────────────────────── */
+
+.gam-profile-card,
+.level-card,
+.ranking-item {
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.gam-profile-card:hover,
+.level-card:hover {
+    transform: translateY(-4px);
+    box-shadow:
+        0 12px 40px rgba(0, 0, 0, 0.1),
+        0 0 0 1px rgba(201, 162, 39, 0.1);
+}
+
+.ranking-item:hover {
+    transform: translateX(4px);
+    background: var(--color-primary-soft, rgba(201, 162, 39, 0.05));
+}
+
+/* ─────────────────────────────────────────────────────────────
+   PULSE EN NOTIFICACIONES
+   ───────────────────────────────────────────────────────────── */
+
+.notification-pulse {
+    animation: notifPulse 2s ease-in-out infinite;
+}
+
+@keyframes notifPulse {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.4);
+    }
+    50% {
+        box-shadow: 0 0 0 8px rgba(220, 38, 38, 0);
+    }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   CONFETTI COLORS (para CSS-only fallback)
+   ───────────────────────────────────────────────────────────── */
+
+.confetti-piece {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    background: var(--anim-gold);
+    animation: confettiFall 3s ease-out forwards;
+    z-index: 99998;
+    pointer-events: none;
+}
+
+.confetti-piece:nth-child(even) {
+    background: var(--anim-xp);
+    width: 8px;
+    height: 12px;
+    animation-duration: 3.5s;
+}
+
+.confetti-piece:nth-child(3n) {
+    background: var(--anim-success);
+    border-radius: 50%;
+}
+
+.confetti-piece:nth-child(5n) {
+    background: var(--anim-streak);
+    width: 6px;
+    height: 14px;
+}
+
+@keyframes confettiFall {
+    0% {
+        opacity: 1;
+        transform: translateY(0) rotate(0deg);
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(100vh) rotate(720deg);
+    }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   DARK MODE ADJUSTMENTS
+   ───────────────────────────────────────────────────────────── */
+
+[data-theme="dark"] .badge-mini.unlocked::before,
+[data-theme="dark"] .badge-item.unlocked::before {
+    background: linear-gradient(
+        45deg,
+        transparent 40%,
+        rgba(255, 255, 255, 0.15) 50%,
+        transparent 60%
+    );
+}
+
+[data-theme="dark"] .level-xp-fill::after,
+[data-theme="dark"] .gam-progress-fill::after {
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.2),
+        transparent
+    );
+}
+
+/* ─────────────────────────────────────────────────────────────
+   REDUCED MOTION
+   ───────────────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+    .badge-mini.unlocked::before,
+    .badge-item.unlocked::before,
+    .level-xp-fill::after,
+    .gam-progress-fill::after,
+    .streak-flame-icon,
+    .coin-animated,
+    .level-up-burst::before,
+    .level-up-burst::after,
+    .particle,
+    .notification-pulse,
+    .confetti-piece {
+        animation: none !important;
+    }
+
+    .section.entering,
+    .section.entering .card {
+        animation: none !important;
+        opacity: 1;
+        transform: none;
+    }
+
+    .gam-profile-card:hover,
+    .level-card:hover,
+    .ranking-item:hover {
+        transform: none;
+    }
+}

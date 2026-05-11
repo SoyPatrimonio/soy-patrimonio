@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#3B5998">
+    <meta name="description" content="Mi Perfil - Soy Patrimonio. Personaliza tu avatar y perfil.">
+    <title>Mi Perfil - Soy Patrimonio</title>
+    <link rel="icon" href="/imagenes/logo_icon.ico">
+    <link rel="stylesheet" href="/css/panel-v2.css">
+    <style>
+        .welcome-banner.student {
+            background: linear-gradient(135deg, #3B5998 0%, #5B7AC1 100%);
+        }
+        .sidebar-avatar.student {
+            border-color: #3B5998;
+            color: #3B5998;
+            background: rgba(59, 89, 152, 0.12);
+        }
+        .sidebar-role-badge.student {
+            background: rgba(59, 89, 152, 0.12);
+            color: #3B5998;
+        }
+
+        .perfil-hero {
+            background: linear-gradient(135deg, #3B5998 0%, #5B7AC1 100%);
+            border-radius: var(--radius-lg);
+            padding: var(--space-8);
+            margin-bottom: var(--space-8);
+            display: flex;
+            align-items: center;
+            gap: var(--space-8);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        .perfil-hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 400px;
+            height: 400px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 50%;
+        }
+        .perfil-hero-avatar {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: #3B5998;
+            border: 5px solid rgba(255,255,255,0.3);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+            flex-shrink: 0;
+            overflow: hidden;
+            position: relative;
+            z-index: 1;
+        }
+        .perfil-hero-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+        .perfil-hero-info {
+            position: relative;
+            z-index: 1;
+        }
+        .perfil-hero-info h1 {
+            font-family: var(--font-display);
+            font-size: var(--text-3xl);
+            font-weight: 700;
+            margin-bottom: var(--space-2);
+        }
+        .perfil-hero-info p {
+            opacity: 0.9;
+            font-size: var(--text-base);
+        }
+        .perfil-hero-stats {
+            display: flex;
+            gap: var(--space-6);
+            margin-top: var(--space-4);
+        }
+        .perfil-hero-stat {
+            text-align: center;
+        }
+        .perfil-hero-stat-value {
+            font-size: var(--text-2xl);
+            font-weight: 700;
+        }
+        .perfil-hero-stat-label {
+            font-size: var(--text-xs);
+            opacity: 0.8;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .avatares-section {
+            margin-top: var(--space-8);
+        }
+        .avatares-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: var(--space-5);
+            margin-top: var(--space-5);
+        }
+        .avatar-card {
+            background: var(--bg-surface);
+            border: 2px solid var(--border-default);
+            border-radius: var(--radius-lg);
+            padding: var(--space-5);
+            text-align: center;
+            cursor: pointer;
+            transition: all var(--transition-base);
+            position: relative;
+        }
+        .avatar-card:hover {
+            border-color: var(--color-primary);
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+        .avatar-card.selected {
+            border-color: var(--color-primary);
+            background: var(--color-primary-subtle);
+        }
+        .avatar-card.selected::after {
+            content: '';
+            position: absolute;
+            top: var(--space-2);
+            right: var(--space-2);
+            width: 24px;
+            height: 24px;
+            background: var(--color-success);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .avatar-card.selected::before {
+            content: '';
+            position: absolute;
+            top: calc(var(--space-2) + 6px);
+            right: calc(var(--space-2) + 5px);
+            width: 6px;
+            height: 10px;
+            border: solid white;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+            z-index: 1;
+        }
+        .avatar-card-img {
+            width: 90px;
+            height: 90px;
+            margin: 0 auto var(--space-3);
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f0f0f0 0%, #e0e0e0 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border: 3px solid var(--border-default);
+            transition: all var(--transition-base);
+        }
+        .avatar-card:hover .avatar-card-img {
+            border-color: var(--color-primary);
+        }
+        .avatar-card.selected .avatar-card-img {
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px var(--color-primary-subtle);
+        }
+        .avatar-card-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .avatar-card-name {
+            font-size: var(--text-sm);
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .avatar-card-desc {
+            font-size: var(--text-xs);
+            color: var(--text-muted);
+            margin-top: var(--space-1);
+        }
+        .avatar-card.locked {
+            opacity: 0.7;
+        }
+        .avatar-card.locked .avatar-card-img {
+            filter: grayscale(50%);
+        }
+        .avatar-card.locked:hover {
+            border-color: var(--color-warning);
+        }
+
+        .btn-guardar-avatar {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-2);
+            padding: var(--space-4) var(--space-8);
+            background: var(--color-primary);
+            color: var(--text-on-primary);
+            font-family: var(--font-sans);
+            font-size: var(--text-base);
+            font-weight: 600;
+            border: none;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all var(--transition-base);
+            margin-top: var(--space-6);
+        }
+        .btn-guardar-avatar:hover {
+            background: var(--color-primary-hover);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+        .btn-guardar-avatar:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .btn-guardar-avatar svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .alert-perfil {
+            padding: var(--space-4);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--space-4);
+            display: none;
+        }
+        .alert-perfil.success {
+            display: block;
+            background: var(--color-success-subtle);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            color: var(--color-success);
+        }
+        .alert-perfil.error {
+            display: block;
+            background: var(--color-error-subtle);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: var(--color-error);
+        }
+
+        @media (max-width: 768px) {
+            .perfil-hero {
+                flex-direction: column;
+                text-align: center;
+                padding: var(--space-6);
+            }
+            .perfil-hero-avatar {
+                width: 110px;
+                height: 110px;
+                font-size: 2.5rem;
+            }
+            .perfil-hero-stats {
+                justify-content: center;
+            }
+            .avatares-grid {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+                gap: var(--space-3);
+            }
+            .avatar-card-img {
+                width: 70px;
+                height: 70px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="panel-layout">
+        <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+        <aside class="sidebar" id="sidebar" role="navigation" aria-label="Navegacion principal">
+            <div class="sidebar-header">
+                <a href="/index.html" class="sidebar-brand">
+                    <div class="sidebar-brand-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/>
+                        </svg>
+                    </div>
+                    <div class="sidebar-brand-text">
+                        <span class="sidebar-brand-name">Soy Patrimonio</span>
+                        <span class="sidebar-brand-tagline">Mi Perfil</span>
+                    </div>
+                </a>
+            </div>
+
+            <div class="sidebar-user">
+                <div class="sidebar-avatar student" id="avatarLetra">E</div>
+                <div class="sidebar-user-info">
+                    <span class="sidebar-user-name" id="nombreUsuario">Cargando...</span>
+                    <span class="sidebar-role-badge student">Estudiante</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <span class="nav-section-title">Principal</span>
+                    <a href="estudiante.html" class="nav-item" tabindex="0">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                            <polyline points="9 22 9 12 15 12 15 22"/>
+                        </svg>
+                        Panel Principal
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <span class="nav-section-title">Cuenta</span>
+                    <div class="nav-item active" tabindex="0">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                            <circle cx="12" cy="7" r="4"/>
+                        </svg>
+                        Mi Perfil
+                    </div>
+                </div>
+
+                <div class="nav-section" style="margin-top: auto;">
+                    <a href="/index.html" class="nav-item" style="opacity: 0.7;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                            <polyline points="9 22 9 12 15 12 15 22"/>
+                        </svg>
+                        Ir al Sitio
+                    </a>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button class="btn-logout" id="btnCerrarSesion">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                        <polyline points="16 17 21 12 16 7"/>
+                        <line x1="21" y1="12" x2="9" y2="12"/>
+                    </svg>
+                    Cerrar sesion
+                </button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="content-header">
+                <div class="content-header-left">
+                    <button class="btn-menu-mobile" id="btnMenuMobile" aria-label="Abrir menu">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="3" y1="12" x2="21" y2="12"/>
+                            <line x1="3" y1="6" x2="21" y2="6"/>
+                            <line x1="3" y1="18" x2="21" y2="18"/>
+                        </svg>
+                    </button>
+                    <div>
+                        <h1 class="page-title">Mi Perfil</h1>
+                        <p class="page-subtitle">Personaliza tu avatar</p>
+                    </div>
+                </div>
+            </header>
+
+            <div class="content-area">
+                <div class="perfil-hero">
+                    <div class="perfil-hero-avatar" id="heroAvatar">
+                        <span id="heroAvatarInicial">E</span>
+                    </div>
+                    <div class="perfil-hero-info">
+                        <h1 id="heroNombre">Cargando...</h1>
+                        <p id="heroRol">Estudiante</p>
+                        <div class="perfil-hero-stats">
+                            <div class="perfil-hero-stat">
+                                <div class="perfil-hero-stat-value" id="statPuntos">0</div>
+                                <div class="perfil-hero-stat-label">Puntos</div>
+                            </div>
+                            <div class="perfil-hero-stat">
+                                <div class="perfil-hero-stat-value" id="statMonedas">0</div>
+                                <div class="perfil-hero-stat-label">Monedas</div>
+                            </div>
+                            <div class="perfil-hero-stat">
+                                <div class="perfil-hero-stat-value" id="statNivel">1</div>
+                                <div class="perfil-hero-stat-label">Nivel</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="alertaPerfil" class="alert-perfil"></div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Selecciona tu Avatar</h3>
+                    </div>
+                    <div class="card-body">
+                        <p style="color: var(--text-secondary); margin-bottom: var(--space-4);">
+                            Elige un avatar que te represente. Este aparecera en tu perfil, en el ranking y en tus comentarios.
+                        </p>
+
+                        <div class="avatares-grid" id="avataresGrid">
+                            <div class="empty-state">
+                                <p class="empty-state-description">Cargando avatares...</p>
+                            </div>
+                        </div>
+
+                        <button class="btn-guardar-avatar" id="btnGuardarAvatar" disabled>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                                <polyline points="17 21 17 13 7 13 7 21"/>
+                                <polyline points="7 3 7 8 15 8"/>
+                            </svg>
+                            Guardar Avatar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/js/auth.js"></script>
+    <script>
+        // Proteger pagina
+        if (typeof Auth !== "undefined" && !Auth.protegerPagina("estudiante")) {
+            throw new Error("Sesion no valida");
+        }
+
+        const sesion = typeof Auth !== "undefined" ? Auth.getSession("estudiante") : null;
+        const usuario = sesion?.usuario || JSON.parse(
+            localStorage.getItem("usuario_estudiante") ||
+            localStorage.getItem("usuario") ||
+            "null"
+        );
+        const token = sesion?.token || localStorage.getItem("token_estudiante") || localStorage.getItem("token") || "";
+
+        if (!usuario || usuario.rol !== "estudiante") {
+            window.location.href = "/login.html";
+            throw new Error("Sesion no valida");
+        }
+
+        let avatarSeleccionado = null;
+        let avatarActual = null;
+
+        document.addEventListener("DOMContentLoaded", () => {
+            initUI();
+            initMobileMenu();
+            initAvatarSelection();
+            cargarPerfilGamificacion();
+        });
+
+        function initUI() {
+            const nombreCompleto = usuario.nombre + " " + (usuario.apellido || "");
+            const inicial = usuario.nombre.charAt(0).toUpperCase();
+
+            document.getElementById("nombreUsuario").textContent = nombreCompleto;
+            document.getElementById("heroNombre").textContent = nombreCompleto;
+            document.getElementById("heroAvatarInicial").textContent = inicial;
+
+            // Cargar avatar desde localStorage inmediatamente
+            const avatarGuardado = localStorage.getItem("avatar_url_" + usuario.id);
+            if (avatarGuardado) {
+                document.getElementById("avatarLetra").innerHTML = `<img src="${avatarGuardado}" alt="Avatar" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">`;
+                document.getElementById("avatarLetra").style.background = "transparent";
+                document.getElementById("heroAvatar").innerHTML = `<img src="${avatarGuardado}" alt="Avatar" style="width:100%;height:100%;object-fit:cover;">`;
+            } else {
+                document.getElementById("avatarLetra").textContent = inicial;
+            }
+
+            document.getElementById("btnCerrarSesion").addEventListener("click", () => {
+                if (typeof Auth !== "undefined") {
+                    Auth.clearSession("estudiante");
+                }
+                localStorage.clear();
+                window.location.href = "/login.html";
+            });
+        }
+
+        function initMobileMenu() {
+            const btnMenu = document.getElementById("btnMenuMobile");
+            const sidebar = document.getElementById("sidebar");
+            const backdrop = document.getElementById("sidebarBackdrop");
+
+            btnMenu?.addEventListener("click", () => {
+                sidebar.classList.add("open");
+                backdrop.classList.add("visible");
+            });
+
+            backdrop?.addEventListener("click", () => {
+                sidebar.classList.remove("open");
+                backdrop.classList.remove("visible");
+            });
+        }
+
+        async function initAvatarSelection() {
+            const grid = document.getElementById("avataresGrid");
+            const btnGuardar = document.getElementById("btnGuardarAvatar");
+
+            // Cargar avatares del catalogo
+            try {
+                const res = await fetch(`/api/gamificacion/tienda?usuario_id=${usuario.id}`);
+                const data = await res.json();
+
+                if (!data.ok || !data.avatares || data.avatares.length === 0) {
+                    grid.innerHTML = `
+                        <div class="empty-state" style="grid-column: 1/-1;">
+                            <p class="empty-state-description">No hay avatares disponibles.</p>
+                        </div>`;
+                    return;
+                }
+
+                grid.innerHTML = data.avatares.map(av => `
+                    <div class="avatar-card ${av.desbloqueado ? '' : 'locked'}"
+                         data-avatar-id="${av.id}"
+                         data-avatar-url="${av.imagen_url}"
+                         data-desbloqueado="${av.desbloqueado}"
+                         data-costo="${av.costo_monedas || 0}">
+                        <div class="avatar-card-img">
+                            <img src="${av.imagen_url}" alt="${av.nombre}" onerror="this.parentElement.innerHTML='<span style=font-size:2rem>🎭</span>'">
+                        </div>
+                        <div class="avatar-card-name">${av.nombre}</div>
+                        ${!av.desbloqueado ? `<div class="avatar-card-desc">🪙 ${av.costo_monedas || 0} monedas</div>` : '<div class="avatar-card-desc">Desbloqueado</div>'}
+                    </div>
+                `).join("");
+
+                // Event listeners para seleccionar
+                grid.querySelectorAll(".avatar-card").forEach(card => {
+                    card.addEventListener("click", () => seleccionarAvatar(card));
+                });
+
+            } catch (err) {
+                console.error("Error cargando avatares:", err);
+                grid.innerHTML = `<div class="empty-state" style="grid-column: 1/-1;"><p class="empty-state-description">Error al cargar avatares</p></div>`;
+            }
+
+            btnGuardar.addEventListener("click", guardarAvatar);
+        }
+
+        function seleccionarAvatar(card) {
+            const grid = document.getElementById("avataresGrid");
+            const btnGuardar = document.getElementById("btnGuardarAvatar");
+            const desbloqueado = card.dataset.desbloqueado === "true" || card.dataset.desbloqueado === "1";
+
+            if (!desbloqueado) {
+                // Intentar comprar
+                comprarAvatar(card);
+                return;
+            }
+
+            grid.querySelectorAll(".avatar-card").forEach(c => c.classList.remove("selected"));
+            card.classList.add("selected");
+            avatarSeleccionado = {
+                id: card.dataset.avatarId,
+                url: card.dataset.avatarUrl
+            };
+
+            btnGuardar.disabled = (avatarSeleccionado.id == avatarActual?.id);
+
+            // Preview en hero
+            const heroAvatar = document.getElementById("heroAvatar");
+            heroAvatar.innerHTML = `<img src="${avatarSeleccionado.url}" alt="Avatar" style="width:100%;height:100%;object-fit:cover;">`;
+        }
+
+        async function comprarAvatar(card) {
+            const avatarId = card.dataset.avatarId;
+            const costo = parseInt(card.dataset.costo) || 0;
+
+            if (!confirm(`¿Deseas comprar este avatar por ${costo} monedas?`)) return;
+
+            try {
+                const res = await fetch("/api/gamificacion/tienda/comprar", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+                    body: JSON.stringify({ usuario_id: usuario.id, tipo: "avatar", item_id: avatarId })
+                });
+                const data = await res.json();
+
+                if (data.ok) {
+                    card.dataset.desbloqueado = "true";
+                    card.classList.remove("locked");
+                    card.querySelector(".avatar-card-desc").textContent = "Desbloqueado";
+                    alert("Avatar desbloqueado!");
+                    cargarPerfilGamificacion(); // Actualizar monedas
+                    seleccionarAvatar(card);
+                } else {
+                    alert(data.error || "No se pudo comprar el avatar");
+                }
+            } catch (err) {
+                alert("Error al comprar: " + err.message);
+            }
+        }
+
+        async function cargarPerfilGamificacion() {
+            try {
+                const res = await fetch(`/api/gamificacion/perfil/${usuario.id}`);
+                const data = await res.json();
+
+                if (data.ok && data.perfil) {
+                    const perfil = data.perfil;
+
+                    document.getElementById("statPuntos").textContent = perfil.puntos_total || 0;
+                    document.getElementById("statMonedas").textContent = perfil.monedas_total || 0;
+                    document.getElementById("statNivel").textContent = perfil.nivel || 1;
+
+                    // Si tiene avatar equipado
+                    if (perfil.avatar_id && perfil.avatar_url) {
+                        avatarActual = { id: perfil.avatar_id, url: perfil.avatar_url };
+
+                        // Marcar la tarjeta como seleccionada
+                        setTimeout(() => {
+                            const card = document.querySelector(`[data-avatar-id="${perfil.avatar_id}"]`);
+                            if (card) {
+                                card.classList.add("selected");
+                                avatarSeleccionado = avatarActual;
+                            }
+                        }, 500);
+
+                        // Mostrar en hero
+                        const heroAvatar = document.getElementById("heroAvatar");
+                        heroAvatar.innerHTML = `<img src="${perfil.avatar_url}" alt="Avatar" style="width:100%;height:100%;object-fit:cover;">`;
+
+                        // Mostrar en sidebar
+                        const sidebarAvatar = document.getElementById("avatarLetra");
+                        sidebarAvatar.innerHTML = `<img src="${perfil.avatar_url}" alt="Avatar" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">`;
+                    }
+                }
+            } catch (err) {
+                console.error("Error cargando perfil:", err);
+            }
+        }
+
+        async function guardarAvatar() {
+            if (!avatarSeleccionado) return;
+
+            const alerta = document.getElementById("alertaPerfil");
+            const btnGuardar = document.getElementById("btnGuardarAvatar");
+
+            btnGuardar.disabled = true;
+            btnGuardar.innerHTML = `<svg class="spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation:spin 1s linear infinite"><circle cx="12" cy="12" r="10" opacity="0.3"/><path d="M12 2a10 10 0 0 1 10 10"/></svg> Guardando...`;
+
+            try {
+                const res = await fetch("/api/gamificacion/tienda/equipar", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": "Bearer " + token
+                    },
+                    body: JSON.stringify({
+                        usuario_id: usuario.id,
+                        tipo: "avatar",
+                        item_id: avatarSeleccionado.id
+                    })
+                });
+
+                const data = await res.json();
+
+                if (data.ok) {
+                    avatarActual = avatarSeleccionado;
+                    alerta.className = "alert-perfil success";
+                    alerta.textContent = "Avatar actualizado correctamente";
+                    alerta.style.display = "block";
+
+                    // Guardar en localStorage para persistencia
+                    localStorage.setItem("avatar_url_" + usuario.id, avatarSeleccionado.url);
+
+                    // Actualizar sidebar
+                    const sidebarAvatar = document.getElementById("avatarLetra");
+                    sidebarAvatar.innerHTML = `<img src="${avatarSeleccionado.url}" alt="Avatar" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">`;
+
+                    setTimeout(() => {
+                        alerta.style.display = "none";
+                    }, 3000);
+                } else {
+                    throw new Error(data.error || "Error al guardar");
+                }
+            } catch (err) {
+                alerta.className = "alert-perfil error";
+                alerta.textContent = "Error al guardar el avatar: " + err.message;
+                alerta.style.display = "block";
+            } finally {
+                btnGuardar.disabled = false;
+                btnGuardar.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Guardar Avatar`;
+            }
+        }
+    </script>
+    <style>
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</body>
+</html>

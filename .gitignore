@@ -1,0 +1,55 @@
+# Dependencies
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json.bak
+
+# Entorno y secretos
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# Uploads y archivos generados por usuarios
+uploads/
+imagenes/avatares/[0-9]*.png
+imagenes/avatares/[0-9]*.jpg
+imagenes/avatares/[0-9]*.jpeg
+
+# Logs
+logs/
+*.log
+.npm/
+.yarn/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
+
+# Build artifacts (generados por `npm run build`)
+dist/
+build/
+.cache/
+*.min.js.map
+*.min.css.map
+
+# Tests / coverage
+coverage/
+.nyc_output/
+
+# Cloudflare tunnel
+*.tunnel.json
+.cloudflared/
+
+# Backups
+*.bak
+*.old
+*.tmp

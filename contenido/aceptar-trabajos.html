@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trabajos — Soy Patrimonio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="/css/panel-v2.css">
+    <link rel="stylesheet" href="/css/aceptar-trabajos.css">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" href="/imagenes/logo_icon.ico">
+    <meta name="theme-color" content="#1a1a2e">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Soy Patrimonio">
+</head>
+
+<body>
+
+ <!-- SIDEBAR -->
+ <aside class="sidebar">
+ <div class="sidebar-marca">
+ <h1>Soy Patrimonio</h1>
+ <span class="sidebar-rol">Profesor</span>
+ </div>
+ <div class="sidebar-usuario">
+ <div class="avatar" id="avatarSidebar">P</div>
+ <div class="sidebar-usuario-info">
+ <span id="nombreSidebar">Cargando...</span>
+ <small>Profesor</small>
+ </div>
+ </div>
+ <nav class="sidebar-nav">
+ <div class="nav-item" onclick="location.href='/contenido/profesor.html'">
+ <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+ <rect x="3" y="3" width="7" height="7" />
+ <rect x="14" y="3" width="7" height="7" />
+ <rect x="14" y="14" width="7" height="7" />
+ <rect x="3" y="14" width="7" height="7" />
+ </svg>
+ Inicio
+ </div>
+ <div class="nav-item" onclick="location.href='/contenido/aceptar-estudiantes.html'">
+ <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+ <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+ <circle cx="9" cy="7" r="4" />
+ <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+ <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+ </svg>
+ Estudiantes
+ </div>
+ <div class="nav-item activo">
+ <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+ <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+ <polyline points="14 2 14 8 20 8" />
+ </svg>
+ Trabajos
+ <span class="badge-nav" id="badgePendTrab">0</span>
+ </div>
+ <div class="nav-item" onclick="location.href='/contenido/foros.html'">
+ <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+ <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+ </svg>
+ Foros
+ </div>
+ </nav>
+ <div class="sidebar-footer">
+ <button class="btn-salir" id="btnSalir">
+ <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+ <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+ <polyline points="16 17 21 12 16 7" />
+ <line x1="21" y1="12" x2="9" y2="12" />
+ </svg>
+ Cerrar sesión
+ </button>
+ </div>
+ </aside>
+
+ <!-- CONTENIDO -->
+ <main class="principal">
+ <section class="hero-section" style="background-image: url(&apos;/imagenes/soguis2.png?v=hero20&apos;); background-size: cover; background-position: 25% center; background-repeat: no-repeat; background-color: #2c3e50; display: flex; align-items: center; justify-content: center; min-height: 45vh; padding: 60px 20px; text-align: center; color: white; position: relative; border-radius: 20px; margin-bottom: 30px;">
+ <div class="hero-content" style="max-width: 800px; width: 100%; margin: 0 auto; padding: 35px 30px; background: rgba(44, 62, 80, 0.85); border-radius: 20px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 20px 60px rgba(0,0,0,0.4);">
+ <h1 style="font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 900; margin: 0 0 12px; background: linear-gradient(to right, #fff, #ffd166); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; line-height: 1.2;">REVISIÓN DE TRABAJOS</h1>
+ <p style="font-size: clamp(0.95rem, 1.8vw, 1.15rem); margin: 0; opacity: 0.95; line-height: 1.6;">Acepta, rechaza y califica trabajos de estudiantes</p>
+ </div>
+ </section>
+
+ <div class="pag-cab">
+ <div>
+ <h2 class="seccion-titulo">Revisión de Trabajos</h2>
+ <p class="seccion-sub">Acepta, rechaza y califica los trabajos enviados por los estudiantes</p>
+ </div>
+ <button class="btn btn-ghost" id="btnRefrescar">
+ <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+ <polyline points="23 4 23 10 17 10" />
+ <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+ </svg>
+ Actualizar
+ </button>
+ </div>
+
+ <!-- Stats -->
+ <div class="stats-row">
+ <div class="stat-mini">
+ <div class="stat-ico amarillo">
+ <svg width="18" height="18" fill="none" stroke="var(--advertencia)" stroke-width="2"
+ viewBox="0 0 24 24">
+ <circle cx="12" cy="12" r="10" />
+ <line x1="12" y1="8" x2="12" y2="12" />
+ <line x1="12" y1="16" x2="12.01" y2="16" />
+ </svg>
+ </div>
+ <div>
+ <div class="stat-num" id="stPend">0</div>
+ <div class="stat-lbl">Pendientes</div>
+ </div>
+ </div>
+ <div class="stat-mini">
+ <div class="stat-ico verde">
+ <svg width="18" height="18" fill="none" stroke="var(--exito)" stroke-width="2" viewBox="0 0 24 24">
+ <polyline points="20 6 9 17 4 12" />
+ </svg>
+ </div>
+ <div>
+ <div class="stat-num" id="stAcep">0</div>
+ <div class="stat-lbl">Aceptados</div>
+ </div>
+ </div>
+ <div class="stat-mini">
+ <div class="stat-ico rojo">
+ <svg width="18" height="18" fill="none" stroke="var(--error)" stroke-width="2" viewBox="0 0 24 24">
+ <line x1="18" y1="6" x2="6" y2="18" />
+ <line x1="6" y1="6" x2="18" y2="18" />
+ </svg>
+ </div>
+ <div>
+ <div class="stat-num" id="stRech">0</div>
+ <div class="stat-lbl">Rechazados</div>
+ </div>
+ </div>
+ <div class="stat-mini">
+ <div class="stat-ico dorado">
+ <svg width="18" height="18" fill="none" stroke="var(--acento)" stroke-width="2" viewBox="0 0 24 24">
+ <polygon
+ points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+ </svg>
+ </div>
+ <div>
+ <div class="stat-num" id="stCalif">0</div>
+ <div class="stat-lbl">Calificados</div>
+ </div>
+ </div>
+ </div>
+
+ <!-- Alerta -->
+ <div id="alertaGlobal" class="alerta oculto"></div>
+
+ <!-- Info colegio asignado -->
+ <div id="infoColegio" style="display:none; padding:10px 16px; margin-bottom:12px; background:rgba(201,168,76,0.08); border-left:3px solid var(--acento); border-radius:6px; font-size:0.82rem; color:var(--texto-suave);"></div>
+
+ <!-- Filtros -->
+ <div class="barra-filtros">
+ <div class="filtros-grupo">
+ <button class="filtro-btn activo" data-filtro="todos">Todos</button>
+ <button class="filtro-btn" data-filtro="pendiente">
+ Pendientes <span class="badge-nav" id="cntPend">0</span>
+ </button>
+ <button class="filtro-btn" data-filtro="aceptado">Aceptados</button>
+ <button class="filtro-btn" data-filtro="rechazado">Rechazados</button>
+ <button class="filtro-btn" data-filtro="publicados" style="border-color:var(--acento);color:var(--acento)">
+ Mis Publicados <span class="badge-nav" id="cntPubl" style="background:var(--acento)">0</span>
+ </button>
+ </div>
+ <div class="buscador-wrap">
+ <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+ <circle cx="11" cy="11" r="8" />
+ <line x1="21" y1="21" x2="16.65" y2="16.65" />
+ </svg>
+ <input type="text" id="inputBuscar" placeholder="Buscar por título o estudiante...">
+ </div>
+ </div>
+
+ <!-- Tabla trabajos -->
+ <div class="card tabla-wrap">
+ <table>
+ <thead>
+ <tr>
+ <th>Trabajo</th>
+ <th>Estudiante</th>
+ <th>Categoría</th>
+ <th>Fecha</th>
+ <th>Estado</th>
+ <th>Estrellas</th>
+ <th style="text-align:right">Acciones</th>
+ </tr>
+ </thead>
+ <tbody id="tbodyTrabajos">
+ <tr>
+ <td colspan="7" class="sin-datos">Cargando...</td>
+ </tr>
+ </tbody>
+ </table>
+ </div>
+
+ </main>
+
+ <!-- MODAL -->
+ <div class="modal-overlay" id="modalOverlay">
+ <div class="modal" style="max-width:540px">
+ <h3 class="modal-titulo" id="modalTitulo"></h3>
+ <div id="modalCuerpo"></div>
+ <div class="modal-acciones" id="modalAcciones"></div>
+ </div>
+ </div>
+
+ <script src="/js/aceptar-trabajos.js"></script>
+</body>
+
+</html>

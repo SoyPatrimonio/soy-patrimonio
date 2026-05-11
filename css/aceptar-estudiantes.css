@@ -1,0 +1,228 @@
+/* ============================================================
+   aceptar-estudiantes.css
+   ============================================================ */
+
+.pag-cab {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    gap: 16px;
+}
+
+/* Badge contador en sidebar y filtros */
+.badge-nav {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--acento);
+    color: #0b0b0b;
+    border-radius: 20px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    margin-left: 6px;
+}
+
+/* Barra de filtros */
+.barra-filtros {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.filtros-grupo {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.filtro-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 16px;
+    border-radius: 20px;
+    border: 1px solid var(--borde);
+    background: transparent;
+    color: var(--texto-suave);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.03em;
+}
+
+.filtro-btn:hover {
+    border-color: var(--acento);
+    color: var(--acento);
+}
+
+.filtro-btn.activo {
+    background: var(--acento);
+    border-color: var(--acento);
+    color: #0b0b0b;
+}
+
+.filtro-btn.activo .badge-nav {
+    background: #0b0b0b;
+    color: var(--acento);
+}
+
+/* Buscador */
+.buscador-wrap {
+    margin-left: auto;
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.buscador-wrap svg {
+    position: absolute;
+    left: 11px;
+    pointer-events: none;
+    stroke: var(--texto-suave);
+}
+
+.buscador-wrap input {
+    background: var(--card);
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    color: var(--texto);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    outline: none;
+    padding: 8px 14px 8px 34px;
+    transition: border-color 0.2s;
+    width: 250px;
+}
+
+.buscador-wrap input:focus {
+    border-color: var(--acento);
+}
+
+.buscador-wrap input::placeholder {
+    color: var(--texto-suave);
+}
+
+/* Tabla - filas de estudiante */
+.fila-estudiante td {
+    vertical-align: middle;
+}
+
+.est-nombre-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.mini-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--acento-suave);
+    border: 1.5px solid var(--acento);
+    color: var(--acento);
+    font-size: 0.8rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.est-nombre-txt {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--texto);
+}
+
+.est-apellido-txt {
+    font-size: 0.75rem;
+    color: var(--texto-suave);
+    margin-top: 1px;
+}
+
+/* Acciones en la fila */
+.fila-acciones {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+}
+
+.fila-acciones .btn,
+.fila-acciones button {
+    padding: 6px 14px;
+    font-size: 0.78rem;
+}
+
+.fila-acciones .btn-grupo {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+/* Fila con borde según estado */
+.fila-pendiente td:first-child {
+    border-left: 3px solid var(--advertencia);
+}
+
+.fila-aceptado td:first-child {
+    border-left: 3px solid var(--exito);
+}
+
+.fila-rechazado {
+    opacity: 0.65;
+}
+
+.fila-rechazado td:first-child {
+    border-left: 3px solid var(--error);
+}
+
+/* Modal campos de detalle */
+.detalle-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+.detalle-campo label {
+    font-size: 0.7rem;
+    color: var(--texto-suave);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 600;
+    display: block;
+    margin-bottom: 3px;
+}
+
+.detalle-campo p {
+    font-size: 0.875rem;
+    color: var(--texto);
+}
+
+/* Spinner carga */
+.spinner-carga {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--borde);
+    border-top-color: var(--acento);
+    border-radius: 50%;
+    animation: girar 0.7s linear infinite;
+    vertical-align: middle;
+    margin-right: 8px;
+}
+
+@keyframes girar {
+    to {
+        transform: rotate(360deg);
+    }
+}
