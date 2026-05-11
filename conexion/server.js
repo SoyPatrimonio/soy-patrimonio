@@ -205,6 +205,12 @@ function iniciarServidor() {
         if (allowedOrigins.includes(origin)) {
             return cb(null, { ...baseOptions, origin });
         }
+        try {
+            const originHost = new URL(origin).host;
+            if (originHost.endsWith(".onrender.com")) {
+                return cb(null, { ...baseOptions, origin });
+            }
+        } catch { /* ignorar */ }
         cb(new Error("Origen no permitido por CORS: " + origin));
     }));
 
