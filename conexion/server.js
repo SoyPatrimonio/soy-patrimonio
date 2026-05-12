@@ -1409,6 +1409,12 @@ function iniciarServidor() {
         res.sendFile(path.join(__dirname, "../contenido/foros.html"));
     });
 
+    // Redirigir variantes en minúscula al archivo real (Linux es sensible a mayúsculas).
+    // Cubre navegadores con HTML viejo cacheado.
+    app.get("/contenido/sugamuxi-menu.html", (req, res) => {
+        res.redirect(301, "/contenido/Sugamuxi-menu.html");
+    });
+
     // ── PWA: manifest y service worker ────────────────────────────
     app.get("/manifest.json", (req, res) => {
         res.setHeader("Content-Type", "application/manifest+json; charset=utf-8");
