@@ -167,6 +167,21 @@ function renderizarMedia(url, titulo) {
         return;
     }
 
+    // Los archivos antiguos (subidos antes de migrar a Supabase Storage)
+    // se borraron del disco de Render. Sus URLs empiezan con /uploads/ y
+    // ya no existen. Mostrar un mensaje claro en lugar de iframe roto.
+    if (url.startsWith('/uploads/')) {
+        container.innerHTML = `
+            <div class="media-placeholder" style="margin: 0 auto; text-align:center; padding: 40px 20px;">
+                <i class="fas fa-cloud-upload-alt" style="font-size: 4rem; color: var(--dorado); margin-bottom: 20px;"></i>
+                <h3 style="margin-bottom: 10px;">Archivo no disponible</h3>
+                <p style="color:#666; max-width: 480px; margin: 0 auto;">
+                    El archivo adjunto de este proyecto ya no está disponible. El autor puede volver a subirlo desde su panel de estudiante.
+                </p>
+            </div>`;
+        return;
+    }
+
     const ext = url.toLowerCase();
     
     if (ext.endsWith('.jpg') || ext.endsWith('.jpeg') || ext.endsWith('.png') || ext.endsWith('.gif')) {

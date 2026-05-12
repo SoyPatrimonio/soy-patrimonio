@@ -569,9 +569,16 @@ function abrirModalVer(id) {
         day: '2-digit', month: 'long', year: 'numeric'
     });
 
-    document.getElementById('modalTitulo').textContent = t.titulo;
-    document.getElementById('modalCuerpo').innerHTML = `
-        ${t.archivo_url ? `
+    // Archivos antiguos (/uploads/...) ya no existen en Render → mostrar aviso
+    // en vez de un enlace roto, para que el profesor sepa que tiene que pedir
+    // al estudiante que vuelva a subirlo.
+    const archivoBloque = !t.archivo_url ? '' :
+        t.archivo_url.startsWith('/uploads/') ? `
+        <div style="background:#fff8e1;border:1px solid #f0c879;border-radius:8px;
+                    padding:12px 16px;margin-bottom:18px;color:#7a5b00;font-size:.85rem">
+            <strong>Archivo no disponible.</strong> Pídele al estudiante que lo vuelva a subir
+            desde su panel para poder calificarlo.
+        </div>` : `
         <a href="${t.archivo_url}" target="_blank"
            style="display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.03);
                   border:1px solid var(--borde);border-radius:8px;padding:12px 16px;
@@ -584,7 +591,11 @@ function abrirModalVer(id) {
                 <div style="font-size:.875rem;font-weight:500;color:var(--texto)">Ver archivo</div>
                 <div style="font-size:.75rem;color:var(--texto-suave)">Clic para abrir</div>
             </div>
-        </a>` : ''}
+        </a>`;
+
+    document.getElementById('modalTitulo').textContent = t.titulo;
+    document.getElementById('modalCuerpo').innerHTML = `
+        ${archivoBloque}
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
             <div>
                 <label style="font-size:.7rem;color:var(--texto-suave);text-transform:uppercase;
