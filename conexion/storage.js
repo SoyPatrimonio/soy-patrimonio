@@ -19,6 +19,7 @@ const SUPABASE_KEY =
     process.env.SUPABASE_ANON_KEY ||
     "";
 const BUCKET_TRABAJOS = process.env.SUPABASE_BUCKET_TRABAJOS || "trabajos";
+const BUCKET_AVATARES = process.env.SUPABASE_BUCKET_AVATARES || "avatares";
 
 let client = null;
 function getClient() {
@@ -59,8 +60,36 @@ async function subirTrabajo(buffer, originalname, mimetype) {
     return { url: data.publicUrl, filename };
 }
 
+// Sube un buffer al bucket "avatares" y devuelve la URL pública.
+// El nombre lógico se sanitiza (sin tildes, sólo a-z0-9-) para que Supabase
+// no rechace la key del archivo.
+async function subirAvatar(buffer, originalname, mimetype, nombreLogico) {
+    const ext = path.extname(originalname || "").toLowerCase();
+    const slug = (nombreLogico || "avatar")
+        .normalize("NFD").replace(/[̀-ͯ]/g, "")
+        .replace(/[^a-zA-Z0-9-]+/g, "-")
+        .toLowerCase()
+        .substring(0, 30) || "avatar";
+    const filename = Date.now() + "-" + slug + ext;
+
+    const sb = getClient();
+    const { error } = await sb.storage
+        .from(BUCKET_AVATARES)
+        .upload(filename, buffer, {
+            contentType: mimetype || "application/octet-stream",
+            upsert: false,
+            cacheControl: "public, max-age=31536000, immutable"
+        });
+    if (error) throw new Error("Supabase Storage: " + error.message);
+
+    const { data } = sb.storage.from(BUCKET_AVATARES).getPublicUrl(filename);
+    return { url: data.publicUrl, filename };
+}
+
 module.exports = {
     isConfigured,
     subirTrabajo,
-    BUCKET_TRABAJOS
+    subirAvatar,
+    BUCKET_TRABAJOS,
+    BUCKET_AVATARES
 };

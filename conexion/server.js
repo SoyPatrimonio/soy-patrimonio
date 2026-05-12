@@ -446,21 +446,11 @@ function iniciarServidor() {
     });
 
     // ── Multer para Avatares ──────────────────────────────────────
-    const storageAvatares = multer.diskStorage({
-        destination: (req, file, cb) => {
-            const dir = path.join(__dirname, "../imagenes/avatares");
-            if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-            cb(null, dir);
-        },
-        filename: (req, file, cb) => {
-            const ext = path.extname(file.originalname);
-            const nombre = (req.body.nombre || "avatar").replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ\s-]/g, "").trim().substring(0, 30);
-            const name = Date.now() + "-" + nombre.toLowerCase().replace(/\s+/g, "-") + ext;
-            cb(null, name);
-        }
-    });
+    // Igual que con los trabajos: Render free borra el disco al reiniciar,
+    // así que la imagen se mantiene en memoria y la ruta la sube al bucket
+    // "avatares" de Supabase Storage. En `imagen_url` se guarda la URL pública.
     const uploadAvatares = multer({
-        storage: storageAvatares,
+        storage: multer.memoryStorage(),
         limits: { fileSize: 5 * 1024 * 1024 },
         fileFilter: (req, file, cb) => {
             if (/\.(jpg|jpeg|png|gif|webp|svg)$/i.test(path.extname(file.originalname))) {
@@ -490,11 +480,22 @@ function iniciarServidor() {
         );
     });
 
-    app.post("/api/gamificacion/avatares", verificarToken, requiereRol("profesor"), uploadAvatares.single("imagen"), (req, res) => {
+    app.post("/api/gamificacion/avatares", verificarToken, requiereRol("profesor"), uploadAvatares.single("imagen"), async (req, res) => {
         const { nombre, descripcion, costo_monedas, es_gratis } = req.body;
         if (!nombre) return res.json({ ok: false, error: "Nombre es obligatorio" });
 
-        const imagen_url = req.file ? "/imagenes/avatares/" + req.file.filename : "/imagenes/avatares/default.svg";
+        let imagen_url = "/imagenes/avatares/default.svg";
+        if (req.file) {
+            try {
+                const subido = await supaStorage.subirAvatar(
+                    req.file.buffer, req.file.originalname, req.file.mimetype, nombre
+                );
+                imagen_url = subido.url;
+            } catch (e) {
+                log.error({ err: e }, "Fallo al subir avatar a Supabase Storage");
+                return res.json({ ok: false, error: "No se pudo guardar la imagen del avatar. Intenta de nuevo." });
+            }
+        }
 
         pool.query(
             `INSERT INTO avatares_catalogo
@@ -508,7 +509,7 @@ function iniciarServidor() {
         );
     });
 
-    app.put("/api/gamificacion/avatares/:id", verificarToken, requiereRol("profesor"), uploadAvatares.single("imagen"), (req, res) => {
+    app.put("/api/gamificacion/avatares/:id", verificarToken, requiereRol("profesor"), uploadAvatares.single("imagen"), async (req, res) => {
         const { nombre, descripcion, costo_monedas, es_gratis, activo } = req.body;
         const avatarId = req.params.id;
 
@@ -520,7 +521,18 @@ function iniciarServidor() {
         if (costo_monedas !== undefined) { campos.push("costo_monedas = ?"); valores.push(parseInt(costo_monedas) || 0); }
         if (es_gratis !== undefined) { campos.push("es_gratis = ?"); valores.push(aBooleano(es_gratis) ? 1 : 0); }
         if (activo !== undefined) { campos.push("activo = ?"); valores.push(aBooleano(activo) ? 1 : 0); }
-        if (req.file) { campos.push("imagen_url = ?"); valores.push("/imagenes/avatares/" + req.file.filename); }
+        if (req.file) {
+            try {
+                const subido = await supaStorage.subirAvatar(
+                    req.file.buffer, req.file.originalname, req.file.mimetype, nombre || "avatar"
+                );
+                campos.push("imagen_url = ?");
+                valores.push(subido.url);
+            } catch (e) {
+                log.error({ err: e }, "Fallo al subir avatar (PUT) a Supabase Storage");
+                return res.json({ ok: false, error: "No se pudo guardar la imagen del avatar. Intenta de nuevo." });
+            }
+        }
 
         if (campos.length === 0) return res.json({ ok: false, error: "Nada que actualizar" });
 
