@@ -20,8 +20,6 @@ const enabled = Boolean(DSN);
 
 if (enabled) {
     log.info({ dsn: DSN.slice(0, 30) + "..." }, "[error-reporter] habilitado");
-} else if (process.env.NODE_ENV === "production") {
-    log.warn("[error-reporter] deshabilitado (define SENTRY_DSN para habilitarlo)");
 }
 
 /**
