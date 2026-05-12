@@ -8,7 +8,7 @@
  *  - Métodos no-GET (POST/PUT/DELETE): se delegan al navegador (no respondWith)
  */
 
-var SW_VERSION = 'v24-2026-05-10-webp-precache';
+var SW_VERSION = 'v25-2026-05-12-fallback-uploads';
 var CACHE_STATIC  = 'sp-static-' + SW_VERSION;
 var CACHE_PAGES   = 'sp-pages-'  + SW_VERSION;
 var CACHE_RUNTIME = 'sp-runtime-' + SW_VERSION;
