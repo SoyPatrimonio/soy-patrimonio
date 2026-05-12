@@ -67,54 +67,57 @@ function registrarUsuario(nombre, apellido, telefono, rol, colegio_id, email, cb
 //     registrado (compatibilidad con cuentas antiguas de un solo token)
 function login(nombre, apellido, telefono, rol, cb) {
 
+    // Normalizamos: minúsculas + colapsamos espacios múltiples → un espacio + trim.
+    // El SQL hace el mismo tratamiento sobre la columna para que la comparación
+    // sea insensible a mayúsculas y a espacios extra (típicos dedazos al teclear).
+    const normNombre   = nombre.toLowerCase().replace(/\s+/g, " ").trim();
+    const normApellido = (apellido || "").toLowerCase().replace(/\s+/g, " ").trim();
+
     let sql, params;
 
     if (rol === "profesor") {
-        // Profesores: buscar por nombre + apellido sin importar 'activo'
-        // Si no hay apellido, buscar solo por nombre (retrocompatibilidad)
-        if (apellido) {
+        if (normApellido) {
             sql = `
                 SELECT u.*, c.nombre AS colegio_nombre
                 FROM   usuarios u
                 LEFT JOIN colegios c ON u.colegio_id = c.id
-                WHERE  u.nombre   = ?
-                  AND  u.apellido = ?
-                  AND  u.rol      = 'profesor'
+                WHERE  LOWER(REGEXP_REPLACE(TRIM(u.nombre),   '\\s+', ' ', 'g')) = ?
+                  AND  LOWER(REGEXP_REPLACE(TRIM(u.apellido), '\\s+', ' ', 'g')) = ?
+                  AND  u.rol = 'profesor'
                 LIMIT 1`;
-            params = [nombre, apellido];
+            params = [normNombre, normApellido];
         } else {
             sql = `
                 SELECT u.*, c.nombre AS colegio_nombre
                 FROM   usuarios u
                 LEFT JOIN colegios c ON u.colegio_id = c.id
-                WHERE  u.nombre = ?
-                  AND  u.rol   = 'profesor'
+                WHERE  LOWER(REGEXP_REPLACE(TRIM(u.nombre), '\\s+', ' ', 'g')) = ?
+                  AND  u.rol = 'profesor'
                 LIMIT 1`;
-            params = [nombre];
+            params = [normNombre];
         }
     } else {
-        // Estudiantes: solo aprobados (activo = 1)
-        if (apellido) {
+        if (normApellido) {
             sql = `
                 SELECT u.*, c.nombre AS colegio_nombre
                 FROM   usuarios u
                 LEFT JOIN colegios c ON u.colegio_id = c.id
-                WHERE  u.nombre   = ?
-                  AND  u.apellido = ?
-                  AND  u.rol      = 'estudiante'
-                  AND  u.activo   = 1
+                WHERE  LOWER(REGEXP_REPLACE(TRIM(u.nombre),   '\\s+', ' ', 'g')) = ?
+                  AND  LOWER(REGEXP_REPLACE(TRIM(u.apellido), '\\s+', ' ', 'g')) = ?
+                  AND  u.rol    = 'estudiante'
+                  AND  u.activo = 1
                 LIMIT 1`;
-            params = [nombre, apellido];
+            params = [normNombre, normApellido];
         } else {
             sql = `
                 SELECT u.*, c.nombre AS colegio_nombre
                 FROM   usuarios u
                 LEFT JOIN colegios c ON u.colegio_id = c.id
-                WHERE  u.nombre = ?
-                  AND  u.rol   = 'estudiante'
+                WHERE  LOWER(REGEXP_REPLACE(TRIM(u.nombre), '\\s+', ' ', 'g')) = ?
+                  AND  u.rol    = 'estudiante'
                   AND  u.activo = 1
                 LIMIT 1`;
-            params = [nombre];
+            params = [normNombre];
         }
     }
 
@@ -126,12 +129,15 @@ function login(nombre, apellido, telefono, rol, cb) {
         if (!usuario) {
             // Estudiante: verificar si existe pero está pendiente/rechazado
             if (rol === "estudiante") {
-                const sqlCheck = apellido
+                const sqlCheck = normApellido
                     ? `SELECT activo, estado FROM usuarios
-                       WHERE nombre = ? AND apellido = ? AND rol = 'estudiante' LIMIT 1`
+                       WHERE LOWER(REGEXP_REPLACE(TRIM(nombre),   '\\s+', ' ', 'g')) = ?
+                         AND LOWER(REGEXP_REPLACE(TRIM(apellido), '\\s+', ' ', 'g')) = ?
+                         AND rol = 'estudiante' LIMIT 1`
                     : `SELECT activo, estado FROM usuarios
-                       WHERE nombre = ? AND rol = 'estudiante' LIMIT 1`;
-                const paramsCheck = apellido ? [nombre, apellido] : [nombre];
+                       WHERE LOWER(REGEXP_REPLACE(TRIM(nombre), '\\s+', ' ', 'g')) = ?
+                         AND rol = 'estudiante' LIMIT 1`;
+                const paramsCheck = normApellido ? [normNombre, normApellido] : [normNombre];
 
                 pool.query(sqlCheck, paramsCheck, (err2, rows2) => {
                     if (!err2 && rows2[0] && rows2[0].activo === 0) {
