@@ -1,0 +1,66 @@
+// conexion/storage.js — Cliente y helpers de Supabase Storage
+//
+// Por qué este módulo:
+// Render en plan free tiene disco efímero: cualquier archivo subido por
+// los estudiantes se borra cuando el servicio reinicia. Para que los
+// trabajos sobrevivan, se suben a Supabase Storage (bucket "trabajos",
+// público de solo lectura) y en la columna `archivo_url` se guarda la
+// URL pública directa de Supabase.
+
+const path = require("path");
+const { createClient } = require("@supabase/supabase-js");
+
+const SUPABASE_URL = process.env.SUPABASE_URL || "";
+// La key puede ser anon o service_role. Anon basta porque hay RLS policy
+// que permite INSERT/SELECT solo al bucket 'trabajos' y el gate de auth
+// real (JWT + rol estudiante) está en Express antes de llegar acá.
+const SUPABASE_KEY =
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.SUPABASE_ANON_KEY ||
+    "";
+const BUCKET_TRABAJOS = process.env.SUPABASE_BUCKET_TRABAJOS || "trabajos";
+
+let client = null;
+function getClient() {
+    if (client) return client;
+    if (!SUPABASE_URL || !SUPABASE_KEY) {
+        throw new Error(
+            "Supabase Storage no está configurado. " +
+            "Define SUPABASE_URL y SUPABASE_ANON_KEY (o SUPABASE_SERVICE_ROLE_KEY) en las variables de entorno."
+        );
+    }
+    client = createClient(SUPABASE_URL, SUPABASE_KEY, {
+        auth: { persistSession: false }
+    });
+    return client;
+}
+
+function isConfigured() {
+    return Boolean(SUPABASE_URL && SUPABASE_KEY);
+}
+
+// Sube un buffer al bucket "trabajos" y devuelve la URL pública.
+// `originalname` se usa solo para conservar la extensión.
+async function subirTrabajo(buffer, originalname, mimetype) {
+    const ext = path.extname(originalname || "").toLowerCase();
+    const filename = Date.now() + "-" + Math.round(Math.random() * 1e9) + ext;
+
+    const sb = getClient();
+    const { error } = await sb.storage
+        .from(BUCKET_TRABAJOS)
+        .upload(filename, buffer, {
+            contentType: mimetype || "application/octet-stream",
+            upsert: false,
+            cacheControl: "public, max-age=31536000, immutable"
+        });
+    if (error) throw new Error("Supabase Storage: " + error.message);
+
+    const { data } = sb.storage.from(BUCKET_TRABAJOS).getPublicUrl(filename);
+    return { url: data.publicUrl, filename };
+}
+
+module.exports = {
+    isConfigured,
+    subirTrabajo,
+    BUCKET_TRABAJOS
+};

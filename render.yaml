@@ -51,3 +51,8 @@ services:
         sync: false
       - key: SMTP_FROM
         sync: false
+      # ── Supabase Storage (subida de trabajos) ──
+      - key: SUPABASE_URL
+        value: https://njsmfzwflriigfpnmcal.supabase.co
+      - key: SUPABASE_ANON_KEY
+        value: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5qc21mendmbHJpaWdmcG5tY2FsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgxOTE4NzgsImV4cCI6MjA5Mzc2Nzg3OH0.DHt4YGSBXkGYWUyEAW2goGbdn32arCcopjkGElRXwg8

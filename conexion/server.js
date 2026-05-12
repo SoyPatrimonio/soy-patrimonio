@@ -60,6 +60,7 @@ function iniciarServidor() {
         logAuditoria
     } = require("./middleware/security");
     const { webpFallback } = require("./middleware/webp");
+    const supaStorage = require("./storage");
 
     // Función de auditoría
     const registrarAuditoria = logAuditoria(pool);
@@ -395,21 +396,9 @@ function iniciarServidor() {
     app.use("/api", authRoutes);
     app.use("/api/password", passwordRoutes);
 
-    // ── Multer ────────────────────────────────────────────────────
-    const storage = multer.diskStorage({
-        destination: (req, file, cb) => {
-            const dir = path.join(__dirname, "../uploads");
-            if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-            cb(null, dir);
-        },
-        filename: (req, file, cb) => {
-            const ext = path.extname(file.originalname);
-            const name = Date.now() + "-" + Math.round(Math.random() * 1e9) + ext;
-            cb(null, name);
-        }
-    });
-
-    // Filtro de tipos de archivo permitidos
+    // ── Multer (trabajos de estudiantes) ──────────────────────────
+    // Render free tiene disco efímero; los archivos van a Supabase Storage.
+    // Multer guarda el archivo en memoria y la ruta lo sube al bucket.
     const fileFilter = (req, file, cb) => {
         const tiposPermitidos = /\.(jpg|jpeg|png|gif|pdf|doc|docx|ppt|pptx|mp4|mp3|webm|ogg|zip)$/i;
         if (tiposPermitidos.test(path.extname(file.originalname))) {
@@ -420,10 +409,14 @@ function iniciarServidor() {
     };
 
     const upload = multer({
-        storage,
+        storage: multer.memoryStorage(),
         limits: { fileSize: 25 * 1024 * 1024 },
         fileFilter
     });
+
+    // Fallback de solo lectura para URLs antiguas tipo "/uploads/...".
+    // Las nuevas subidas ya guardan la URL pública de Supabase directamente,
+    // pero algunos registros antiguos pueden seguir apuntando aquí.
     app.use("/uploads", express.static(path.join(__dirname, "../uploads"), cacheOptions));
 
     // ── Multer para Producción Científica ─────────────────────────
@@ -639,7 +632,18 @@ function iniciarServidor() {
         if (!titulo)
             return res.json({ ok: false, error: "Faltan campos obligatorios" });
 
-        const archivo_url = req.file ? "/uploads/" + req.file.filename : '';
+        let archivo_url = '';
+        if (req.file) {
+            try {
+                const subido = await supaStorage.subirTrabajo(
+                    req.file.buffer, req.file.originalname, req.file.mimetype
+                );
+                archivo_url = subido.url;
+            } catch (e) {
+                log.error({ err: e }, "Fallo al subir trabajo a Supabase Storage");
+                return res.json({ ok: false, error: "No se pudo guardar el archivo. Intenta de nuevo." });
+            }
+        }
 
         try {
             const [result] = await pool.promise().query(
@@ -900,10 +904,23 @@ function iniciarServidor() {
     // ── Editar trabajo ────────────────────────────────────────────
     // El estudiante solo puede editar SUS propios trabajos. El WHERE incluye
     // estudiante_id = req.usuario.id, así si manda otro id, no actualiza nada.
-    app.put("/api/trabajo/:id", verificarToken, requiereRol("estudiante"), upload.single("archivo"), (req, res) => {
+    app.put("/api/trabajo/:id", verificarToken, requiereRol("estudiante"), upload.single("archivo"), async (req, res) => {
         const { titulo, descripcion, categoria } = req.body;
         const estudiante_id = req.usuario.id;
-        const archivo_url = req.file ? "/uploads/" + req.file.filename : null;
+
+        let archivo_url = null;
+        if (req.file) {
+            try {
+                const subido = await supaStorage.subirTrabajo(
+                    req.file.buffer, req.file.originalname, req.file.mimetype
+                );
+                archivo_url = subido.url;
+            } catch (e) {
+                log.error({ err: e }, "Fallo al subir trabajo (PUT) a Supabase Storage");
+                return res.json({ ok: false, error: "No se pudo guardar el archivo. Intenta de nuevo." });
+            }
+        }
+
         let sql = `UPDATE trabajos SET titulo=?, descripcion=?, categoria=?`;
         const params = [titulo, descripcion, categoria];
         if (archivo_url) { sql += ", archivo_url=?"; params.push(archivo_url); }
