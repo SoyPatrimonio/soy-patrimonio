@@ -647,8 +647,12 @@ function renderizarTrabajos(lista) {
                 <div style="display:flex;gap:var(--space-2);justify-content:flex-end">
                     <button class="btn btn-ghost btn-sm" onclick="abrirModal(${t.id})">Revisar</button>
                     ${t.archivo_url
-            ? `<a href="${escAttr(t.archivo_url)}" target="_blank" rel="noopener"
-                              class="btn btn-secondary btn-sm">Ver</a>`
+            ? (String(t.archivo_url).startsWith("/uploads/")
+                ? `<button type="button" class="btn btn-secondary btn-sm"
+                                  onclick="avisarArchivoNoDisponible()"
+                                  title="Archivo antiguo ya no disponible">Ver</button>`
+                : `<a href="${escAttr(t.archivo_url)}" target="_blank" rel="noopener"
+                              class="btn btn-secondary btn-sm">Ver</a>`)
             : ""}
                 </div>
             </td>
@@ -657,6 +661,15 @@ function renderizarTrabajos(lista) {
 }
 
 // ── MODAL REVISAR TRABAJO ─────────────────────────────────────
+window.avisarArchivoNoDisponible = function () {
+    const msg = "El archivo adjunto de este trabajo ya no está disponible. Pídele al estudiante que lo vuelva a subir desde su panel.";
+    if (typeof PanelAnimations !== "undefined" && PanelAnimations.toast) {
+        PanelAnimations.toast(msg, "warning");
+    } else {
+        alert(msg);
+    }
+};
+
 window.abrirModal = function (idOTrabajo) {
     // Acepta ID numérico o el objeto trabajo completo
     const trabajo = typeof idOTrabajo === "object"

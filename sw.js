@@ -8,7 +8,7 @@
  *  - Métodos no-GET (POST/PUT/DELETE): se delegan al navegador (no respondWith)
  */
 
-var SW_VERSION = 'v28-2026-05-13-mensaje-error-avatar';
+var SW_VERSION = 'v29-2026-05-13-ver-trabajo-uploads';
 var CACHE_STATIC  = 'sp-static-' + SW_VERSION;
 var CACHE_PAGES   = 'sp-pages-'  + SW_VERSION;
 var CACHE_RUNTIME = 'sp-runtime-' + SW_VERSION;
