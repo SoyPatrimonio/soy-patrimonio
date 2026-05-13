@@ -190,7 +190,6 @@ window.Auth = (function () {
                 '</div>' +
                 '<hr class="dropdown-divider">' +
                 '<button class="dropdown-item" id="btn-panel">' + SVG_PANEL + ' Mi Panel</button>' +
-                '<button class="dropdown-item" id="btn-perfil">' + SVG_USER + ' Mi Perfil</button>' +
                 '<hr class="dropdown-divider">' +
                 '<button class="dropdown-item dropdown-item-danger" id="btn-logout">' +
                 SVG_LOGOUT + ' Cerrar sesion</button>' +
@@ -213,18 +212,6 @@ window.Auth = (function () {
                         e.preventDefault();
                         e.stopPropagation();
                         var ruta = getRutaPanel(rolActual);
-                        window.location.href = ruta;
-                        return false;
-                    };
-                }
-
-                // Mi Perfil - siempre funciona
-                var perfilBtn = document.getElementById("btn-perfil");
-                if (perfilBtn) {
-                    perfilBtn.onclick = function(e) {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        var ruta = getRutaPerfil();
                         window.location.href = ruta;
                         return false;
                     };
