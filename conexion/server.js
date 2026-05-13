@@ -84,6 +84,18 @@ function iniciarServidor() {
         }
     );
 
+    // Expande imagen_url a TEXT para permitir guardar la imagen del avatar
+    // como data URI (base64) cuando Supabase Storage no esté disponible.
+    // Idempotente: si ya es TEXT, Postgres no falla.
+    pool.query(
+        `ALTER TABLE avatares_catalogo ALTER COLUMN imagen_url TYPE TEXT`,
+        (err) => {
+            if (err && !/already|does not exist|undefined_table/i.test(err.message || "")) {
+                console.warn("[fix-imagen-url-text]", err.message);
+            }
+        }
+    );
+
     // ── Seed / sincronización del catálogo de recompensas ────────
     // Lista canónica de recompensas. Las que falten se insertan en
     // cada arranque (no se duplican si ya existen por nombre, y no
@@ -466,6 +478,16 @@ function iniciarServidor() {
     // ("0", "false") y que en JS son truthy si se evalúan directamente.
     const aBooleano = v => v === true || v === 1 || v === "1" || v === "true";
 
+    // Convierte el archivo subido a data URI (base64) para guardarlo
+    // directamente en la columna imagen_url cuando Supabase Storage no
+    // está disponible. Así el avatar siempre se guarda sin depender de
+    // configuración externa. Los avatares son chicos por diseño (200x200
+    // recomendado), así que el peso en la BD es despreciable.
+    const archivoADataURI = (file) => {
+        const mime = file.mimetype || "image/png";
+        return `data:${mime};base64,${file.buffer.toString("base64")}`;
+    };
+
     // Listado para administración (incluye inactivos, a diferencia de /tienda)
     app.get("/api/gamificacion/avatares", verificarToken, requiereRol("profesor"), (req, res) => {
         pool.query(
@@ -492,8 +514,8 @@ function iniciarServidor() {
                 );
                 imagen_url = subido.url;
             } catch (e) {
-                log.error({ err: e }, "Fallo al subir avatar a Supabase Storage");
-                return res.json({ ok: false, error: "No se pudo guardar la imagen del avatar: " + (e.message || e) });
+                log.warn({ err: e?.message || e }, "Fallback de avatar a data URI por fallo de Supabase Storage");
+                imagen_url = archivoADataURI(req.file);
             }
         }
 
@@ -522,16 +544,18 @@ function iniciarServidor() {
         if (es_gratis !== undefined) { campos.push("es_gratis = ?"); valores.push(aBooleano(es_gratis) ? 1 : 0); }
         if (activo !== undefined) { campos.push("activo = ?"); valores.push(aBooleano(activo) ? 1 : 0); }
         if (req.file) {
+            let nuevaUrl;
             try {
                 const subido = await supaStorage.subirAvatar(
                     req.file.buffer, req.file.originalname, req.file.mimetype, nombre || "avatar"
                 );
-                campos.push("imagen_url = ?");
-                valores.push(subido.url);
+                nuevaUrl = subido.url;
             } catch (e) {
-                log.error({ err: e }, "Fallo al subir avatar (PUT) a Supabase Storage");
-                return res.json({ ok: false, error: "No se pudo guardar la imagen del avatar: " + (e.message || e) });
+                log.warn({ err: e?.message || e }, "Fallback de avatar (PUT) a data URI por fallo de Supabase Storage");
+                nuevaUrl = archivoADataURI(req.file);
             }
+            campos.push("imagen_url = ?");
+            valores.push(nuevaUrl);
         }
 
         if (campos.length === 0) return res.json({ ok: false, error: "Nada que actualizar" });
