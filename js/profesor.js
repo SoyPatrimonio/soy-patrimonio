@@ -1668,6 +1668,8 @@ function abrirModalAvatar(avatar = null) {
     }
 
     setText("modalAvatarTitulo", avatar ? "Editar Avatar" : "Nuevo Avatar");
+    const alertaModal = document.getElementById("alertaAvatarModal");
+    if (alertaModal) { alertaModal.classList.add("hidden"); alertaModal.textContent = ""; }
     document.getElementById("modalAvatar").classList.add("open");
 }
 
@@ -1751,8 +1753,16 @@ async function guardarAvatar() {
     const es_gratis = costo_monedas > 0 ? 0 : (gratisChecked ? 1 : 0);
     const archivo = document.getElementById("avatarImagen").files[0];
 
+    const mostrarErrorModal = (texto) => {
+        const el = document.getElementById("alertaAvatarModal");
+        if (!el) { alert("Error: " + texto); return; }
+        el.className = "alert alert-error";
+        el.textContent = texto;
+        el.classList.remove("hidden");
+    };
+
     if (!nombre) {
-        alert("El nombre es obligatorio");
+        mostrarErrorModal("El nombre es obligatorio");
         return;
     }
 
@@ -1779,10 +1789,12 @@ async function guardarAvatar() {
             await cargarAvataresAdmin();
             mostrarAlertaGamificacion("alertaAvatarGam", id ? "Avatar actualizado" : "Avatar creado", "success");
         } else {
-            alert("Error: " + (data.error || "No se pudo guardar"));
+            console.error("Error al guardar avatar:", data);
+            mostrarErrorModal(data.error || "No se pudo guardar el avatar");
         }
     } catch (err) {
-        alert("Error de conexión");
+        console.error("Error de red al guardar avatar:", err);
+        mostrarErrorModal("Error de conexion: " + (err.message || err));
     }
 }
 

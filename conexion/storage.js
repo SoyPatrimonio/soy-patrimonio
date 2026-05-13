@@ -113,10 +113,34 @@ async function subirAvatar(buffer, originalname, mimetype, nombreLogico) {
         error = reintento.error;
     }
 
-    if (error) throw new Error("Supabase Storage: " + error.message);
+    if (error) throw new Error(traducirErrorSupabase(error.message, BUCKET_AVATARES));
 
     const { data } = sb.storage.from(BUCKET_AVATARES).getPublicUrl(filename);
     return { url: data.publicUrl, filename };
+}
+
+// Traduce errores tipicos de Supabase Storage a mensajes accionables en
+// espanol. La causa real suele ser de configuracion (bucket inexistente,
+// permisos, key incorrecta), no del codigo, asi que conviene que el
+// mensaje diga que tocar en lugar de soltar jerga.
+function traducirErrorSupabase(msg, bucket) {
+    const m = String(msg || "").toLowerCase();
+    if (/bucket.*not.*found|not.*found.*bucket/.test(m)) {
+        return `El bucket "${bucket}" no existe en Supabase Storage. Entra al panel de Supabase, abre Storage y crea un bucket llamado "${bucket}" marcado como publico. (Alternativa: configurar SUPABASE_SERVICE_ROLE_KEY en Render para que el servidor lo cree solo.)`;
+    }
+    if (/row-level security|rls|policy|not.*authorized|permission/.test(m)) {
+        return `Permiso denegado al subir al bucket "${bucket}". Falta configurar SUPABASE_SERVICE_ROLE_KEY en Render, o anadir una policy en Supabase Storage que permita INSERT al bucket.`;
+    }
+    if (/invalid.*jwt|jwt.*invalid|invalid.*api.*key|invalid.*token/.test(m)) {
+        return `La clave de Supabase esta mal configurada en Render. Revisa SUPABASE_ANON_KEY o SUPABASE_SERVICE_ROLE_KEY.`;
+    }
+    if (/payload too large|file size|too large/.test(m)) {
+        return `La imagen es demasiado grande. El maximo permitido es 5 MB.`;
+    }
+    if (/duplicate|already exists/.test(m)) {
+        return `Ya existe un archivo con ese nombre. Reintenta en unos segundos.`;
+    }
+    return "Supabase Storage: " + msg;
 }
 
 module.exports = {
