@@ -37,6 +37,7 @@ function iniciarServidor() {
         catch { return "0.0.0"; }
     })();
     const multer = require("multer");
+    const sharp = require("sharp");
     const compression = require("compression");
     const cors = require("cors");
     const helmet = require("helmet");
@@ -478,14 +479,19 @@ function iniciarServidor() {
     // ("0", "false") y que en JS son truthy si se evalúan directamente.
     const aBooleano = v => v === true || v === 1 || v === "1" || v === "true";
 
-    // Convierte el archivo subido a data URI (base64) para guardarlo
-    // directamente en la columna imagen_url cuando Supabase Storage no
-    // está disponible. Así el avatar siempre se guarda sin depender de
-    // configuración externa. Los avatares son chicos por diseño (200x200
-    // recomendado), así que el peso en la BD es despreciable.
-    const archivoADataURI = (file) => {
-        const mime = file.mimetype || "image/png";
-        return `data:${mime};base64,${file.buffer.toString("base64")}`;
+    // Redimensiona el avatar a 256x256 webp y lo devuelve como data URI
+    // base64 para guardarlo directamente en imagen_url. Webp 256x256 pesa
+    // ~5-20 KB, así que cabe sin problema en la columna TEXT y el avatar
+    // se guarda sin depender de Supabase Storage.
+    const archivoADataURI = async (file) => {
+        if (file.mimetype === "image/svg+xml") {
+            return `data:image/svg+xml;base64,${file.buffer.toString("base64")}`;
+        }
+        const buf = await sharp(file.buffer)
+            .resize(256, 256, { fit: "cover" })
+            .webp({ quality: 80 })
+            .toBuffer();
+        return `data:image/webp;base64,${buf.toString("base64")}`;
     };
 
     // Listado para administración (incluye inactivos, a diferencia de /tienda)
@@ -509,13 +515,11 @@ function iniciarServidor() {
         let imagen_url = "/imagenes/avatares/default.svg";
         if (req.file) {
             try {
-                const subido = await supaStorage.subirAvatar(
-                    req.file.buffer, req.file.originalname, req.file.mimetype, nombre
-                );
-                imagen_url = subido.url;
+                imagen_url = await archivoADataURI(req.file);
+                log.info({ tam: imagen_url.length }, "Avatar guardado como data URI");
             } catch (e) {
-                log.warn({ err: e?.message || e }, "Fallback de avatar a data URI por fallo de Supabase Storage");
-                imagen_url = archivoADataURI(req.file);
+                log.error({ err: e?.message || e }, "No se pudo procesar imagen del avatar");
+                return res.json({ ok: false, error: "No se pudo procesar la imagen: " + (e.message || e) });
             }
         }
 
@@ -544,18 +548,15 @@ function iniciarServidor() {
         if (es_gratis !== undefined) { campos.push("es_gratis = ?"); valores.push(aBooleano(es_gratis) ? 1 : 0); }
         if (activo !== undefined) { campos.push("activo = ?"); valores.push(aBooleano(activo) ? 1 : 0); }
         if (req.file) {
-            let nuevaUrl;
             try {
-                const subido = await supaStorage.subirAvatar(
-                    req.file.buffer, req.file.originalname, req.file.mimetype, nombre || "avatar"
-                );
-                nuevaUrl = subido.url;
+                const nuevaUrl = await archivoADataURI(req.file);
+                log.info({ tam: nuevaUrl.length, avatarId }, "Avatar (PUT) guardado como data URI");
+                campos.push("imagen_url = ?");
+                valores.push(nuevaUrl);
             } catch (e) {
-                log.warn({ err: e?.message || e }, "Fallback de avatar (PUT) a data URI por fallo de Supabase Storage");
-                nuevaUrl = archivoADataURI(req.file);
+                log.error({ err: e?.message || e }, "No se pudo procesar imagen del avatar (PUT)");
+                return res.json({ ok: false, error: "No se pudo procesar la imagen: " + (e.message || e) });
             }
-            campos.push("imagen_url = ?");
-            valores.push(nuevaUrl);
         }
 
         if (campos.length === 0) return res.json({ ok: false, error: "Nada que actualizar" });
