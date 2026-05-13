@@ -511,19 +511,26 @@
                     return;
                 }
 
-                grid.innerHTML = data.avatares.map(av => `
+                grid.innerHTML = data.avatares.map(av => {
+                    const gratis = av.es_gratis || (av.costo_monedas || 0) === 0;
+                    let desc;
+                    if (av.desbloqueado) desc = "Desbloqueado";
+                    else if (gratis) desc = "Gratis";
+                    else desc = `🪙 ${av.costo_monedas || 0} monedas`;
+                    return `
                     <div class="avatar-card ${av.desbloqueado ? '' : 'locked'}"
                          data-avatar-id="${av.id}"
                          data-avatar-url="${av.imagen_url}"
                          data-desbloqueado="${av.desbloqueado}"
+                         data-gratis="${gratis ? '1' : '0'}"
                          data-costo="${av.costo_monedas || 0}">
                         <div class="avatar-card-img">
                             <img src="${av.imagen_url}" alt="${av.nombre}" onerror="this.parentElement.innerHTML='<span style=font-size:2rem>🎭</span>'">
                         </div>
                         <div class="avatar-card-name">${av.nombre}</div>
-                        ${!av.desbloqueado ? `<div class="avatar-card-desc">🪙 ${av.costo_monedas || 0} monedas</div>` : '<div class="avatar-card-desc">Desbloqueado</div>'}
-                    </div>
-                `).join("");
+                        <div class="avatar-card-desc">${desc}</div>
+                    </div>`;
+                }).join("");
 
                 // Event listeners para seleccionar
                 grid.querySelectorAll(".avatar-card").forEach(card => {
@@ -566,8 +573,12 @@
         async function comprarAvatar(card) {
             const avatarId = card.dataset.avatarId;
             const costo = parseInt(card.dataset.costo) || 0;
+            const gratis = card.dataset.gratis === "1";
 
-            if (!confirm(`¿Deseas comprar este avatar por ${costo} monedas?`)) return;
+            const mensajeConfirm = gratis
+                ? "¿Deseas desbloquear este avatar gratis?"
+                : `¿Deseas comprar este avatar por ${costo} monedas?`;
+            if (!confirm(mensajeConfirm)) return;
 
             try {
                 const res = await fetch("/api/gamificacion/tienda/comprar", {
@@ -581,14 +592,24 @@
                     card.dataset.desbloqueado = "true";
                     card.classList.remove("locked");
                     card.querySelector(".avatar-card-desc").textContent = "Desbloqueado";
-                    alert("Avatar desbloqueado!");
                     cargarPerfilGamificacion(); // Actualizar monedas
                     seleccionarAvatar(card);
+                    const alerta = document.getElementById("alertaPerfil");
+                    alerta.className = "alert-perfil success";
+                    alerta.textContent = gratis ? "Avatar desbloqueado. Pulsa Guardar para usarlo." : "Avatar comprado. Pulsa Guardar para usarlo.";
+                    alerta.style.display = "block";
+                    setTimeout(() => { alerta.style.display = "none"; }, 3500);
                 } else {
-                    alert(data.error || "No se pudo comprar el avatar");
+                    const alerta = document.getElementById("alertaPerfil");
+                    alerta.className = "alert-perfil error";
+                    alerta.textContent = data.error || "No se pudo comprar el avatar";
+                    alerta.style.display = "block";
                 }
             } catch (err) {
-                alert("Error al comprar: " + err.message);
+                const alerta = document.getElementById("alertaPerfil");
+                alerta.className = "alert-perfil error";
+                alerta.textContent = "Error al comprar: " + err.message;
+                alerta.style.display = "block";
             }
         }
 

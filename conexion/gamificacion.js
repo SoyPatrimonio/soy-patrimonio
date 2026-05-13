@@ -309,7 +309,7 @@ router.get("/historial/:id", async (req, res) => {
               FROM puntos_log WHERE usuario_id = ?)
              UNION ALL
              (SELECT 'monedas' AS tipo, concepto,
-                     IF(tipo = 'credito', cantidad, -cantidad) AS cantidad,
+                     CASE WHEN tipo = 'credito' THEN cantidad ELSE -cantidad END AS cantidad,
                      NULL AS detalle, creado_en
               FROM monedas_log WHERE usuario_id = ?)
              ORDER BY creado_en DESC LIMIT ? OFFSET ?`,
@@ -519,26 +519,22 @@ router.get("/tienda", async (req, res) => {
 
         const [avatares] = await pool.promise().query(
             `SELECT a.*,
-                    IF(? IS NOT NULL,
-                       EXISTS(SELECT 1 FROM avatares_desbloqueados ad
-                              WHERE ad.avatar_id = a.id AND ad.usuario_id = ?),
-                       0) AS desbloqueado
+                    EXISTS(SELECT 1 FROM avatares_desbloqueados ad
+                           WHERE ad.avatar_id = a.id AND ad.usuario_id = ?) AS desbloqueado
              FROM avatares_catalogo a
              WHERE a.activo = 1
              ORDER BY a.costo_monedas ASC`,
-            [uid, uid]
+            [uid]
         );
 
         const [marcos] = await pool.promise().query(
             `SELECT m.*,
-                    IF(? IS NOT NULL,
-                       EXISTS(SELECT 1 FROM marcos_desbloqueados md
-                              WHERE md.marco_id = m.id AND md.usuario_id = ?),
-                       0) AS desbloqueado
+                    EXISTS(SELECT 1 FROM marcos_desbloqueados md
+                           WHERE md.marco_id = m.id AND md.usuario_id = ?) AS desbloqueado
              FROM marcos_catalogo m
              WHERE m.activo = 1
              ORDER BY m.costo_monedas ASC`,
-            [uid, uid]
+            [uid]
         );
 
         res.json({ ok: true, avatares, marcos });
