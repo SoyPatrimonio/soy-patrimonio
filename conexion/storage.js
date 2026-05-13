@@ -60,6 +60,24 @@ async function subirTrabajo(buffer, originalname, mimetype) {
     return { url: data.publicUrl, filename };
 }
 
+// Crea el bucket si no existe. Idempotente: si ya existe (error "already exists" o
+// "duplicate"), continúa sin fallar. Requiere SUPABASE_SERVICE_ROLE_KEY para tener
+// permiso de createBucket; con anon key fallará silenciosamente y dependerá de que
+// el bucket ya esté creado a mano en Supabase.
+async function asegurarBucket(nombreBucket) {
+    try {
+        const sb = getClient();
+        const { error } = await sb.storage.createBucket(nombreBucket, {
+            public: true,
+            fileSizeLimit: 5 * 1024 * 1024
+        });
+        if (error && !/already exists|duplicate|exists/i.test(error.message || "")) {
+            // No es el error de "ya existe": probablemente falta service_role key.
+            // Lo ignoramos y dejamos que la subida falle con un error más claro.
+        }
+    } catch (_) { /* silencioso */ }
+}
+
 // Sube un buffer al bucket "avatares" y devuelve la URL pública.
 // El nombre lógico se sanitiza (sin tildes, sólo a-z0-9-) para que Supabase
 // no rechace la key del archivo.
@@ -73,13 +91,28 @@ async function subirAvatar(buffer, originalname, mimetype, nombreLogico) {
     const filename = Date.now() + "-" + slug + ext;
 
     const sb = getClient();
-    const { error } = await sb.storage
+
+    let { error } = await sb.storage
         .from(BUCKET_AVATARES)
         .upload(filename, buffer, {
             contentType: mimetype || "application/octet-stream",
             upsert: false,
             cacheControl: "public, max-age=31536000, immutable"
         });
+
+    // Si el bucket no existe, intentar crearlo y reintentar una vez.
+    if (error && /bucket.*not.*found|not found/i.test(error.message || "")) {
+        await asegurarBucket(BUCKET_AVATARES);
+        const reintento = await sb.storage
+            .from(BUCKET_AVATARES)
+            .upload(filename, buffer, {
+                contentType: mimetype || "application/octet-stream",
+                upsert: false,
+                cacheControl: "public, max-age=31536000, immutable"
+            });
+        error = reintento.error;
+    }
+
     if (error) throw new Error("Supabase Storage: " + error.message);
 
     const { data } = sb.storage.from(BUCKET_AVATARES).getPublicUrl(filename);

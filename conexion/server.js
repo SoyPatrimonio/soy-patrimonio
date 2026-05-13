@@ -493,7 +493,7 @@ function iniciarServidor() {
                 imagen_url = subido.url;
             } catch (e) {
                 log.error({ err: e }, "Fallo al subir avatar a Supabase Storage");
-                return res.json({ ok: false, error: "No se pudo guardar la imagen del avatar. Intenta de nuevo." });
+                return res.json({ ok: false, error: "No se pudo guardar la imagen del avatar: " + (e.message || e) });
             }
         }
 
@@ -530,7 +530,7 @@ function iniciarServidor() {
                 valores.push(subido.url);
             } catch (e) {
                 log.error({ err: e }, "Fallo al subir avatar (PUT) a Supabase Storage");
-                return res.json({ ok: false, error: "No se pudo guardar la imagen del avatar. Intenta de nuevo." });
+                return res.json({ ok: false, error: "No se pudo guardar la imagen del avatar: " + (e.message || e) });
             }
         }
 
