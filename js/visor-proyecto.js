@@ -4,12 +4,13 @@
  */
 
 let TRABAJO_ID = null;
+let TRABAJO_AUTOR_ID = null; // id del estudiante dueño del trabajo
 
 const usuarioLogueado = JSON.parse(
     localStorage.getItem("usuario") || sessionStorage.getItem("usuario") || "null"
 );
 
-// Estudiante logueado (para detectar autoría y mostrar botón Editar)
+// Estudiante logueado (para detectar autoría y mostrar botón Editar/Responder)
 const estudianteLogueado = JSON.parse(
     localStorage.getItem("usuario_estudiante") ||
     sessionStorage.getItem("usuario_estudiante") ||
@@ -18,6 +19,13 @@ const estudianteLogueado = JSON.parse(
 const tokenEstudiante = localStorage.getItem("token_estudiante") ||
     sessionStorage.getItem("token_estudiante") ||
     localStorage.getItem("token") || "";
+
+// ¿El estudiante logueado es el autor del trabajo?
+function esAutorDelTrabajo() {
+    return !!(estudianteLogueado && tokenEstudiante &&
+        TRABAJO_AUTOR_ID !== null &&
+        String(estudianteLogueado.id) === String(TRABAJO_AUTOR_ID));
+}
 
 document.addEventListener('DOMContentLoaded', () => {
     const params = new URLSearchParams(window.location.search);
@@ -92,6 +100,7 @@ async function cargarDetalleProyecto(id) {
         }
 
         const t = data.trabajo;
+        TRABAJO_AUTOR_ID = t.estudiante_id;
 
         // Inyectar Metadatos
         document.title = `${t.titulo} - Soy Patrimonio`;
@@ -278,25 +287,41 @@ function renderComentario(c) {
     const tiempoRel = tiempoRelativo(new Date(c.creado_en));
     const esRespuesta = c.es_respuesta_estudiante;
 
+    // Solo el autor del trabajo (estudiante logueado) puede responder comentarios
+    // de visitantes. No se permite responder a sus propias respuestas.
     let responderBtn = '';
-    if (usuarioLogueado && !esRespuesta) {
+    if (esAutorDelTrabajo() && !esRespuesta) {
         responderBtn = `
-            <button onclick="responderComentarioAutor('${escapeAttr(c.nombre)}')" 
-                    style="background:none;border:none;color:var(--accent-color, #c8a96e);cursor:pointer;font-size:0.8rem;padding:4px 0;font-weight:500;">
-                <i class="fas fa-reply"></i> Responder
-            </button>`;
+            <button type="button" onclick="abrirRespuestaAutor(${c.id})"
+                    class="btn-responder-autor"
+                    style="background:none;border:none;color:#c8a96e;cursor:pointer;font-size:0.8rem;padding:4px 0;font-weight:600;margin-top:4px;">
+                <i class="fas fa-reply"></i> Responder como autor
+            </button>
+            <div id="respuesta-form-${c.id}" style="display:none;margin-top:10px;background:#fafafa;border:1px solid #ececec;border-radius:10px;padding:12px;">
+                <textarea id="respuesta-texto-${c.id}" rows="2" placeholder="Tu respuesta..."
+                          style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:8px;font-size:0.88rem;font-family:inherit;resize:vertical;box-sizing:border-box;"></textarea>
+                <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px;">
+                    <button type="button" onclick="cerrarRespuestaAutor(${c.id})"
+                            style="padding:6px 14px;border:1px solid #ddd;background:#fff;border-radius:8px;cursor:pointer;font-size:0.82rem;">
+                        Cancelar
+                    </button>
+                    <button type="button" onclick="enviarRespuestaAutor(${c.id})"
+                            id="btn-enviar-resp-${c.id}"
+                            style="padding:6px 14px;background:#c8a96e;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:600;">
+                        <i class="fas fa-paper-plane"></i> Publicar
+                    </button>
+                </div>
+            </div>`;
     }
 
     return `
-    <div class="comment-item" style="display:flex; gap:14px; padding:18px; margin-bottom:12px; 
-                background:${esRespuesta ? 'rgba(200,169,110,0.06)' : '#fff'}; 
+    <div class="comment-item" style="display:flex; gap:14px; padding:18px; margin-bottom:12px;
+                background:${esRespuesta ? 'rgba(200,169,110,0.06)' : '#fff'};
                 border-radius:12px; border:1px solid ${esRespuesta ? 'rgba(200,169,110,0.2)' : '#f0f0f0'};
                 ${esRespuesta ? 'margin-left:40px;' : ''}
-                box-shadow: 0 1px 4px rgba(0,0,0,0.04); transition: transform 0.2s;"
-         onmouseenter="this.style.transform='translateY(-1px)'" 
-         onmouseleave="this.style.transform='none'">
-        <div style="width:42px; height:42px; border-radius:50%; background:${avatarColor}; 
-                    display:flex; align-items:center; justify-content:center; color:#fff; 
+                box-shadow: 0 1px 4px rgba(0,0,0,0.04);">
+        <div style="width:42px; height:42px; border-radius:50%; background:${avatarColor};
+                    display:flex; align-items:center; justify-content:center; color:#fff;
                     font-weight:700; font-size:1rem; flex-shrink:0; box-shadow:0 2px 8px rgba(0,0,0,0.12);">
             ${inicial}
         </div>
@@ -380,18 +405,57 @@ window.enviarComentarioGlobal = async function(seccion = 'general') {
     }
 };
 
-window.responderComentarioAutor = async function(nombreVisitante) {
-    const respuesta = prompt(`Responder a ${nombreVisitante}:`);
-    if (!respuesta || !respuesta.trim()) return;
+window.abrirRespuestaAutor = function (comentarioId) {
+    const form = document.getElementById(`respuesta-form-${comentarioId}`);
+    if (!form) return;
+    form.style.display = 'block';
+    const ta = document.getElementById(`respuesta-texto-${comentarioId}`);
+    if (ta) ta.focus();
+};
+
+window.cerrarRespuestaAutor = function (comentarioId) {
+    const form = document.getElementById(`respuesta-form-${comentarioId}`);
+    if (!form) return;
+    form.style.display = 'none';
+    const ta = document.getElementById(`respuesta-texto-${comentarioId}`);
+    if (ta) ta.value = '';
+};
+
+window.enviarRespuestaAutor = async function (comentarioId) {
+    if (!esAutorDelTrabajo()) {
+        alert('Solo el autor del trabajo puede responder');
+        return;
+    }
+
+    const ta = document.getElementById(`respuesta-texto-${comentarioId}`);
+    const btn = document.getElementById(`btn-enviar-resp-${comentarioId}`);
+    if (!ta) return;
+
+    const respuesta = ta.value.trim();
+    if (!respuesta) {
+        ta.focus();
+        return;
+    }
+
+    const nombreAutor = `${estudianteLogueado.nombre || ''} ${estudianteLogueado.apellido || ''}`.trim() || 'Autor';
+
+    if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Enviando...';
+    }
 
     try {
         const res = await fetch('/api/comentarios', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + tokenEstudiante
+            },
             body: JSON.stringify({
                 trabajo_id: TRABAJO_ID,
-                nombre: usuarioLogueado.nombre + ' ' + (usuarioLogueado.apellido || ''),
-                comentario: respuesta.trim(),
+                nombre: nombreAutor,
+                comentario: respuesta,
+                parent_id: comentarioId,
                 es_respuesta_estudiante: true
             })
         });
@@ -400,9 +464,17 @@ window.responderComentarioAutor = async function(nombreVisitante) {
             cargarComentariosVisor();
         } else {
             alert('Error: ' + (datos.error || 'No se pudo responder'));
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-paper-plane"></i> Publicar';
+            }
         }
     } catch (e) {
         alert('Error de conexión');
+        if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-paper-plane"></i> Publicar';
+        }
     }
 };
 

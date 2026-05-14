@@ -9,6 +9,21 @@ const PanelAnimations = (function() {
     let initialized = false;
     let particleContainer = null;
 
+    // Detecta entornos de baja capacidad o usuarios que prefieren menos movimiento
+    const prefersReducedMotion = typeof window !== 'undefined' &&
+        window.matchMedia &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const lowPowerDevice = typeof navigator !== 'undefined' &&
+        (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4 ||
+         /Mobi|Android/i.test(navigator.userAgent));
+
+    function scaleCount(n) {
+        if (prefersReducedMotion) return 0;
+        if (lowPowerDevice) return Math.max(1, Math.round(n * 0.4));
+        return n;
+    }
+
     // ═══════════════════════════════════════════════════════════════
     // ESTILOS CSS INYECTADOS
     // ═══════════════════════════════════════════════════════════════
@@ -34,45 +49,51 @@ const PanelAnimations = (function() {
         }
 
         /* ═══ ANIMACIONES DE ENTRADA DE CARDS ═══ */
-        .card, .stat-card, .gam-card, .welcome-banner {
+        /* Fallback: visibles por defecto. Solo se animan si el JS marca .panel-anim-ready
+           en <html>. Así nada queda invisible si el script tarda en cargar. */
+        .panel-anim-ready .card,
+        .panel-anim-ready .stat-card,
+        .panel-anim-ready .gam-card,
+        .panel-anim-ready .welcome-banner {
             opacity: 0;
-            transform: translateY(40px) scale(0.95);
-            animation: cardEntrance 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+            transform: translateY(20px);
+            animation: cardEntrance 0.45s ease-out forwards;
         }
 
-        .card:nth-child(1), .stat-card:nth-child(1) { animation-delay: 0.1s; }
-        .card:nth-child(2), .stat-card:nth-child(2) { animation-delay: 0.2s; }
-        .card:nth-child(3), .stat-card:nth-child(3) { animation-delay: 0.3s; }
-        .card:nth-child(4), .stat-card:nth-child(4) { animation-delay: 0.4s; }
-        .card:nth-child(5), .stat-card:nth-child(5) { animation-delay: 0.5s; }
-        .card:nth-child(6), .stat-card:nth-child(6) { animation-delay: 0.6s; }
+        .panel-anim-ready .card:nth-child(1),
+        .panel-anim-ready .stat-card:nth-child(1) { animation-delay: 0.05s; }
+        .panel-anim-ready .card:nth-child(2),
+        .panel-anim-ready .stat-card:nth-child(2) { animation-delay: 0.10s; }
+        .panel-anim-ready .card:nth-child(3),
+        .panel-anim-ready .stat-card:nth-child(3) { animation-delay: 0.15s; }
+        .panel-anim-ready .card:nth-child(4),
+        .panel-anim-ready .stat-card:nth-child(4) { animation-delay: 0.20s; }
+        .panel-anim-ready .card:nth-child(5),
+        .panel-anim-ready .stat-card:nth-child(5) { animation-delay: 0.25s; }
+        .panel-anim-ready .card:nth-child(6),
+        .panel-anim-ready .stat-card:nth-child(6) { animation-delay: 0.30s; }
 
         @keyframes cardEntrance {
             0% {
                 opacity: 0;
-                transform: translateY(40px) scale(0.95);
-            }
-            60% {
-                transform: translateY(-5px) scale(1.02);
+                transform: translateY(20px);
             }
             100% {
                 opacity: 1;
-                transform: translateY(0) scale(1);
+                transform: translateY(0);
             }
         }
 
-        /* ═══ HOVER 3D EN CARDS ═══ */
+        /* ═══ HOVER SUAVE EN CARDS (sin 3D para evitar saltos) ═══ */
         .card, .stat-card, .gam-card {
-            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
-                        box-shadow 0.4s ease;
-            transform-style: preserve-3d;
-            perspective: 1000px;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
         }
 
-        .card:hover, .stat-card:hover, .gam-card:hover {
-            transform: translateY(-8px) rotateX(2deg) rotateY(-1deg);
-            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25),
-                        0 0 30px rgba(201, 162, 39, 0.15);
+        @media (hover: hover) {
+            .card:hover, .stat-card:hover, .gam-card:hover {
+                transform: translateY(-4px);
+                box-shadow: 0 12px 28px rgba(0, 0, 0, 0.15);
+            }
         }
 
         /* ═══ EFECTO GLOW PULSANTE ═══ */
@@ -85,14 +106,15 @@ const PanelAnimations = (function() {
             50% { box-shadow: 0 0 20px var(--anim-glow), 0 0 40px var(--anim-glow), 0 0 60px var(--anim-glow); }
         }
 
-        /* ═══ WELCOME BANNER ESPECIAL ═══ */
-        .welcome-banner {
+        /* ═══ WELCOME BANNER ═══ */
+        .panel-anim-ready .welcome-banner {
             position: relative;
             overflow: hidden;
-            animation: welcomeSlide 1s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+            animation: welcomeSlide 0.55s ease-out forwards;
         }
 
-        .welcome-banner::before {
+        /* Shimmer corre solo una vez al cargar para no consumir CPU constante */
+        .panel-anim-ready .welcome-banner::before {
             content: '';
             position: absolute;
             top: -50%;
@@ -105,17 +127,18 @@ const PanelAnimations = (function() {
                 rgba(255, 255, 255, 0.1) 50%,
                 transparent 60%
             );
-            animation: shimmer 3s infinite;
+            animation: shimmer 2.5s ease-out 0.4s 1;
+            pointer-events: none;
         }
 
         @keyframes welcomeSlide {
             0% {
                 opacity: 0;
-                transform: translateX(-100px) scale(0.9);
+                transform: translateY(-12px);
             }
             100% {
                 opacity: 1;
-                transform: translateX(0) scale(1);
+                transform: translateY(0);
             }
         }
 
@@ -229,7 +252,7 @@ const PanelAnimations = (function() {
 
         .level-up-badge .crown-icon {
             font-size: 4rem;
-            animation: crownBounce 0.6s ease infinite;
+            animation: crownBounce 0.6s ease 4;
             display: block;
             margin-bottom: 15px;
         }
@@ -306,7 +329,7 @@ const PanelAnimations = (function() {
             align-items: center;
             justify-content: center;
             font-size: 1.8rem;
-            animation: iconPulse 1s ease infinite;
+            animation: iconPulse 1s ease 3;
         }
 
         @keyframes iconPulse {
@@ -570,6 +593,22 @@ const PanelAnimations = (function() {
             0% { transform: rotateX(-90deg); opacity: 0; }
             100% { transform: rotateX(0deg); opacity: 1; }
         }
+
+        /* ═══ ACCESIBILIDAD: respetar reduced motion ═══ */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+            .panel-anim-ready .card,
+            .panel-anim-ready .stat-card,
+            .panel-anim-ready .gam-card,
+            .panel-anim-ready .welcome-banner {
+                opacity: 1 !important;
+                transform: none !important;
+            }
+        }
     `;
 
     // ═══════════════════════════════════════════════════════════════
@@ -608,6 +647,8 @@ const PanelAnimations = (function() {
             spread: 60
         };
         const config = { ...defaults, ...options };
+        config.count = scaleCount(config.count);
+        if (config.count <= 0) return;
 
         createParticleContainer();
 
@@ -725,6 +766,8 @@ const PanelAnimations = (function() {
     // ═══════════════════════════════════════════════════════════════
 
     function createSparkles(element, count = 5) {
+        count = scaleCount(count);
+        if (count <= 0) return;
         const rect = element.getBoundingClientRect();
 
         for (let i = 0; i < count; i++) {
@@ -825,6 +868,8 @@ const PanelAnimations = (function() {
     // ═══════════════════════════════════════════════════════════════
 
     function floatingParticles(x, y, count = 8, colors = ['#C9A227', '#f4d03f']) {
+        count = scaleCount(count);
+        if (count <= 0) return;
         createParticleContainer();
 
         for (let i = 0; i < count; i++) {
@@ -854,6 +899,8 @@ const PanelAnimations = (function() {
     // ═══════════════════════════════════════════════════════════════
 
     function createStarsBackground(container, count = 50) {
+        count = scaleCount(count);
+        if (count <= 0) return;
         const starsDiv = document.createElement('div');
         starsDiv.className = 'stars-bg';
 
@@ -994,10 +1041,16 @@ const PanelAnimations = (function() {
         createParticleContainer();
         initialized = true;
 
+        // Marca el documento como listo para animaciones. Sin esta clase
+        // las cards quedan visibles por defecto (fallback seguro).
+        if (!prefersReducedMotion) {
+            document.documentElement.classList.add('panel-anim-ready');
+        }
+
         // Auto-animate on load
-        setTimeout(() => {
-            welcomeAnimation();
-        }, 300);
+        if (!prefersReducedMotion) {
+            setTimeout(welcomeAnimation, 300);
+        }
     }
 
     // Auto-init on DOM ready
