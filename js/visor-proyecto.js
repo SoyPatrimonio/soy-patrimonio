@@ -254,43 +254,94 @@ async function cargarComentariosVisor() {
             'general': []
         };
 
+        // Mapa de respuestas por parent_id (cada respuesta del estudiante
+        // vive bajo el comentario al que respondió).
+        const respuestasPorPadre = {};
         const regex = /^\[(.*?)\]\s*(.*)$/s;
+
+        // Primera pasada: separar respuestas (con parent_id) de comentarios padre.
+        const padres = [];
         datos.comentarios.forEach(c => {
-            let text = c.comentario;
+            if (c.parent_id) {
+                if (!respuestasPorPadre[c.parent_id]) respuestasPorPadre[c.parent_id] = [];
+                respuestasPorPadre[c.parent_id].push(c);
+            } else {
+                padres.push(c);
+            }
+        });
+
+        // Segunda pasada: clasificar cada padre por sección.
+        padres.forEach(c => {
+            const text = c.comentario;
             const match = text.match(regex);
-            if (match && match[1]) {
+            if (match && match[1] && sections[match[1]]) {
                 const sec = match[1];
-                const commentCopy = { ...c, comentario: match[2] };
-                if (sections[sec]) {
-                    sections[sec].push(commentCopy);
-                } else {
-                    sections['general'].push(c);
-                }
+                sections[sec].push({ ...c, comentario: match[2] });
             } else {
                 sections['general'].push(c);
             }
         });
 
-        if (listaGeneral) listaGeneral.innerHTML = sections['general'].length ? sections['general'].map(c => renderComentario(c)).join('') : emptyMsg;
-        if (listaProyecto) listaProyecto.innerHTML = sections['sobre-el-proyecto'].length ? sections['sobre-el-proyecto'].map(c => renderComentario(c)).join('') : emptyMsg;
-        if (listaInvestigador) listaInvestigador.innerHTML = sections['sobre-el-investigador'].length ? sections['sobre-el-investigador'].map(c => renderComentario(c)).join('') : emptyMsg;
-        if (listaVideo) listaVideo.innerHTML = sections['media-del-proyecto'].length ? sections['media-del-proyecto'].map(c => renderComentario(c)).join('') : emptyMsg;
+        // Ordena respuestas por fecha asc (las más viejas primero, como un hilo).
+        Object.keys(respuestasPorPadre).forEach(k => {
+            respuestasPorPadre[k].sort((a, b) =>
+                new Date(a.creado_en) - new Date(b.creado_en));
+        });
+
+        const renderLista = (arr) => arr.map(c =>
+            renderComentario(c, respuestasPorPadre[c.id] || [])).join('');
+
+        if (listaGeneral) listaGeneral.innerHTML = sections['general'].length ? renderLista(sections['general']) : emptyMsg;
+        if (listaProyecto) listaProyecto.innerHTML = sections['sobre-el-proyecto'].length ? renderLista(sections['sobre-el-proyecto']) : emptyMsg;
+        if (listaInvestigador) listaInvestigador.innerHTML = sections['sobre-el-investigador'].length ? renderLista(sections['sobre-el-investigador']) : emptyMsg;
+        if (listaVideo) listaVideo.innerHTML = sections['media-del-proyecto'].length ? renderLista(sections['media-del-proyecto']) : emptyMsg;
 
     } catch (e) {
         console.error('Error cargando comentarios:', e);
     }
 }
 
-function renderComentario(c) {
+function renderRespuestaHija(c) {
+    const avatarColor = c.avatar_color || '#c8a96e';
+    const inicial = c.nombre ? c.nombre.charAt(0).toUpperCase() : 'A';
+    const tiempoRel = tiempoRelativo(new Date(c.creado_en));
+    return `
+    <div class="comment-reply" style="display:flex;gap:12px;padding:14px;margin-top:10px;margin-left:40px;
+                background:rgba(200,169,110,0.08);border-left:3px solid #c8a96e;border-radius:10px;">
+        <div style="width:34px;height:34px;border-radius:50%;background:${avatarColor};
+                    display:flex;align-items:center;justify-content:center;color:#fff;
+                    font-weight:700;font-size:0.85rem;flex-shrink:0;">
+            ${inicial}
+        </div>
+        <div style="flex:1;min-width:0;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;flex-wrap:wrap;gap:6px;">
+                <strong style="color:#2c3e50;font-size:0.85rem;">
+                    ${escapeHtml(c.nombre)}
+                    <span style="font-size:0.68rem;background:#c8a96e;color:#fff;padding:2px 8px;border-radius:10px;margin-left:6px;font-weight:600;">
+                        <i class="fas fa-check-circle"></i> Autor
+                    </span>
+                </strong>
+                <span style="color:#999;font-size:0.72rem;">
+                    <i class="fas fa-clock" style="margin-right:3px;"></i>${tiempoRel}
+                </span>
+            </div>
+            <p style="color:#444;font-size:0.85rem;line-height:1.55;margin:0;word-break:break-word;">${escapeHtml(c.comentario)}</p>
+        </div>
+    </div>`;
+}
+
+function renderComentario(c, respuestas) {
+    respuestas = respuestas || [];
     const avatarColor = c.avatar_color || getRandomColor(c.nombre);
     const inicial = c.nombre ? c.nombre.charAt(0).toUpperCase() : '?';
     const tiempoRel = tiempoRelativo(new Date(c.creado_en));
     const esRespuesta = c.es_respuesta_estudiante;
+    const yaRespondio = respuestas.length > 0;
 
-    // Solo el autor del trabajo (estudiante logueado) puede responder comentarios
-    // de visitantes. No se permite responder a sus propias respuestas.
+    // Solo el autor del trabajo puede responder, y solo si todavía no respondió
+    // este comentario (un hilo simple, no múltiples respuestas).
     let responderBtn = '';
-    if (esAutorDelTrabajo() && !esRespuesta) {
+    if (esAutorDelTrabajo() && !esRespuesta && !yaRespondio) {
         responderBtn = `
             <button type="button" onclick="abrirRespuestaAutor(${c.id})"
                     class="btn-responder-autor"
@@ -338,7 +389,8 @@ function renderComentario(c) {
             <p style="color:#555; font-size:0.88rem; line-height:1.6; margin:0; word-break:break-word;">${escapeHtml(c.comentario)}</p>
             ${responderBtn}
         </div>
-    </div>`;
+    </div>
+    ${respuestas.map(r => renderRespuestaHija(r)).join('')}`;
 }
 
 // Global para los HTML's onClick
