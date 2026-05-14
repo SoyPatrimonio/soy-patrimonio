@@ -60,9 +60,9 @@ function headersSeguridad(req, res, next) {
         "style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; " +
         "font-src 'self' https://cdnjs.cloudflare.com https://fonts.gstatic.com; " +
         "img-src 'self' data: blob: https:; " +
-        "media-src 'self' blob: https://www.youtube.com https://youtube.com; " +
-        "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com; " +
-        "connect-src 'self'; " +
+        "media-src 'self' blob: https://www.youtube.com https://youtube.com https://*.supabase.co; " +
+        "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://*.supabase.co; " +
+        "connect-src 'self' https://*.supabase.co; " +
         "frame-ancestors 'self'; " +
         "base-uri 'self'; " +
         "form-action 'self';"
