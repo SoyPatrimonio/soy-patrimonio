@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 
 <head>
@@ -128,43 +128,13 @@
  <span>Colegio Sugamuxi</span>
  </div>
 
- <h2 class="section-title">FORRO ESTUDIANTIL</h2>
- <p class="section-description">
- Galería multimedia con los trabajos y producciones de los estudiantes del Colegio Sugamuxi.
- Filtra por tipo de contenido para explorar imágenes, videos y audios.
+ <h2 class="section-title">PROYECTOS DESTACADOS</h2>
+ <p class="section-description" style="text-align: center; max-width: 700px; margin: 0 auto 40px; color: var(--gris-texto);">
+ Descubre los últimos trabajos de investigación y preservación cultural realizados por los estudiantes del Colegio Sugamuxi.
  </p>
 
- <!-- FILTROS DE PESTAÑAS -->
- <div class="filter-tabs" role="tablist" aria-label="Filtrar por tipo de contenido">
- <button class="filter-tab active" data-filter="todos" role="tab" aria-selected="true">
- <i class="fas fa-th-large"></i> Todos
- </button>
- <button class="filter-tab" data-filter="imagen" role="tab" aria-selected="false">
- <i class="fas fa-image"></i> Imágenes
- </button>
- <button class="filter-tab" data-filter="video" role="tab" aria-selected="false">
- <i class="fas fa-video"></i> Videos
- </button>
- <button class="filter-tab" data-filter="audio" role="tab" aria-selected="false">
- <i class="fas fa-music"></i> Audios
- </button>
- </div>
-
- <!-- CONTADOR DE RESULTADOS -->
- <div class="results-counter">
- <span id="results-count">9</span> contenidos encontrados
- </div>
-
- <!-- GRID DE CONTENIDOS MULTIMEDIA -->
  <div class="proyectos-grid" id="proyectos-dinamicos-grid">
  <!-- Cargado dinámicamente por dynamic-school-loader.js -->
- </div>
-
- <!-- MENSAJE SIN RESULTADOS -->
- <div class="no-results" id="noResults" style="display: none;">
- <i class="fas fa-search"></i>
- <h3>No hay contenidos en esta categoría</h3>
- <p>Pronto se agregarán más contenidos. ¡Vuelve a visitarnos!</p>
  </div>
 
  <!-- BOTÓN VOLVER -->
@@ -175,17 +145,6 @@
  </div>
  </main>
 
- <!-- LIGHTBOX MODAL PARA IMÁGENES Y VIDEOS -->
- <div id="lightbox-modal" class="lightbox-overlay" onclick="closeLightbox(event)">
- <div class="lightbox-content">
- <button class="lightbox-close" onclick="closeLightbox(event, true)"><i class="fas fa-times"></i></button>
- <img id="lightbox-img" src="" alt="Vista ampliada" style="display: none;">
- <video id="lightbox-video" controls style="display: none;">
- Tu navegador no soporta el elemento de video.
- </video>
- <div id="lightbox-caption" class="lightbox-caption"></div>
- </div>
- </div>
 
  <!-- FOOTER GLOBAL -->
  <footer class="modern-footer">
@@ -247,7 +206,7 @@
  <script src="../js/auth.js"></script>
  <script src="../js/ui.js"></script>
  <script src="../js/global.js"></script>
- <script src="../js/Sugamuxi-menu.js"></script>
+ <script src="../js/san-martin-menu.js"></script>
  <script src="/components/navbar.js"></script>
  <script src="../js/dynamic-school-loader.js"></script>
 </body>
