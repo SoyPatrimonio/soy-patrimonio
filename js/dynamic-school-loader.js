@@ -38,16 +38,29 @@ function ensurePdfJs() {
 
 /**
  * Renderiza la primera página de un PDF a un data URL JPEG y lo asigna
- * al `<img>` indicado. Si falla, deja el placeholder que ya estaba puesto.
+ * al `<img>` indicado. Cachea el resultado en localStorage para que la
+ * segunda visita en adelante sea instantánea (no descarga ni procesa el
+ * PDF de nuevo). Si falla, deja el placeholder que ya estaba puesto.
  */
+const PDF_THUMB_PREFIX = 'pdfthumb:';
 async function renderPdfThumbnail(pdfUrl, imgEl) {
+    // 1) Caché local: si ya generamos esta miniatura antes, la usamos al instante.
+    const cacheKey = PDF_THUMB_PREFIX + pdfUrl;
+    try {
+        const cached = localStorage.getItem(cacheKey);
+        if (cached && cached.startsWith('data:image/')) {
+            imgEl.src = cached;
+            return;
+        }
+    } catch (e) { /* localStorage deshabilitada o llena, seguimos */ }
+
     try {
         const pdfjsLib = await ensurePdfJs();
         const doc = await pdfjsLib.getDocument({ url: pdfUrl }).promise;
         const page = await doc.getPage(1);
-        // Ancho objetivo ~600px para que se vea nítido en la tarjeta de 200px alto
+        // Ancho objetivo ~500px: nítido en la tarjeta y razonable en tamaño.
         const base = page.getViewport({ scale: 1 });
-        const scale = 600 / base.width;
+        const scale = 500 / base.width;
         const viewport = page.getViewport({ scale });
         const canvas = document.createElement('canvas');
         canvas.width = viewport.width;
@@ -56,7 +69,20 @@ async function renderPdfThumbnail(pdfUrl, imgEl) {
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         await page.render({ canvasContext: ctx, viewport }).promise;
-        imgEl.src = canvas.toDataURL('image/jpeg', 0.85);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+        imgEl.src = dataUrl;
+        // Guardar para la próxima visita. Si la cuota se llena, limpiamos las
+        // entradas viejas de miniaturas y reintentamos.
+        try {
+            localStorage.setItem(cacheKey, dataUrl);
+        } catch (e) {
+            try {
+                Object.keys(localStorage)
+                    .filter(k => k.startsWith(PDF_THUMB_PREFIX))
+                    .forEach(k => localStorage.removeItem(k));
+                localStorage.setItem(cacheKey, dataUrl);
+            } catch (e2) { /* sin espacio: simplemente no se cachea */ }
+        }
     } catch (e) {
         console.warn('Miniatura PDF falló:', pdfUrl, (e && e.message) || e);
     }
@@ -103,6 +129,11 @@ async function cargarProyectosColegio(id, container) {
         }
 
         container.innerHTML = ''; // Limpiar cargando
+
+        // Si hay algún PDF, empezamos a bajar pdf.js en paralelo con el render
+        // de tarjetas para que esté listo antes — quita ~300ms de espera.
+        const hayPdfs = data.trabajos.some(t => t.archivo_url && /\.pdf$/i.test(t.archivo_url));
+        if (hayPdfs) ensurePdfJs().catch(() => { /* se reintenta al renderizar */ });
 
         data.trabajos.forEach((trabajo, index) => {
             const card = crearTarjetaProyecto(trabajo, index);
