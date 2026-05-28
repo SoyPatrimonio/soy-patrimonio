@@ -346,8 +346,21 @@ function iniciarServidor() {
     };
     const cacheOptionsImg = { maxAge: "1h", etag: true, setHeaders: setStaticHeaders };
     const cacheOptionsImmutable = { maxAge: "7d", immutable: true, setHeaders: setStaticHeaders };
+    // HTML: max-age 0 + ETag → el navegador siempre revalida con el servidor.
+    // Sin esto, el navegador conserva el HTML 24h y los cambios de los .html
+    // (incluido el sello ?v= que invalida CSS/JS) no llegan a los visitantes
+    // hasta que la caché expire. Con esta config, cualquier cambio futuro a
+    // los HTML llega al instante sin que el visitante tenga que hacer nada.
+    const cacheOptionsHtml = {
+        maxAge: 0,
+        etag: true,
+        setHeaders: (res, filePath) => {
+            setStaticHeaders(res, filePath);
+            res.setHeader("Cache-Control", "public, max-age=0, must-revalidate");
+        }
+    };
 
-    app.use("/contenido", express.static(path.join(__dirname, "../contenido"), cacheOptions));
+    app.use("/contenido", express.static(path.join(__dirname, "../contenido"), cacheOptionsHtml));
 
     // En producción servimos primero los assets minificados de /dist/{css,js}
     // (generados por `npm run build`). Si el archivo no existe ahí, se cae al

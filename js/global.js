@@ -9,6 +9,24 @@ document.addEventListener('DOMContentLoaded', function () {
     initImageHandling();
 });
 
+// ============================================
+// Service Worker: registro + auto-recarga al actualizar
+// ============================================
+// Se registra en todas las páginas (no solo en home) y, cuando detecta una
+// versión nueva del SW, recarga la pestaña UNA sola vez para que el visitante
+// vea inmediatamente los cambios sin necesidad de hard-refresh ni incógnito.
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+        navigator.serviceWorker.register('/sw.js').catch(function () { /* sin red */ });
+    });
+    var reloadingForSW = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (reloadingForSW) return;
+        reloadingForSW = true;
+        window.location.reload();
+    });
+}
+
 // Cerrar submenús al cambiar tamaño de ventana
 window.addEventListener('resize', function() {
     if (window.innerWidth > 768) {
