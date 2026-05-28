@@ -8,7 +8,7 @@
  *  - Métodos no-GET (POST/PUT/DELETE): se delegan al navegador (no respondWith)
  */
 
-var SW_VERSION = 'v31-2026-05-13-avatar-data-uri';
+var SW_VERSION = 'v32-2026-05-27-grid-colegios';
 var CACHE_STATIC  = 'sp-static-' + SW_VERSION;
 var CACHE_PAGES   = 'sp-pages-'  + SW_VERSION;
 var CACHE_RUNTIME = 'sp-runtime-' + SW_VERSION;
