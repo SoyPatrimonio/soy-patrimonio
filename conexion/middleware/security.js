@@ -62,7 +62,7 @@ function headersSeguridad(req, res, next) {
         "img-src 'self' data: blob: https:; " +
         "media-src 'self' blob: https://www.youtube.com https://youtube.com https://*.supabase.co; " +
         "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://*.supabase.co; " +
-        "connect-src 'self' https://*.supabase.co; " +
+        "connect-src 'self' https://*.supabase.co https://cdnjs.cloudflare.com; " +
         "worker-src 'self' blob: https://cdnjs.cloudflare.com; " +
         "frame-ancestors 'self'; " +
         "base-uri 'self'; " +

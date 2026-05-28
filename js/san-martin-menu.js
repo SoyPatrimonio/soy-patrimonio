@@ -1,9 +1,10 @@
 document.addEventListener('DOMContentLoaded', () => {
     initTypeWriterEffect();
-    initAnimations();
-    initHoverEffects();
-    initCurrentYear();
-    // Navigation, Mobile Menu, Smooth Scrolling, Page Load Effect handled by global.js
+    // Las siguientes están definidas en otros scripts (advanced-animations.js,
+    // etc.) que no se cargan en todos los colegios; las llamamos solo si existen.
+    if (typeof initAnimations === 'function') initAnimations();
+    if (typeof initHoverEffects === 'function') initHoverEffects();
+    if (typeof initCurrentYear === 'function') initCurrentYear();
 });
 
 function initTypeWriterEffect() {
