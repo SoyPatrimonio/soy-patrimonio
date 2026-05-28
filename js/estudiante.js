@@ -850,7 +850,30 @@ async function responderComentario(trabajo_id, nombreVisitante, tagId = '') {
 }
 
 // ── NOTIFICACIONES ────────────────────────────────────────────
-let ultimasNotificacionesIds = new Set();
+// IDs de notificaciones para las que YA se mostró la lluvia de monedas.
+// Se PERSISTE en localStorage (por usuario): la notificación del bono diario
+// sigue "no leída" en la BD hasta que el estudiante la abra, así que sin esta
+// persistencia la animación de monedas se repetía en cada recarga aunque las
+// monedas no se vuelven a otorgar.
+function keyMonedasAnimadas() {
+ return "monedas_animadas_" + (usuario && usuario.id ? usuario.id : "anon");
+}
+function cargarIdsAnimados() {
+ try {
+   const raw = localStorage.getItem(keyMonedasAnimadas());
+   return new Set(raw ? JSON.parse(raw) : []);
+ } catch (e) {
+   return new Set();
+ }
+}
+function guardarIdsAnimados() {
+ try {
+   // Conservar solo los últimos 200 IDs para no crecer sin límite
+   const arr = Array.from(ultimasNotificacionesIds).slice(-200);
+   localStorage.setItem(keyMonedasAnimadas(), JSON.stringify(arr));
+ } catch (e) {}
+}
+let ultimasNotificacionesIds = cargarIdsAnimados();
 
 async function cargarNotificaciones() {
  try {
@@ -874,15 +897,19 @@ async function cargarNotificaciones() {
  }
 
  // Verificar notificaciones nuevas de recompensa y mostrar lluvia de monedas
+ let hayNuevas = false;
  datos.notificaciones.forEach(n => {
-   if (!n.leida && !ultimasNotificacionesIds.has(n.id)) {
+   if (!ultimasNotificacionesIds.has(n.id)) {
      ultimasNotificacionesIds.add(n.id);
-     // Mostrar animacion para cualquier notificacion de recompensa
-     if (n.tipo === "recompensa" || n.tipo === "evento_aceptado" || n.tipo === "trabajo_aceptado") {
+     hayNuevas = true;
+     // Mostrar animacion para cualquier notificacion de recompensa no leída
+     if (!n.leida && (n.tipo === "recompensa" || n.tipo === "evento_aceptado" || n.tipo === "trabajo_aceptado")) {
        mostrarLluviaMonedas(n);
      }
    }
  });
+ // Persistir para que la animación no se repita al recargar la página
+ if (hayNuevas) guardarIdsAnimados();
 
  const renderNotificaciones = (notifs) => `
  <div class="notification-list">
