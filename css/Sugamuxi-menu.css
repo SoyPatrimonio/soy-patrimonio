@@ -152,7 +152,7 @@
 .proyectos-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 2rem;
+    gap: 3rem;
     margin-top: 2rem;
 }
 
@@ -199,7 +199,7 @@
     position: absolute;
     top: 10px;
     right: 10px;
-    background: rgba(26, 82, 118, 0.9);
+    background: rgba(44, 62, 80, 0.9);
     color: white;
     padding: 5px 12px;
     border-radius: 30px;
@@ -222,7 +222,7 @@
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    color: var(--sugamuxi-primary);
+    color: #e74c3c;
     font-weight: 700;
     font-size: 0.9rem;
     transition: gap 0.3s ease;
@@ -232,7 +232,7 @@
 
 .proyecto-card:hover .btn-ver-mas {
     gap: 0.8rem;
-    color: var(--sugamuxi-secondary);
+    color: #2c3e50;
 }
 
 @keyframes fadeIn {
@@ -379,7 +379,7 @@
 
 /* ===== CARD CONTENT ===== */
 .card-content {
-    padding: 1.5rem;
+    padding: 2rem;
     display: flex;
     flex-direction: column;
     flex-grow: 1;
