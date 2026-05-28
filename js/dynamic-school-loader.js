@@ -2,7 +2,65 @@
  * js/dynamic-school-loader.js
  * Carga dinámica de trabajos estudiantiles para las páginas de los colegios.
  * Estilo: Premium (Explorando la ciudad)
+ *
+ * Cuando el archivo subido es un PDF, se renderiza su primera página en un
+ * canvas usando pdf.js (cargado bajo demanda desde cdnjs) y se usa como
+ * portada de la tarjeta — así cada proyecto muestra realmente lo que el
+ * estudiante subió, no un placeholder genérico.
  */
+
+// === PDF.js: carga perezosa una sola vez por página ===
+var PDFJS_VERSION = '3.11.174';
+var PDFJS_CDN_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/' + PDFJS_VERSION;
+var pdfJsReadyPromise = null;
+
+function ensurePdfJs() {
+    if (pdfJsReadyPromise) return pdfJsReadyPromise;
+    pdfJsReadyPromise = new Promise((resolve, reject) => {
+        if (window.pdfjsLib) {
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_CDN_BASE + '/pdf.worker.min.js';
+            return resolve(window.pdfjsLib);
+        }
+        const s = document.createElement('script');
+        s.src = PDFJS_CDN_BASE + '/pdf.min.js';
+        s.async = true;
+        s.onload = () => {
+            try {
+                window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_CDN_BASE + '/pdf.worker.min.js';
+                resolve(window.pdfjsLib);
+            } catch (e) { reject(e); }
+        };
+        s.onerror = () => reject(new Error('No se pudo cargar pdf.js'));
+        document.head.appendChild(s);
+    });
+    return pdfJsReadyPromise;
+}
+
+/**
+ * Renderiza la primera página de un PDF a un data URL JPEG y lo asigna
+ * al `<img>` indicado. Si falla, deja el placeholder que ya estaba puesto.
+ */
+async function renderPdfThumbnail(pdfUrl, imgEl) {
+    try {
+        const pdfjsLib = await ensurePdfJs();
+        const doc = await pdfjsLib.getDocument({ url: pdfUrl }).promise;
+        const page = await doc.getPage(1);
+        // Ancho objetivo ~600px para que se vea nítido en la tarjeta de 200px alto
+        const base = page.getViewport({ scale: 1 });
+        const scale = 600 / base.width;
+        const viewport = page.getViewport({ scale });
+        const canvas = document.createElement('canvas');
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        await page.render({ canvasContext: ctx, viewport }).promise;
+        imgEl.src = canvas.toDataURL('image/jpeg', 0.85);
+    } catch (e) {
+        console.warn('Miniatura PDF falló:', pdfUrl, (e && e.message) || e);
+    }
+}
 
 document.addEventListener('DOMContentLoaded', () => {
     const grid = document.getElementById('proyectos-dinamicos-grid');
@@ -106,6 +164,13 @@ function crearTarjetaProyecto(t, index) {
             </a>
         </div>
     `;
+
+    // Si el archivo es un PDF, reemplazamos el placeholder por una miniatura
+    // real de la primera página renderizada en el navegador.
+    if (t.archivo_url && /\.pdf$/i.test(t.archivo_url)) {
+        const imgEl = article.querySelector('.proyecto-img');
+        if (imgEl) renderPdfThumbnail(t.archivo_url, imgEl);
+    }
 
     return article;
 }
