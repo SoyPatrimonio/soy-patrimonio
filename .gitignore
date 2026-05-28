@@ -53,3 +53,4 @@ coverage/
 *.bak
 *.old
 *.tmp
+.claude/scheduled_tasks.lock
