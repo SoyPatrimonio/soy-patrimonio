@@ -11,7 +11,7 @@ function initTypeWriterEffect() {
 
     const originalText = heroTitle.textContent.trim();
     heroTitle.textContent = '';
-    heroTitle.style.borderRight = '3px solid #f1c40f'; // Color de acento de Inceandes
+    heroTitle.style.borderRight = '3px solid #f1c40f'; // Color de acento de Inseandes
 
     let charIndex = 0;
 

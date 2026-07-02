@@ -22,7 +22,7 @@ const {
 const { otorgarPuntos } = require("../gamificacion");
 
 const COLEGIOS = {
-    "Inceandes": 1,
+    "Inseandes": 1,
     "Sugamuxi": 2,
     "San Martin de Tours": 3
 };

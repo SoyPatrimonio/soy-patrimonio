@@ -30,7 +30,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const infoColegio = document.getElementById('infoColegio');
     if (infoColegio) {
         if (profesorActual.colegio_id) {
-            const nombresColegios = { 1: 'Colegio Inceandes', 2: 'Colegio Sugamuxi', 3: 'San Martín de Tours' };
+            const nombresColegios = { 1: 'Colegio Inseandes', 2: 'Colegio Sugamuxi', 3: 'San Martín de Tours' };
             const nombreColegio = nombresColegios[profesorActual.colegio_id] || `Colegio ID ${profesorActual.colegio_id}`;
             infoColegio.textContent = `Mostrando trabajos de: ${nombreColegio}`;
             infoColegio.style.display = 'block';
