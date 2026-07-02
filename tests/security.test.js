@@ -9,7 +9,7 @@ const {
     headersSeguridad,
     agregarTokenBlacklist,
     estaEnBlacklist
-} = require("../conexion/middleware/security");
+} = require("../backend/middleware/security");
 
 function makeReqRes({ body = {}, query = {} } = {}) {
     const headers = {};

@@ -1,4 +1,4 @@
-// conexion/rutas/password.js — Recuperación y cambio de contraseña
+// backend/rutas/password.js — Recuperación y cambio de contraseña
 // Endpoints:
 //   POST /api/password/recuperar     — solicitar código por correo
 //   POST /api/password/verificar     — validar código y obtener token corto

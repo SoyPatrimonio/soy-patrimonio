@@ -1,4 +1,4 @@
-// conexion/utils/email.js — Envío de correos (recuperación de contraseña, etc.)
+// backend/utils/email.js — Envío de correos (recuperación de contraseña, etc.)
 // Si SMTP_HOST está configurado en .env usa nodemailer; si no, hace fallback
 // a console.log (modo desarrollo) para no romper el flujo cuando no hay SMTP.
 

@@ -1,4 +1,4 @@
-// conexion/rutas/eventos.js — API de Eventos con Recompensas
+// backend/rutas/eventos.js — API de Eventos con Recompensas
 // Soy Patrimonio
 
 const express = require("express");

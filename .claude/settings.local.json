@@ -8,7 +8,13 @@
       "Bash(node -c \"C:/Users/sebas/Documents/Soy Patrimonio/js/aceptar-estudiantes.js\")",
       "Bash(node -c \"C:/Users/sebas/Documents/Soy Patrimonio/js/subir-trabajo.js\")",
       "Bash(npx skills *)",
-      "mcp__claude_ai_Supabase__execute_sql"
+      "mcp__claude_ai_Supabase__execute_sql",
+      "Bash(node -c backend/middleware/security.js)",
+      "Bash(node -c js/san-martin-menu.js)",
+      "Bash(npm run *)",
+      "Bash(git add *)",
+      "Bash(git commit -m ' *)",
+      "Bash(git push *)"
     ]
   }
 }

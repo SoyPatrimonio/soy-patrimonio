@@ -1,5 +1,5 @@
 // @ts-check
-// conexion/middleware/roles.js — Autorización por roles
+// backend/middleware/roles.js — Autorización por roles
 
 /**
  * Crea un middleware que exige que `req.usuario.rol` sea uno de los roles

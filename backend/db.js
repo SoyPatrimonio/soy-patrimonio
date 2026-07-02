@@ -1,4 +1,4 @@
-// conexion/db.js — Pool PostgreSQL (Supabase) con wrapper de compatibilidad mysql2
+// backend/db.js — Pool PostgreSQL (Supabase) con wrapper de compatibilidad mysql2
 //
 // Por qué:
 // El código de la app fue escrito contra mysql2 (placeholders `?`,

@@ -2,7 +2,7 @@ User-agent: *
 Allow: /
 Disallow: /api/
 Disallow: /uploads/
-Disallow: /conexion/
+Disallow: /backend/
 Disallow: /sql/
 Disallow: /node_modules/
 

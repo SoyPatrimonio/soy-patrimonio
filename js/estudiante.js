@@ -861,7 +861,8 @@ function keyMonedasAnimadas() {
 function cargarIdsAnimados() {
  try {
    const raw = localStorage.getItem(keyMonedasAnimadas());
-   return new Set(raw ? JSON.parse(raw) : []);
+   const arr = raw ? JSON.parse(raw) : [];
+   return new Set(arr.map(String));
  } catch (e) {
    return new Set();
  }
@@ -899,12 +900,20 @@ async function cargarNotificaciones() {
  // Verificar notificaciones nuevas de recompensa y mostrar lluvia de monedas
  let hayNuevas = false;
  datos.notificaciones.forEach(n => {
-   if (!ultimasNotificacionesIds.has(n.id)) {
-     ultimasNotificacionesIds.add(n.id);
+   const idStr = String(n.id);
+   if (!ultimasNotificacionesIds.has(idStr)) {
+     ultimasNotificacionesIds.add(idStr);
      hayNuevas = true;
      // Mostrar animacion para cualquier notificacion de recompensa no leída
      if (!n.leida && (n.tipo === "recompensa" || n.tipo === "evento_aceptado" || n.tipo === "trabajo_aceptado")) {
        mostrarLluviaMonedas(n);
+       // Marcar como leída en el servidor para que no se repita la animación al recargar,
+       // aunque el localStorage se haya borrado o cambiado de dispositivo.
+       fetch("/api/notificaciones/leer", {
+         method: "POST",
+         headers: authHeaders(),
+         body: JSON.stringify({ usuario_id: usuario.id, notificacion_id: n.id })
+       }).catch(() => {});
      }
    }
  });

@@ -1,5 +1,5 @@
 // @ts-check
-// conexion/middleware/webp.js — Sirve .webp adyacente cuando el cliente lo acepta
+// backend/middleware/webp.js — Sirve .webp adyacente cuando el cliente lo acepta
 
 /**
  * @typedef {Object} WebpFallbackOptions

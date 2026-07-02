@@ -1,4 +1,4 @@
-// conexion/storage.js — Cliente y helpers de Supabase Storage
+// backend/storage.js — Cliente y helpers de Supabase Storage
 //
 // Por qué este módulo:
 // Render en plan free tiene disco efímero: cualquier archivo subido por

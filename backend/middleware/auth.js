@@ -1,5 +1,5 @@
 // @ts-check
-// conexion/middleware/auth.js — Autenticación JWT (access 2h + refresh 7d)
+// backend/middleware/auth.js — Autenticación JWT (access 2h + refresh 7d)
 
 /**
  * @typedef {Object} JWTPayload

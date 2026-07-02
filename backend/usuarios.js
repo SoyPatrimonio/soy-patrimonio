@@ -1,4 +1,4 @@
-// conexion/usuarios.js — Modelo de datos v2.1
+// backend/usuarios.js — Modelo de datos v2.1
 // Soy Patrimonio · Sogamoso, Boyacá
 
 const bcrypt = require("bcrypt");

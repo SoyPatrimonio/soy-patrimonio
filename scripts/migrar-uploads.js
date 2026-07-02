@@ -26,8 +26,8 @@ const mime = require("mime-types");
 
 require("dotenv").config({ path: path.join(__dirname, "../.env"), quiet: true });
 
-const { pool } = require("../conexion/db");
-const supaStorage = require("../conexion/storage");
+const { pool } = require("../backend/db");
+const supaStorage = require("../backend/storage");
 
 const UPLOADS_DIR = path.join(__dirname, "../uploads");
 const APPLY = process.argv.includes("--apply");

@@ -1,4 +1,4 @@
-// conexion/middleware/security.js — Seguridad general
+// backend/middleware/security.js — Seguridad general
 
 // ── Sanitización de entradas ────────────────────────────────
 function sanitizarEntradas(req, res, next) {

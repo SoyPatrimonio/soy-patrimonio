@@ -12,7 +12,7 @@ Plataforma educativa interactiva del patrimonio cultural e histórico de **Sogam
 
 ```
 .
-├── conexion/              # Backend
+├── backend/              # Backend
 │   ├── server.js          # Servidor principal (cluster + Express)
 │   ├── db.js              # Pool MySQL
 │   ├── usuarios.js        # Lógica de usuarios
@@ -129,7 +129,7 @@ Todos los endpoints sensibles toman el id del usuario del JWT, NO del body.
 
 1. `git checkout -b feat/mi-cambio`
 2. Editar.
-3. `node -c conexion/server.js` para verificar sintaxis del backend.
+3. `node -c backend/server.js` para verificar sintaxis del backend.
 4. Probar manualmente las páginas afectadas.
 5. PR con descripción del cambio.
 

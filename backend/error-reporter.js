@@ -1,5 +1,5 @@
 // @ts-check
-// conexion/error-reporter.js — Reporte de errores externos (Sentry-compatible API)
+// backend/error-reporter.js — Reporte de errores externos (Sentry-compatible API)
 //
 //  Provee `report(err, contexto?)` que envía a un servicio externo si está
 //  configurado. Si no hay SENTRY_DSN ni equivalente, hace no-op (solo logueo

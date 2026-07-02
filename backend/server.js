@@ -1,4 +1,4 @@
-// conexion/server.js — Servidor principal v2.0
+// backend/server.js — Servidor principal v2.0
 // Soy Patrimonio · Sogamoso, Boyacá
 // CAMBIOS respecto a v1: se agregaron 2 líneas de gamificación (marcadas con ← NUEVO)
 // El resto del archivo es IDÉNTICO al original.
@@ -619,7 +619,7 @@ function iniciarServidor() {
 
     // ── Estudiantes (protegido: profesor) ─────────────────────────
     // Las rutas GET /api/estudiantes y POST /api/estudiantes/:id/(aceptar|rechazar)
-    // están definidas en conexion/rutas/auth.js (router) y son las que sirve Express
+    // están definidas en backend/rutas/auth.js (router) y son las que sirve Express
     // — antes había duplicados aquí que quedaban inalcanzables. Eliminados.
 
     // ── Buscar usuarios ───────────────────────────────────────────

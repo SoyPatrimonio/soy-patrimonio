@@ -1,4 +1,4 @@
-// conexion/rutas/auth.js — Rutas de autenticación (JWT access + refresh)
+// backend/rutas/auth.js — Rutas de autenticación (JWT access + refresh)
 
 const express = require("express");
 const router = express.Router();

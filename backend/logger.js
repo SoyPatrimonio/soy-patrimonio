@@ -1,4 +1,4 @@
-// conexion/logger.js — Logger estructurado con pino
+// backend/logger.js — Logger estructurado con pino
 //
 //  En producción emite JSON (parseable por Loki, Datadog, CloudWatch, etc.).
 //  En desarrollo usa pino-pretty para un output legible con colores.

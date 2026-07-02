@@ -2,7 +2,7 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { requiereRol } = require("../conexion/middleware/roles");
+const { requiereRol } = require("../backend/middleware/roles");
 
 function makeRes() {
     let statusCode = 200;

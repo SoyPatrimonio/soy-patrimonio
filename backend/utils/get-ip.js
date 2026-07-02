@@ -1,4 +1,4 @@
-// conexion/utils/get-ip.js — Detecta las IPs locales del servidor
+// backend/utils/get-ip.js — Detecta las IPs locales del servidor
 const os = require("os");
 
 function getLocalIPs() {
