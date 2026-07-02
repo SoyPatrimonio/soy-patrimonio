@@ -13,8 +13,6 @@
     "build:watch": "node build.js --watch",
     "optimize-images": "node optimize-images.js",
     "optimize-images:avif": "node optimize-images.js --avif",
-    "migrate": "node sql/migrate.js",
-    "migrate:status": "node sql/migrate.js --status",
     "lint": "eslint . --ext .js",
     "lint:fix": "eslint . --ext .js --fix",
     "format": "prettier --write \"**/*.{js,css,html,json,md}\"",
