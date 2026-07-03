@@ -174,7 +174,10 @@
    ============================================ */
 .timeline-section {
     padding: 80px 20px;
-    background: linear-gradient(180deg, #f4f6f8 0%, #ffffff 50%, #f4f6f8 100%);
+    background:
+        radial-gradient(rgba(44, 62, 80, 0.045) 1px, transparent 1px),
+        linear-gradient(180deg, #f4f6f8 0%, #ffffff 50%, #f4f6f8 100%);
+    background-size: 26px 26px, 100% 100%;
     position: relative;
 }
 
@@ -206,7 +209,7 @@
     left: 50%;
     top: 0;
     bottom: 0;
-    width: 4px;
+    width: 3px;
     background: linear-gradient(180deg,
             var(--accent-color) 0%,
             var(--primary-color) 30%,
@@ -214,6 +217,9 @@
             var(--accent-color) 100%);
     transform: translateX(-50%);
     border-radius: 4px;
+    /* La línea aparece y se desvanece suavemente en los extremos */
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 5%, #000 95%, transparent);
+    mask-image: linear-gradient(180deg, transparent, #000 5%, #000 95%, transparent);
 }
 
 /* Evento individual */
@@ -280,13 +286,24 @@
     font-size: 1.2rem;
     z-index: 2;
     border: 4px solid #fff;
-    box-shadow: 0 5px 20px rgba(44, 62, 80, 0.3);
+    /* Aro suave de color alrededor del marcador */
+    box-shadow: 0 0 0 4px rgba(52, 152, 219, 0.18), 0 5px 20px rgba(44, 62, 80, 0.25);
     transition: all 0.3s ease;
+}
+
+.timeline-event.visible .timeline-marker {
+    animation: markerPop 0.5s ease-out;
+}
+
+@keyframes markerPop {
+    0% { transform: scale(0.6); }
+    60% { transform: scale(1.12); }
+    100% { transform: scale(1); }
 }
 
 .timeline-event:hover .timeline-marker {
     transform: scale(1.15);
-    box-shadow: 0 8px 30px rgba(44, 62, 80, 0.4);
+    box-shadow: 0 0 0 6px rgba(231, 76, 60, 0.15), 0 8px 30px rgba(44, 62, 80, 0.35);
     background: var(--gradient-secondary);
 }
 
@@ -302,17 +319,23 @@
 .timeline-card {
     background: white;
     border-radius: var(--border-radius-lg, 20px);
-    box-shadow: var(--shadow-md);
+    border: 1px solid rgba(44, 62, 80, 0.07);
+    box-shadow: 0 3px 6px rgba(44, 62, 80, 0.05), 0 14px 30px rgba(44, 62, 80, 0.09);
     overflow: hidden;
     transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     text-align: left;
     /* Acento superior de color que da identidad a cada tarjeta */
-    border-top: 5px solid var(--accent-color, #c9a84c);
+    border-top: 4px solid var(--accent-color, #3498db);
+}
+
+/* Los acentos alternan de color para acompañar el zigzag de la línea */
+.timeline-event:nth-child(even) .timeline-card {
+    border-top-color: var(--secondary-color, #e74c3c);
 }
 
 .timeline-card:hover {
     transform: translateY(-8px);
-    box-shadow: 0 20px 40px rgba(44, 62, 80, 0.15);
+    box-shadow: 0 6px 12px rgba(44, 62, 80, 0.06), 0 22px 45px rgba(44, 62, 80, 0.14);
 }
 
 /* Badge de año */
@@ -388,11 +411,12 @@
     height: auto;
     /* Imagen completa y grande: usa su alto natural, sin recortes ni caja fija */
     display: block;
-    transition: transform 0.6s ease;
+    transition: transform 0.6s ease, filter 0.6s ease;
 }
 
 .timeline-card:hover .timeline-media img {
-    transform: scale(1.05);
+    transform: scale(1.04);
+    filter: saturate(1.12) brightness(1.03);
 }
 
 /* Decoración: conectores al marcador */
@@ -403,15 +427,17 @@
     top: 12px;
     width: 25px;
     height: 3px;
-    background: var(--accent-color);
+    border-radius: 3px;
 }
 
 .timeline-event:nth-child(odd)::after {
     right: 0;
+    background: linear-gradient(90deg, transparent, var(--accent-color));
 }
 
 .timeline-event:nth-child(even)::after {
     left: 0;
+    background: linear-gradient(90deg, var(--secondary-color), transparent);
 }
 
 /* ============================================
@@ -484,6 +510,7 @@
         left: 50px;
         right: auto;
         width: 15px;
+        background: linear-gradient(90deg, var(--accent-color), transparent);
     }
 
     .timeline-marker {
@@ -562,8 +589,13 @@
         transition: none;
     }
 
+    .timeline-event.visible .timeline-marker {
+        animation: none;
+    }
+
     .timeline-card:hover .timeline-media img {
         transform: none;
+        filter: none;
     }
 }
 
