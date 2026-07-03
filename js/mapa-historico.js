@@ -174,7 +174,6 @@ function mostrarDetallesPopup(lugarId) {
     const detalleElemento = document.getElementById(`detalles-${lugarId}`);
 
     if (detalleElemento) {
-        const imagen = detalleElemento.querySelector('img');
         const titulo = detalleElemento.querySelector('h3').textContent;
         const categoriaElemento = detalleElemento.querySelector('.categoria-lugar');
         const descripcion = detalleElemento.querySelector('p').textContent;
@@ -206,7 +205,6 @@ function mostrarDetallesPopup(lugarId) {
         abrirPopup(
             lugarId,
             titulo,
-            imagen.src,
             categoria,
             categoriaIcono,
             descripcion,
@@ -219,9 +217,8 @@ function mostrarDetallesPopup(lugarId) {
 }
 
 // Abrir popup con datos específicos
-function abrirPopup(lugarId, titulo, imagenSrc, categoria, categoriaIcono, descripcion, datosHTML) {
+function abrirPopup(lugarId, titulo, categoria, categoriaIcono, descripcion, datosHTML) {
     const popup = document.getElementById('popupContainer');
-    const imagen = document.getElementById('popupImagen');
     const popupTitulo = document.getElementById('popupTitulo');
     const popupLugar = document.getElementById('popupLugar');
     const popupCategoria = document.getElementById('popupCategoria');
@@ -229,8 +226,6 @@ function abrirPopup(lugarId, titulo, imagenSrc, categoria, categoriaIcono, descr
     const popupDatos = document.getElementById('popupDatos');
 
     // Establecer los datos
-    imagen.src = imagenSrc;
-    imagen.alt = titulo;
     popupTitulo.textContent = 'Patrimonio Cultural de Sogamoso';
     popupLugar.textContent = titulo;
     popupCategoria.innerHTML = `<i class="${categoriaIcono}"></i> ${categoria}`;

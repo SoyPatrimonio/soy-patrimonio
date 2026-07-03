@@ -305,6 +305,8 @@
     overflow: hidden;
     transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     text-align: left;
+    /* Acento superior de color que da identidad a cada tarjeta */
+    border-top: 5px solid var(--accent-color, #c9a84c);
 }
 
 .timeline-card:hover {
@@ -339,12 +341,27 @@
 }
 
 .timeline-text h3 {
-    font-size: 1.3rem;
+    font-size: 1.35rem;
     color: var(--primary-color);
-    margin-bottom: 12px;
+    margin-bottom: 18px;
     font-weight: 700;
     line-height: 1.4;
     text-align: center;
+    position: relative;
+    padding-bottom: 16px;
+}
+
+/* Subrayado decorativo bajo el título (reemplaza el peso visual de la fecha) */
+.timeline-text h3::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    transform: translateX(-50%);
+    width: 50px;
+    height: 3px;
+    border-radius: 3px;
+    background: var(--gradient-primary);
 }
 
 .timeline-text p {
@@ -592,4 +609,12 @@
 .cta-button {
     font-size: clamp(0.85rem, 2vw, 1.1rem);
     padding: clamp(12px, 2vw, 18px) clamp(25px, 4vw, 40px);
+}
+
+/* ============================================
+   CHIPS DE CATEGORÍA — pulido de interacción
+   ============================================ */
+.categoria-chip:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(26, 26, 46, 0.15);
 }
