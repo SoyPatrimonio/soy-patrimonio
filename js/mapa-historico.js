@@ -15,6 +15,95 @@ function cargarFotosSitios() {
         .catch(() => { /* si falla, el popup simplemente no muestra imagen */ });
 }
 
+// ¿Hay un profesor con sesión activa? (para mostrar la subida en el popup)
+function esProfesor() {
+    return !!(window.Auth && window.Auth.isLoggedIn && window.Auth.isLoggedIn('profesor'));
+}
+
+// Muestra u oculta la imagen del popup según haya foto para el sitio.
+function refrescarImagenPopup(lugarId, titulo) {
+    const cont = document.getElementById('popupImageContainer');
+    const img = document.getElementById('popupImagen');
+    const url = fotosSitios[lugarId];
+    if (url && cont && img) {
+        img.src = url;
+        img.alt = titulo || '';
+        cont.style.display = '';
+    } else if (cont) {
+        cont.style.display = 'none';
+    }
+}
+
+// Sube/cambia la foto del sitio abierto (solo profesores). La foto pasa a
+// verla cualquier visitante al instante.
+async function subirFotoPopup() {
+    if (!lugarActual) return;
+    const input = document.getElementById('popupFileInput');
+    const msg = document.getElementById('popupAdminMsg');
+    const setMsg = (t, c) => { if (msg) { msg.style.color = c; msg.textContent = t; } };
+    if (!input || !input.files || !input.files[0]) { setMsg('Selecciona una imagen primero.', '#c0392b'); return; }
+    const s = window.Auth && window.Auth.getSession('profesor');
+    if (!s || !s.token) { setMsg('Tu sesión expiró. Inicia sesión de nuevo.', '#c0392b'); return; }
+
+    const fd = new FormData();
+    fd.append('imagen', input.files[0]);
+    const btn = document.getElementById('popupSubirFoto');
+    if (btn) btn.disabled = true;
+    setMsg('Subiendo...', '#555');
+    try {
+        const resp = await fetch('/api/mapa-historico/fotos/' + lugarActual, {
+            method: 'POST',
+            headers: { 'Authorization': 'Bearer ' + s.token },
+            body: fd
+        });
+        const datos = await resp.json();
+        if (datos.ok) {
+            fotosSitios[lugarActual] = datos.url;
+            const titulo = document.getElementById('popupLugar') ? document.getElementById('popupLugar').textContent : '';
+            refrescarImagenPopup(lugarActual, titulo);
+            const btnQuitar = document.getElementById('popupQuitarFoto');
+            if (btnQuitar) btnQuitar.style.display = '';
+            input.value = '';
+            setMsg('¡Foto guardada! Ya la ven todos los visitantes.', '#27ae60');
+        } else {
+            setMsg(datos.error || 'No se pudo subir la foto.', '#c0392b');
+        }
+    } catch (e) {
+        setMsg('Error de conexión.', '#c0392b');
+    } finally {
+        if (btn) btn.disabled = false;
+    }
+}
+
+// Quita la foto del sitio abierto (solo profesores).
+async function quitarFotoPopup() {
+    if (!lugarActual) return;
+    const msg = document.getElementById('popupAdminMsg');
+    const setMsg = (t, c) => { if (msg) { msg.style.color = c; msg.textContent = t; } };
+    const s = window.Auth && window.Auth.getSession('profesor');
+    if (!s || !s.token) { setMsg('Tu sesión expiró. Inicia sesión de nuevo.', '#c0392b'); return; }
+    if (!confirm('¿Quitar la foto de este sitio?')) return;
+    try {
+        const resp = await fetch('/api/mapa-historico/fotos/' + lugarActual, {
+            method: 'DELETE',
+            headers: { 'Authorization': 'Bearer ' + s.token }
+        });
+        const datos = await resp.json();
+        if (datos.ok) {
+            delete fotosSitios[lugarActual];
+            const titulo = document.getElementById('popupLugar') ? document.getElementById('popupLugar').textContent : '';
+            refrescarImagenPopup(lugarActual, titulo);
+            const btnQuitar = document.getElementById('popupQuitarFoto');
+            if (btnQuitar) btnQuitar.style.display = 'none';
+            setMsg('Foto quitada.', '#27ae60');
+        } else {
+            setMsg(datos.error || 'No se pudo quitar.', '#c0392b');
+        }
+    } catch (e) {
+        setMsg('Error de conexión.', '#c0392b');
+    }
+}
+
 // Inicialización cuando el DOM está cargado
 document.addEventListener('DOMContentLoaded', function () {
     // crearParticulas(); // Handled by global.js
@@ -146,6 +235,12 @@ function inicializarPopup() {
     // Evento para cerrar con el botón
     closeBtn.addEventListener('click', cerrarPopup);
 
+    // Botones de subida/quitar foto (solo actúan si hay profesor con sesión)
+    const btnSubir = document.getElementById('popupSubirFoto');
+    if (btnSubir) btnSubir.addEventListener('click', subirFotoPopup);
+    const btnQuitarFoto = document.getElementById('popupQuitarFoto');
+    if (btnQuitarFoto) btnQuitarFoto.addEventListener('click', quitarFotoPopup);
+
     // Evento para cerrar haciendo clic fuera del contenido
     popup.addEventListener('click', function (e) {
         if (e.target === popup) {
@@ -237,16 +332,21 @@ function abrirPopup(lugarId, titulo, categoria, categoriaIcono, descripcion, dat
     const popupDescripcion = document.getElementById('popupDescripcion');
     const popupDatos = document.getElementById('popupDatos');
 
-    // Mostrar la foto del sitio si el profesor la subió; si no, ocultar el bloque
-    const imgContainer = document.getElementById('popupImageContainer');
-    const imgEl = document.getElementById('popupImagen');
-    const fotoUrl = fotosSitios[lugarId];
-    if (fotoUrl && imgContainer && imgEl) {
-        imgEl.src = fotoUrl;
-        imgEl.alt = titulo;
-        imgContainer.style.display = '';
-    } else if (imgContainer) {
-        imgContainer.style.display = 'none';
+    // Mostrar la foto del sitio (si existe) y, para profesores, el panel de subida
+    refrescarImagenPopup(lugarId, titulo);
+    const admin = document.getElementById('popupAdmin');
+    if (admin) {
+        if (esProfesor()) {
+            admin.style.display = '';
+            const fileInput = document.getElementById('popupFileInput');
+            if (fileInput) fileInput.value = '';
+            const adminMsg = document.getElementById('popupAdminMsg');
+            if (adminMsg) adminMsg.textContent = '';
+            const btnQuitar = document.getElementById('popupQuitarFoto');
+            if (btnQuitar) btnQuitar.style.display = fotosSitios[lugarId] ? '' : 'none';
+        } else {
+            admin.style.display = 'none';
+        }
     }
 
     // Establecer los datos

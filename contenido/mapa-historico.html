@@ -583,6 +583,23 @@
                     </div>
                 </div>
 
+                <!-- Subida de foto: visible solo para profesores con sesión -->
+                <div id="popupAdmin" style="display:none; padding:16px 30px; border-top:1px solid #eee; background:#faf9f6;">
+                    <label style="font-weight:600; display:block; margin-bottom:8px; color:#2c3e50;">
+                        <i class="fas fa-camera"></i> Foto de este sitio (solo profesores)
+                    </label>
+                    <input type="file" id="popupFileInput" accept="image/*" style="margin-bottom:10px; width:100%;">
+                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                        <button type="button" id="popupSubirFoto" class="popup-btn">
+                            <i class="fas fa-upload"></i> Subir / Cambiar foto
+                        </button>
+                        <button type="button" id="popupQuitarFoto" class="popup-btn" style="display:none;">
+                            <i class="fas fa-trash"></i> Quitar
+                        </button>
+                    </div>
+                    <div id="popupAdminMsg" style="margin-top:8px; font-size:0.9rem;"></div>
+                </div>
+
                 <div class="popup-footer">
                     <button class="popup-btn compartir">
                         <i class="fas fa-share-alt"></i> Compartir
