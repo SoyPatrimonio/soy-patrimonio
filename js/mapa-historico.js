@@ -4,6 +4,17 @@ let lugarActual = null;
 let popupAbierto = false;
 let mapaImagenCargada = false;
 
+// Fotos por sitio (las sube el profesor desde su panel). { lugarId: url }
+let fotosSitios = {};
+
+// Carga las fotos de cada sitio desde el backend para mostrarlas en el popup.
+function cargarFotosSitios() {
+    fetch('/api/mapa-historico/fotos')
+        .then(r => r.json())
+        .then(d => { if (d && d.ok) fotosSitios = d.fotos || {}; })
+        .catch(() => { /* si falla, el popup simplemente no muestra imagen */ });
+}
+
 // Inicialización cuando el DOM está cargado
 document.addEventListener('DOMContentLoaded', function () {
     // crearParticulas(); // Handled by global.js
@@ -11,6 +22,7 @@ document.addEventListener('DOMContentLoaded', function () {
     actualizarContadoresCategorias();
     inicializarPopup();
     inicializarMapa();
+    cargarFotosSitios();
 
     // Animación inicial de los puntos del mapa
     setTimeout(() => {
@@ -224,6 +236,18 @@ function abrirPopup(lugarId, titulo, categoria, categoriaIcono, descripcion, dat
     const popupCategoria = document.getElementById('popupCategoria');
     const popupDescripcion = document.getElementById('popupDescripcion');
     const popupDatos = document.getElementById('popupDatos');
+
+    // Mostrar la foto del sitio si el profesor la subió; si no, ocultar el bloque
+    const imgContainer = document.getElementById('popupImageContainer');
+    const imgEl = document.getElementById('popupImagen');
+    const fotoUrl = fotosSitios[lugarId];
+    if (fotoUrl && imgContainer && imgEl) {
+        imgEl.src = fotoUrl;
+        imgEl.alt = titulo;
+        imgContainer.style.display = '';
+    } else if (imgContainer) {
+        imgContainer.style.display = 'none';
+    }
 
     // Establecer los datos
     popupTitulo.textContent = 'Patrimonio Cultural de Sogamoso';

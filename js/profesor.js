@@ -100,6 +100,7 @@ const TITULOS = {
     calificaciones: { title: "Calificaciones", subtitle: "Historial de evaluaciones" },
     eventos: { title: "Eventos", subtitle: "Crea eventos con recompensas para tus estudiantes" },
     produccion: { title: "Produccion Cientifica", subtitle: "Gestiona tus publicaciones" },
+    mapa: { title: "Mapa Historico", subtitle: "Sube la foto de cada sitio del mapa" },
     canjes: { title: "Canjes de Recompensas", subtitle: "Gestiona las solicitudes de recompensas de los estudiantes" },
     gamificacion: { title: "Gamificacion", subtitle: "Configura puntos, monedas, recompensas y avatares" },
     perfil: { title: "Mi Perfil", subtitle: "Informacion personal" }
@@ -125,6 +126,7 @@ function initNavigation() {
         const activa = document.querySelector(".section.active")?.id?.replace("sec-", "") || "dashboard";
         recargarSeccion(activa);
     });
+    document.getElementById("btnRecargarMapa")?.addEventListener("click", cargarMapaFotos);
 }
 
 function mostrarSeccion(id) {
@@ -176,6 +178,9 @@ async function recargarSeccion(id) {
             break;
         case "produccion":
             await cargarProducciones();
+            break;
+        case "mapa":
+            await cargarMapaFotos();
             break;
         case "canjes":
             await cargarCanjes();
@@ -980,6 +985,106 @@ async function eliminarProduccionConfirm(pub) {
 
 function mostrarAlertaProduccion(msg, tipo = "success") {
     const el = document.getElementById("alertaProduccion");
+    if (!el) return;
+    el.innerHTML = `<div class="alert alert-${tipo}">${escHtml(msg)}</div>`;
+    setTimeout(() => { el.innerHTML = ""; }, 3500);
+}
+
+// ── MAPA HISTÓRICO: foto por sitio ────────────────────────────
+// Los ids deben coincidir con los del backend y con mapa-historico.html/js.
+const SITIOS_MAPA = [
+    { id: "templo-sol", nombre: "Templo del Sol" },
+    { id: "catedral", nombre: "Catedral de Sogamoso" },
+    { id: "parque-laguito", nombre: "Parque El Laguito" },
+    { id: "museo", nombre: "Museo Arqueológico" },
+    { id: "teatro", nombre: "Teatro Sogamoso" },
+    { id: "biblioteca", nombre: "Biblioteca Municipal" },
+    { id: "plaza-6-septiembre", nombre: "Plaza 6 de Septiembre" },
+    { id: "plaza-villa", nombre: "Plaza de la Villa" }
+];
+
+async function cargarMapaFotos() {
+    const cont = document.getElementById("listaMapaFotos");
+    if (!cont) return;
+    cont.innerHTML = `<div class="empty-state"><h4 class="empty-state-title">Cargando sitios...</h4></div>`;
+
+    let fotos = {};
+    try {
+        const datos = await apiFetch("/api/mapa-historico/fotos");
+        if (datos.ok) fotos = datos.fotos || {};
+    } catch (e) { /* si falla, se muestran los sitios sin foto */ }
+
+    cont.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:var(--space-4);">${
+        SITIOS_MAPA.map(s => {
+            const url = fotos[s.id];
+            const media = url
+                ? `<img src="${escHtml(url)}" alt="${escHtml(s.nombre)}" style="width:100%;height:150px;object-fit:cover;border-radius:var(--radius-md,10px);">`
+                : `<div style="width:100%;height:150px;display:flex;align-items:center;justify-content:center;background:var(--surface-2,#f1f1f4);color:var(--text-muted);border-radius:var(--radius-md,10px);font-size:var(--text-sm);">Sin foto</div>`;
+            return `
+            <div class="card" style="padding:var(--space-4);">
+                ${media}
+                <h4 style="margin:var(--space-3) 0 var(--space-2);font-size:var(--text-base);">${escHtml(s.nombre)}</h4>
+                <input type="file" accept="image/*" id="fileMapa-${s.id}" class="form-input" style="margin-bottom:var(--space-2);font-size:var(--text-xs);">
+                <div style="display:flex;gap:var(--space-2);">
+                    <button class="btn btn-primary btn-sm" type="button" data-accion="subir" data-id="${s.id}">${url ? "Cambiar foto" : "Subir foto"}</button>
+                    ${url ? `<button class="btn btn-ghost btn-sm" type="button" data-accion="quitar" data-id="${s.id}">Quitar</button>` : ""}
+                </div>
+            </div>`;
+        }).join("")
+    }</div>`;
+
+    cont.querySelectorAll("button[data-accion]").forEach(btn => {
+        btn.addEventListener("click", () => {
+            if (btn.dataset.accion === "subir") subirFotoMapa(btn.dataset.id);
+            if (btn.dataset.accion === "quitar") quitarFotoMapa(btn.dataset.id);
+        });
+    });
+}
+
+async function subirFotoMapa(id) {
+    const input = document.getElementById("fileMapa-" + id);
+    if (!input || !input.files || !input.files[0]) {
+        mostrarAlertaMapa("Selecciona una imagen primero", "error");
+        return;
+    }
+    const fd = new FormData();
+    fd.append("imagen", input.files[0]);
+    try {
+        // FormData: usar fetch directo con el token (el browser pone el boundary)
+        const resp = await fetch("/api/mapa-historico/fotos/" + id, {
+            method: "POST",
+            headers: { "Authorization": "Bearer " + token },
+            body: fd
+        });
+        const datos = await resp.json();
+        if (datos.ok) {
+            mostrarAlertaMapa("Foto actualizada", "success");
+            await cargarMapaFotos();
+        } else {
+            mostrarAlertaMapa(datos.error || "No se pudo subir la foto", "error");
+        }
+    } catch (e) {
+        mostrarAlertaMapa("Error de conexión", "error");
+    }
+}
+
+async function quitarFotoMapa(id) {
+    if (!confirm("¿Quitar la foto de este sitio?")) return;
+    try {
+        const datos = await apiFetch("/api/mapa-historico/fotos/" + id, { method: "DELETE" });
+        if (datos.ok) {
+            mostrarAlertaMapa("Foto quitada", "success");
+            await cargarMapaFotos();
+        } else {
+            mostrarAlertaMapa(datos.error || "No se pudo quitar la foto", "error");
+        }
+    } catch (e) {
+        mostrarAlertaMapa("Error de conexión", "error");
+    }
+}
+
+function mostrarAlertaMapa(msg, tipo = "success") {
+    const el = document.getElementById("alertaMapa");
     if (!el) return;
     el.innerHTML = `<div class="alert alert-${tipo}">${escHtml(msg)}</div>`;
     setTimeout(() => { el.innerHTML = ""; }, 3500);

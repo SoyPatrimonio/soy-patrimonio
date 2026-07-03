@@ -1285,6 +1285,78 @@ function iniciarServidor() {
         });
     });
 
+    // ── Mapa Histórico: foto por sitio ─────────────────────────────
+    // Cada sitio del mapa tiene un id fijo que coincide con el frontend
+    // (mapa-historico.html/js). La foto se guarda en Supabase Storage y su
+    // URL pública se persiste en la tabla `configuracion` con la clave
+    // `mapa_foto_<lugarId>`. Así el profesor sube/cambia la imagen desde su
+    // panel y aparece en el popup al hacer clic en el icono del sitio.
+    const SITIOS_MAPA = {
+        "templo-sol": "Templo del Sol",
+        "catedral": "Catedral de Sogamoso",
+        "parque-laguito": "Parque El Laguito",
+        "museo": "Museo Arqueológico",
+        "teatro": "Teatro Sogamoso",
+        "biblioteca": "Biblioteca Municipal",
+        "plaza-6-septiembre": "Plaza 6 de Septiembre",
+        "plaza-villa": "Plaza de la Villa"
+    };
+
+    // Público: { lugarId: url } de las fotos configuradas (lo consume el mapa).
+    app.get("/api/mapa-historico/fotos", (req, res) => {
+        pool.query(
+            "SELECT clave, valor FROM configuracion WHERE clave LIKE 'mapa_foto_%'",
+            (err, rows) => {
+                if (err) return res.json({ ok: false, error: err.message });
+                const fotos = {};
+                (rows || []).forEach(r => {
+                    const id = r.clave.replace(/^mapa_foto_/, "");
+                    if (r.valor) fotos[id] = r.valor;
+                });
+                res.json({ ok: true, fotos });
+            }
+        );
+    });
+
+    // Profesor: sube/actualiza la foto de un sitio del mapa.
+    app.post("/api/mapa-historico/fotos/:lugarId", verificarToken, requiereRol("profesor"), uploadAvatares.single("imagen"), async (req, res) => {
+        const lugarId = req.params.lugarId;
+        if (!SITIOS_MAPA[lugarId]) return res.json({ ok: false, error: "Sitio del mapa no válido" });
+        if (!req.file) return res.json({ ok: false, error: "Selecciona una imagen" });
+        try {
+            // Redimensiona (máx 1000px) y comprime a webp para que el popup cargue rápido.
+            const buffer = await sharp(req.file.buffer)
+                .resize(1000, 1000, { fit: "inside", withoutEnlargement: true })
+                .webp({ quality: 80 })
+                .toBuffer();
+            const { url } = await supaStorage.subirTrabajo(buffer, "mapa-" + lugarId + ".webp", "image/webp");
+            pool.query(
+                `INSERT INTO configuracion (clave, valor) VALUES (?, ?)
+                 ON CONFLICT (clave) DO UPDATE SET valor = EXCLUDED.valor`,
+                ["mapa_foto_" + lugarId, url],
+                (err) => {
+                    if (err) return res.json({ ok: false, error: err.message });
+                    registrarAuditoria(req.usuario.id, "subir_foto_mapa", `Sitio: ${lugarId}`, req);
+                    res.json({ ok: true, url });
+                }
+            );
+        } catch (e) {
+            log.error({ err: e?.message || e, lugarId }, "No se pudo subir la foto del mapa");
+            return res.json({ ok: false, error: e.message || String(e) });
+        }
+    });
+
+    // Profesor: quita la foto de un sitio (vuelve a no mostrar imagen).
+    app.delete("/api/mapa-historico/fotos/:lugarId", verificarToken, requiereRol("profesor"), (req, res) => {
+        const lugarId = req.params.lugarId;
+        if (!SITIOS_MAPA[lugarId]) return res.json({ ok: false, error: "Sitio del mapa no válido" });
+        pool.query("DELETE FROM configuracion WHERE clave = ?", ["mapa_foto_" + lugarId], (err) => {
+            if (err) return res.json({ ok: false, error: err.message });
+            registrarAuditoria(req.usuario.id, "quitar_foto_mapa", `Sitio: ${lugarId}`, req);
+            res.json({ ok: true });
+        });
+    });
+
     // ── Comentarios públicos del sitio (home) ─────────────────────
     // Tabla esperada: comentarios_sitio (id, usuario_id, nombre, mensaje, creado_en)
     // Tabla creada por la migración inicial — no-op

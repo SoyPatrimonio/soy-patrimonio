@@ -142,6 +142,15 @@
                         Produccion Cientifica
                     </div>
 
+                    <div class="nav-item" data-section="mapa" tabindex="0" role="button">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" />
+                            <line x1="8" y1="2" x2="8" y2="18" />
+                            <line x1="16" y1="6" x2="16" y2="22" />
+                        </svg>
+                        Mapa Historico
+                    </div>
+
                     <div class="nav-item" data-section="canjes" tabindex="0" role="button">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <polyline points="20 12 20 22 4 22 4 12"/>
@@ -857,6 +866,31 @@
                         <div class="card-body" id="listaProduccion">
                             <div class="empty-state">
                                 <h4 class="empty-state-title">Cargando publicaciones...</h4>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ============================================================
+                     SECCIÓN: MAPA HISTÓRICO — Foto por sitio
+                     ============================================================ -->
+                <section class="section" id="sec-mapa">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Fotos del Mapa Histórico</h3>
+                            <button class="btn btn-ghost btn-sm" id="btnRecargarMapa" type="button">Actualizar
+                                lista</button>
+                        </div>
+                        <div class="card-body">
+                            <p style="color: var(--text-muted); font-size: var(--text-sm); margin-bottom: var(--space-4);">
+                                Sube una foto para cada sitio. Aparecerá al hacer clic en el icono de ese lugar en el
+                                Mapa Histórico. Formatos: JPG, PNG, WEBP (máx. 5 MB).
+                            </p>
+                            <div id="alertaMapa"></div>
+                            <div id="listaMapaFotos">
+                                <div class="empty-state">
+                                    <h4 class="empty-state-title">Cargando sitios...</h4>
+                                </div>
                             </div>
                         </div>
                     </div>
