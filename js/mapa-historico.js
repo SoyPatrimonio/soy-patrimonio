@@ -6,13 +6,22 @@ let mapaImagenCargada = false;
 
 // Fotos por sitio (las sube el profesor desde su panel). { lugarId: url }
 let fotosSitios = {};
+// Descripciones personalizadas por el profesor. { lugarId: texto }
+let descripcionesSitios = {};
+// Descripción original (del HTML) del sitio abierto, para poder restaurarla.
+let descripcionOriginalActual = '';
 
-// Carga las fotos de cada sitio desde el backend para mostrarlas en el popup.
+// Carga fotos y descripciones de cada sitio desde el backend.
 function cargarFotosSitios() {
     fetch('/api/mapa-historico/fotos')
         .then(r => r.json())
-        .then(d => { if (d && d.ok) fotosSitios = d.fotos || {}; })
-        .catch(() => { /* si falla, el popup simplemente no muestra imagen */ });
+        .then(d => {
+            if (d && d.ok) {
+                fotosSitios = d.fotos || {};
+                descripcionesSitios = d.descripciones || {};
+            }
+        })
+        .catch(() => { /* si falla, el popup muestra los textos originales */ });
 }
 
 // ¿Hay un profesor con sesión activa? (para mostrar la subida en el popup)
@@ -59,7 +68,7 @@ async function subirFotoPopup() {
         const datos = await resp.json();
         if (datos.ok) {
             fotosSitios[lugarActual] = datos.url;
-            const titulo = document.getElementById('popupLugar') ? document.getElementById('popupLugar').textContent : '';
+            const titulo = document.getElementById('popupTitulo') ? document.getElementById('popupTitulo').textContent : '';
             refrescarImagenPopup(lugarActual, titulo);
             const btnQuitar = document.getElementById('popupQuitarFoto');
             if (btnQuitar) btnQuitar.style.display = '';
@@ -91,13 +100,86 @@ async function quitarFotoPopup() {
         const datos = await resp.json();
         if (datos.ok) {
             delete fotosSitios[lugarActual];
-            const titulo = document.getElementById('popupLugar') ? document.getElementById('popupLugar').textContent : '';
+            const titulo = document.getElementById('popupTitulo') ? document.getElementById('popupTitulo').textContent : '';
             refrescarImagenPopup(lugarActual, titulo);
             const btnQuitar = document.getElementById('popupQuitarFoto');
             if (btnQuitar) btnQuitar.style.display = 'none';
             setMsg('Foto quitada.', '#27ae60');
         } else {
             setMsg(datos.error || 'No se pudo quitar.', '#c0392b');
+        }
+    } catch (e) {
+        setMsg('Error de conexión.', '#c0392b');
+    }
+}
+
+// Guarda la descripción escrita por el profesor para el sitio abierto.
+// Los visitantes la verán en lugar de la descripción original.
+async function guardarDescripcionPopup() {
+    if (!lugarActual) return;
+    const msg = document.getElementById('popupAdminMsg');
+    const setMsg = (t, c) => { if (msg) { msg.style.color = c; msg.textContent = t; } };
+    const input = document.getElementById('popupDescInput');
+    const texto = input ? input.value.trim() : '';
+    if (!texto) { setMsg('Escribe una descripción primero.', '#c0392b'); return; }
+    const s = window.Auth && window.Auth.getSession('profesor');
+    if (!s || !s.token) { setMsg('Tu sesión expiró. Inicia sesión de nuevo.', '#c0392b'); return; }
+
+    const btn = document.getElementById('popupGuardarDesc');
+    if (btn) btn.disabled = true;
+    setMsg('Guardando...', '#555');
+    try {
+        const resp = await fetch('/api/mapa-historico/descripciones/' + lugarActual, {
+            method: 'POST',
+            headers: {
+                'Authorization': 'Bearer ' + s.token,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ descripcion: texto })
+        });
+        const datos = await resp.json();
+        if (datos.ok) {
+            descripcionesSitios[lugarActual] = datos.descripcion;
+            const p = document.getElementById('popupDescripcion');
+            if (p) p.textContent = datos.descripcion;
+            const btnRestaurar = document.getElementById('popupRestaurarDesc');
+            if (btnRestaurar) btnRestaurar.style.display = '';
+            setMsg('¡Descripción guardada! Ya la ven todos los visitantes.', '#27ae60');
+        } else {
+            setMsg(datos.error || 'No se pudo guardar la descripción.', '#c0392b');
+        }
+    } catch (e) {
+        setMsg('Error de conexión.', '#c0392b');
+    } finally {
+        if (btn) btn.disabled = false;
+    }
+}
+
+// Quita la descripción personalizada y vuelve a mostrar la original.
+async function restaurarDescripcionPopup() {
+    if (!lugarActual) return;
+    const msg = document.getElementById('popupAdminMsg');
+    const setMsg = (t, c) => { if (msg) { msg.style.color = c; msg.textContent = t; } };
+    const s = window.Auth && window.Auth.getSession('profesor');
+    if (!s || !s.token) { setMsg('Tu sesión expiró. Inicia sesión de nuevo.', '#c0392b'); return; }
+    if (!confirm('¿Volver a la descripción original de este sitio?')) return;
+    try {
+        const resp = await fetch('/api/mapa-historico/descripciones/' + lugarActual, {
+            method: 'DELETE',
+            headers: { 'Authorization': 'Bearer ' + s.token }
+        });
+        const datos = await resp.json();
+        if (datos.ok) {
+            delete descripcionesSitios[lugarActual];
+            const p = document.getElementById('popupDescripcion');
+            if (p) p.textContent = descripcionOriginalActual;
+            const input = document.getElementById('popupDescInput');
+            if (input) input.value = descripcionOriginalActual;
+            const btnRestaurar = document.getElementById('popupRestaurarDesc');
+            if (btnRestaurar) btnRestaurar.style.display = 'none';
+            setMsg('Descripción original restaurada.', '#27ae60');
+        } else {
+            setMsg(datos.error || 'No se pudo restaurar.', '#c0392b');
         }
     } catch (e) {
         setMsg('Error de conexión.', '#c0392b');
@@ -235,11 +317,15 @@ function inicializarPopup() {
     // Evento para cerrar con el botón
     closeBtn.addEventListener('click', cerrarPopup);
 
-    // Botones de subida/quitar foto (solo actúan si hay profesor con sesión)
+    // Botones del panel del profesor (solo actúan si hay profesor con sesión)
     const btnSubir = document.getElementById('popupSubirFoto');
     if (btnSubir) btnSubir.addEventListener('click', subirFotoPopup);
     const btnQuitarFoto = document.getElementById('popupQuitarFoto');
     if (btnQuitarFoto) btnQuitarFoto.addEventListener('click', quitarFotoPopup);
+    const btnGuardarDesc = document.getElementById('popupGuardarDesc');
+    if (btnGuardarDesc) btnGuardarDesc.addEventListener('click', guardarDescripcionPopup);
+    const btnRestaurarDesc = document.getElementById('popupRestaurarDesc');
+    if (btnRestaurarDesc) btnRestaurarDesc.addEventListener('click', restaurarDescripcionPopup);
 
     // Evento para cerrar haciendo clic fuera del contenido
     popup.addEventListener('click', function (e) {
@@ -261,7 +347,7 @@ function inicializarPopup() {
 
     if (btnCompartir) {
         btnCompartir.addEventListener('click', function () {
-            const lugar = document.getElementById('popupLugar').textContent;
+            const lugar = document.getElementById('popupTitulo').textContent;
             const descripcion = document.getElementById('popupDescripcion').textContent;
             compartirLugar(lugar, descripcion);
         });
@@ -269,7 +355,7 @@ function inicializarPopup() {
 
     if (btnFavorito) {
         btnFavorito.addEventListener('click', function () {
-            const lugar = document.getElementById('popupLugar').textContent;
+            const lugar = document.getElementById('popupTitulo').textContent;
             agregarAFavoritos(lugar);
         });
     }
@@ -283,21 +369,28 @@ function mostrarDetallesPopup(lugarId) {
     if (detalleElemento) {
         const titulo = detalleElemento.querySelector('h3').textContent;
         const categoriaElemento = detalleElemento.querySelector('.categoria-lugar');
-        const descripcion = detalleElemento.querySelector('p').textContent;
+        const descripcionOriginal = detalleElemento.querySelector('p').textContent;
+        // Si el profesor escribió una descripción, se muestra esa
+        const descripcion = descripcionesSitios[lugarId] || descripcionOriginal;
+        descripcionOriginalActual = descripcionOriginal;
 
-        // Obtener los datos adicionales
+        // Obtener los datos adicionales (se resalta la parte antes de ":")
         const datosContainer = detalleElemento.querySelector('.datos-lista-contenedor');
         let datosHTML = '';
 
         if (datosContainer) {
             const datosItems = datosContainer.querySelectorAll('.dato-item');
-            if (datosItems.length > 0) {
-                datosHTML = '<div class="datos-popup">';
-                datosItems.forEach(item => {
-                    datosHTML += `<div class="dato-item">${item.textContent}</div>`;
-                });
-                datosHTML += '</div>';
-            }
+            datosItems.forEach(item => {
+                const texto = item.textContent.trim();
+                const separador = texto.indexOf(':');
+                let contenido;
+                if (separador > 0) {
+                    contenido = `<strong>${texto.slice(0, separador)}:</strong> ${texto.slice(separador + 1).trim()}`;
+                } else {
+                    contenido = texto;
+                }
+                datosHTML += `<div class="dato-item"><i class="fas fa-check-circle"></i><span>${contenido}</span></div>`;
+            });
         }
 
         const categoria = categoriaElemento ?
@@ -327,12 +420,11 @@ function mostrarDetallesPopup(lugarId) {
 function abrirPopup(lugarId, titulo, categoria, categoriaIcono, descripcion, datosHTML) {
     const popup = document.getElementById('popupContainer');
     const popupTitulo = document.getElementById('popupTitulo');
-    const popupLugar = document.getElementById('popupLugar');
     const popupCategoria = document.getElementById('popupCategoria');
     const popupDescripcion = document.getElementById('popupDescripcion');
     const popupDatos = document.getElementById('popupDatos');
 
-    // Mostrar la foto del sitio (si existe) y, para profesores, el panel de subida
+    // Mostrar la foto del sitio (si existe) y, para profesores, su panel
     refrescarImagenPopup(lugarId, titulo);
     const admin = document.getElementById('popupAdmin');
     if (admin) {
@@ -344,14 +436,18 @@ function abrirPopup(lugarId, titulo, categoria, categoriaIcono, descripcion, dat
             if (adminMsg) adminMsg.textContent = '';
             const btnQuitar = document.getElementById('popupQuitarFoto');
             if (btnQuitar) btnQuitar.style.display = fotosSitios[lugarId] ? '' : 'none';
+            // Descripción: el textarea arranca con lo que ve el visitante
+            const descInput = document.getElementById('popupDescInput');
+            if (descInput) descInput.value = descripcion;
+            const btnRestaurar = document.getElementById('popupRestaurarDesc');
+            if (btnRestaurar) btnRestaurar.style.display = descripcionesSitios[lugarId] ? '' : 'none';
         } else {
             admin.style.display = 'none';
         }
     }
 
-    // Establecer los datos
-    popupTitulo.textContent = 'Patrimonio Cultural de Sogamoso';
-    popupLugar.textContent = titulo;
+    // Establecer los datos (el nombre del lugar va en la cabecera)
+    popupTitulo.textContent = titulo;
     popupCategoria.innerHTML = `<i class="${categoriaIcono}"></i> ${categoria}`;
     popupDescripcion.textContent = descripcion;
 

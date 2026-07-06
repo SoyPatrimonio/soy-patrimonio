@@ -1302,18 +1302,26 @@ function iniciarServidor() {
         "plaza-villa": "Plaza de la Villa"
     };
 
-    // Público: { lugarId: url } de las fotos configuradas (lo consume el mapa).
+    // Público: fotos y descripciones personalizadas de los sitios del mapa.
+    // Devuelve { fotos: { lugarId: url }, descripciones: { lugarId: texto } }.
+    // Las descripciones se guardan con la clave `mapa_desc_<lugarId>`; si un
+    // sitio no tiene, el frontend muestra la descripción original del HTML.
     app.get("/api/mapa-historico/fotos", (req, res) => {
         pool.query(
-            "SELECT clave, valor FROM configuracion WHERE clave LIKE 'mapa_foto_%'",
+            "SELECT clave, valor FROM configuracion WHERE clave LIKE 'mapa_foto_%' OR clave LIKE 'mapa_desc_%'",
             (err, rows) => {
                 if (err) return res.json({ ok: false, error: err.message });
                 const fotos = {};
+                const descripciones = {};
                 (rows || []).forEach(r => {
-                    const id = r.clave.replace(/^mapa_foto_/, "");
-                    if (r.valor) fotos[id] = r.valor;
+                    if (!r.valor) return;
+                    if (r.clave.indexOf("mapa_foto_") === 0) {
+                        fotos[r.clave.replace(/^mapa_foto_/, "")] = r.valor;
+                    } else {
+                        descripciones[r.clave.replace(/^mapa_desc_/, "")] = r.valor;
+                    }
                 });
-                res.json({ ok: true, fotos });
+                res.json({ ok: true, fotos, descripciones });
             }
         );
     });
@@ -1353,6 +1361,36 @@ function iniciarServidor() {
         pool.query("DELETE FROM configuracion WHERE clave = ?", ["mapa_foto_" + lugarId], (err) => {
             if (err) return res.json({ ok: false, error: err.message });
             registrarAuditoria(req.usuario.id, "quitar_foto_mapa", `Sitio: ${lugarId}`, req);
+            res.json({ ok: true });
+        });
+    });
+
+    // Profesor: guarda/actualiza la descripción de un sitio del mapa.
+    app.post("/api/mapa-historico/descripciones/:lugarId", verificarToken, requiereRol("profesor"), (req, res) => {
+        const lugarId = req.params.lugarId;
+        if (!SITIOS_MAPA[lugarId]) return res.json({ ok: false, error: "Sitio del mapa no válido" });
+        const descripcion = (req.body && req.body.descripcion ? String(req.body.descripcion) : "").trim();
+        if (!descripcion) return res.json({ ok: false, error: "Escribe una descripción" });
+        if (descripcion.length > 2000) return res.json({ ok: false, error: "La descripción es muy larga (máx. 2000 caracteres)" });
+        pool.query(
+            `INSERT INTO configuracion (clave, valor) VALUES (?, ?)
+             ON CONFLICT (clave) DO UPDATE SET valor = EXCLUDED.valor`,
+            ["mapa_desc_" + lugarId, descripcion],
+            (err) => {
+                if (err) return res.json({ ok: false, error: err.message });
+                registrarAuditoria(req.usuario.id, "editar_descripcion_mapa", `Sitio: ${lugarId}`, req);
+                res.json({ ok: true, descripcion });
+            }
+        );
+    });
+
+    // Profesor: quita la descripción personalizada (vuelve a la original).
+    app.delete("/api/mapa-historico/descripciones/:lugarId", verificarToken, requiereRol("profesor"), (req, res) => {
+        const lugarId = req.params.lugarId;
+        if (!SITIOS_MAPA[lugarId]) return res.json({ ok: false, error: "Sitio del mapa no válido" });
+        pool.query("DELETE FROM configuracion WHERE clave = ?", ["mapa_desc_" + lugarId], (err) => {
+            if (err) return res.json({ ok: false, error: err.message });
+            registrarAuditoria(req.usuario.id, "restaurar_descripcion_mapa", `Sitio: ${lugarId}`, req);
             res.json({ ok: true });
         });
     });

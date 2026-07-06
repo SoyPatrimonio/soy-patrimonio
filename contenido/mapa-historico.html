@@ -17,7 +17,7 @@
     <!-- Estilos Globales -->
     <link rel="stylesheet" href="../css/global.css?v=hero21">
     <!-- Estilos Específicos -->
-    <link rel="stylesheet" href="../css/mapa-historico.css?v=hero21">
+    <link rel="stylesheet" href="../css/mapa-historico.css?v=popup22">
     <link rel="stylesheet" href="../css/mobile-responsive.css?v=hero21">
 
     <link rel="icon" href="../imagenes/logo_icon.ico">
@@ -561,8 +561,13 @@
         <div id="popupContainer" class="popup-overlay">
             <div class="popup-content">
                 <div class="popup-header">
-                    <h3 id="popupTitulo">Patrimonio Cultural de Sogamoso</h3>
-                    <button id="closePopup" class="close-btn">
+                    <div class="popup-header-textos">
+                        <span class="popup-header-etiqueta">
+                            <i class="fas fa-map-marker-alt"></i> Patrimonio de Sogamoso
+                        </span>
+                        <h3 id="popupTitulo">Nombre del Lugar</h3>
+                    </div>
+                    <button id="closePopup" class="close-btn" aria-label="Cerrar ventana">
                         <i class="fas fa-times"></i>
                     </button>
                 </div>
@@ -577,27 +582,45 @@
                         <div class="category-badge" id="popupCategoria">
                             <i class="fas fa-landmark"></i> Patrimonio Cultural
                         </div>
-                        <h4 id="popupLugar">Nombre del Lugar</h4>
                         <p id="popupDescripcion">Descripción detallada del patrimonio cultural de Sogamoso.</p>
                         <div id="popupDatos" class="datos-popup"></div>
                     </div>
-                </div>
 
-                <!-- Subida de foto: visible solo para profesores con sesión -->
-                <div id="popupAdmin" style="display:none; padding:16px 30px; border-top:1px solid #eee; background:#faf9f6;">
-                    <label style="font-weight:600; display:block; margin-bottom:8px; color:#2c3e50;">
-                        <i class="fas fa-camera"></i> Foto de este sitio (solo profesores)
-                    </label>
-                    <input type="file" id="popupFileInput" accept="image/*" style="margin-bottom:10px; width:100%;">
-                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                        <button type="button" id="popupSubirFoto" class="popup-btn">
-                            <i class="fas fa-upload"></i> Subir / Cambiar foto
-                        </button>
-                        <button type="button" id="popupQuitarFoto" class="popup-btn" style="display:none;">
-                            <i class="fas fa-trash"></i> Quitar
-                        </button>
+                    <!-- Panel del profesor: cambiar foto y descripción (solo con sesión) -->
+                    <div id="popupAdmin" class="popup-admin" style="display:none;">
+                        <div class="popup-admin-titulo">
+                            <i class="fas fa-chalkboard-teacher"></i> Panel del profesor
+                        </div>
+
+                        <div class="popup-admin-grupo">
+                            <label for="popupFileInput"><i class="fas fa-camera"></i> Foto de este sitio</label>
+                            <input type="file" id="popupFileInput" accept="image/*">
+                            <div class="popup-admin-botones">
+                                <button type="button" id="popupSubirFoto" class="popup-btn admin">
+                                    <i class="fas fa-upload"></i> Subir / Cambiar foto
+                                </button>
+                                <button type="button" id="popupQuitarFoto" class="popup-btn admin peligro" style="display:none;">
+                                    <i class="fas fa-trash"></i> Quitar foto
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="popup-admin-grupo">
+                            <label for="popupDescInput"><i class="fas fa-pen"></i> Descripción de este sitio</label>
+                            <textarea id="popupDescInput" rows="4" maxlength="2000"
+                                placeholder="Escribe aquí la descripción que verán los visitantes..."></textarea>
+                            <div class="popup-admin-botones">
+                                <button type="button" id="popupGuardarDesc" class="popup-btn admin">
+                                    <i class="fas fa-save"></i> Guardar descripción
+                                </button>
+                                <button type="button" id="popupRestaurarDesc" class="popup-btn admin peligro" style="display:none;">
+                                    <i class="fas fa-undo"></i> Restaurar original
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="popupAdminMsg"></div>
                     </div>
-                    <div id="popupAdminMsg" style="margin-top:8px; font-size:0.9rem;"></div>
                 </div>
 
                 <div class="popup-footer">
@@ -668,7 +691,7 @@
     <script src="../js/auth.js?v=hero21"></script>
     <script src="../js/ui.js?v=hero21"></script>
     <script src="../js/global.js?v=hero21"></script>
-    <script src="../js/mapa-historico.js?v=hero21"></script>
+    <script src="../js/mapa-historico.js?v=popup22"></script>
 </body>
 
 </html>
