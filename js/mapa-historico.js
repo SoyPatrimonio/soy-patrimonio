@@ -113,6 +113,15 @@ async function quitarFotoPopup() {
     }
 }
 
+// Hace crecer el cuadro de descripción hasta mostrar todo el texto
+// (sin barra de scroll interna), tanto al abrir como mientras se escribe.
+function ajustarAltoDescripcion() {
+    const t = document.getElementById('popupDescInput');
+    if (!t || t.offsetParent === null) return; // solo si está visible
+    t.style.height = 'auto';
+    t.style.height = (t.scrollHeight + 4) + 'px';
+}
+
 // Guarda la descripción escrita por el profesor para el sitio abierto.
 // Los visitantes la verán en lugar de la descripción original.
 async function guardarDescripcionPopup() {
@@ -175,6 +184,7 @@ async function restaurarDescripcionPopup() {
             if (p) p.textContent = descripcionOriginalActual;
             const input = document.getElementById('popupDescInput');
             if (input) input.value = descripcionOriginalActual;
+            ajustarAltoDescripcion();
             const btnRestaurar = document.getElementById('popupRestaurarDesc');
             if (btnRestaurar) btnRestaurar.style.display = 'none';
             setMsg('Descripción original restaurada.', '#27ae60');
@@ -326,6 +336,9 @@ function inicializarPopup() {
     if (btnGuardarDesc) btnGuardarDesc.addEventListener('click', guardarDescripcionPopup);
     const btnRestaurarDesc = document.getElementById('popupRestaurarDesc');
     if (btnRestaurarDesc) btnRestaurarDesc.addEventListener('click', restaurarDescripcionPopup);
+    // El cuadro de descripción crece mientras el profesor escribe
+    const descInput = document.getElementById('popupDescInput');
+    if (descInput) descInput.addEventListener('input', ajustarAltoDescripcion);
 
     // Evento para cerrar haciendo clic fuera del contenido
     popup.addEventListener('click', function (e) {
@@ -464,6 +477,9 @@ function abrirPopup(lugarId, titulo, categoria, categoriaIcono, descripcion, dat
     popup.style.display = 'flex';
     popupAbierto = true;
     lugarActual = lugarId;
+
+    // Con el popup ya visible, mostrar completo el texto de la descripción
+    ajustarAltoDescripcion();
 
     // Deshabilitar scroll del body
     document.body.style.overflow = 'hidden';
