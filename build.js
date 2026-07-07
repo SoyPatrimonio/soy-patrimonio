@@ -20,8 +20,10 @@ const fs = require("fs");
 const esbuild = require("esbuild");
 
 const ROOT = __dirname;
-const SRC_CSS = path.join(ROOT, "css");
-const SRC_JS  = path.join(ROOT, "js");
+// Los fuentes del frontend viven en /frontend; el output minificado sigue en
+// /dist (que el servidor lee y sirve como /css y /js en producción).
+const SRC_CSS = path.join(ROOT, "frontend", "css");
+const SRC_JS  = path.join(ROOT, "frontend", "js");
 const OUT_DIR = path.join(ROOT, "dist");
 const OUT_CSS = path.join(OUT_DIR, "css");
 const OUT_JS  = path.join(OUT_DIR, "js");

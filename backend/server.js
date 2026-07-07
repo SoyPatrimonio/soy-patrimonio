@@ -31,6 +31,10 @@ function iniciarServidor() {
     const app = express();
     const path = require("path");
     const fs = require("fs");
+    // Raíz de todo el frontend (HTML, CSS, JS, imágenes, PWA). El backend vive
+    // en /backend y los archivos que sirve el navegador en /frontend. Las URLs
+    // públicas NO cambian: solo cambia dónde se leen los archivos en disco.
+    const FRONTEND = path.join(__dirname, "../frontend");
     // Versión leída del package.json para exponerla en /api/health
     const SW_HINT_VERSION = (() => {
         try { return require("../package.json").version || "0.0.0"; }
@@ -360,7 +364,7 @@ function iniciarServidor() {
         }
     };
 
-    app.use("/contenido", express.static(path.join(__dirname, "../contenido"), cacheOptionsHtml));
+    app.use("/contenido", express.static(path.join(FRONTEND, "contenido"), cacheOptionsHtml));
 
     // En producción servimos primero los assets minificados de /dist/{css,js}
     // (generados por `npm run build`). Si el archivo no existe ahí, se cae al
@@ -375,8 +379,8 @@ function iniciarServidor() {
     if (PROD && fs.existsSync(DIST_JS)) {
         app.use("/js", express.static(DIST_JS, cacheOptionsImmutable));
     }
-    app.use("/css", express.static(path.join(__dirname, "../css"), cacheOptions));
-    app.use("/js", express.static(path.join(__dirname, "../js"), cacheOptions));
+    app.use("/css", express.static(path.join(FRONTEND, "css"), cacheOptions));
+    app.use("/js", express.static(path.join(FRONTEND, "js"), cacheOptions));
     // Font Awesome local (sirve sin depender del CDN — funciona en localhost sin internet)
     app.use("/vendor/fontawesome", express.static(
         path.join(__dirname, "../node_modules/@fortawesome/fontawesome-free"),
@@ -384,18 +388,18 @@ function iniciarServidor() {
     ));
     // WebP fallback: si el cliente acepta image/webp y existe el .webp adyacente,
     // se reescribe la URL para servirlo (transparente, no toca el HTML).
-    app.use("/imagenes", webpFallback({ root: path.join(__dirname, "../imagenes") }));
-    app.use("/img", webpFallback({ root: path.join(__dirname, "../imagenes") }));
+    app.use("/imagenes", webpFallback({ root: path.join(FRONTEND, "imagenes") }));
+    app.use("/img", webpFallback({ root: path.join(FRONTEND, "imagenes") }));
     app.use("/Producción Cientifica", webpFallback({ root: path.join(__dirname, "../Producción Cientifica") }));
     app.use("/produccion-cientifica", webpFallback({ root: path.join(__dirname, "../Producción Cientifica") }));
     app.use("/uploads", webpFallback({ root: path.join(__dirname, "../uploads") }));
 
-    app.use("/imagenes", express.static(path.join(__dirname, "../imagenes"), cacheOptions));
-    app.use("/img", express.static(path.join(__dirname, "../imagenes"), cacheOptionsImg));
-    app.use("/imagenparHero", express.static(path.join(__dirname, "../imagenparHero"), cacheOptions));
-    app.use("/video", express.static(path.join(__dirname, "../video"), cacheOptions));
-    app.use("/components", express.static(path.join(__dirname, "../components"), cacheOptions));
-    app.use("/data", express.static(path.join(__dirname, "../data"), cacheOptions));
+    app.use("/imagenes", express.static(path.join(FRONTEND, "imagenes"), cacheOptions));
+    app.use("/img", express.static(path.join(FRONTEND, "imagenes"), cacheOptionsImg));
+    app.use("/imagenparHero", express.static(path.join(FRONTEND, "imagenparHero"), cacheOptions));
+    app.use("/video", express.static(path.join(FRONTEND, "video"), cacheOptions));
+    app.use("/components", express.static(path.join(FRONTEND, "components"), cacheOptions));
+    app.use("/data", express.static(path.join(FRONTEND, "data"), cacheOptions));
     app.use("/Producción Cientifica", express.static(path.join(__dirname, "../Producción Cientifica"), cacheOptions));
     app.use("/produccion-cientifica", express.static(path.join(__dirname, "../Producción Cientifica"), cacheOptionsImmutable));
 
@@ -771,7 +775,7 @@ function iniciarServidor() {
     // ── Proyecto de referencia (cargado una vez al inicio) ────────
     let proyectoReferencia = null;
     try {
-        proyectoReferencia = require("../data/proyecto-referencia.json");
+        proyectoReferencia = require("../frontend/data/proyecto-referencia.json");
     } catch (e) {
         console.warn("Proyecto de referencia no encontrado:", e.message);
     }
@@ -1535,26 +1539,26 @@ function iniciarServidor() {
 
     // ── Página raíz → index.html ──────────────────────────────────
     app.get("/", (req, res) => {
-        res.sendFile(path.join(__dirname, "../index.html"));
+        res.sendFile(path.join(FRONTEND, "index.html"));
     });
 
     // ── Rutas de páginas HTML ─────────────────────────────────────
     app.get("/login.html", (req, res) => {
-        res.sendFile(path.join(__dirname, "../login.html"));
+        res.sendFile(path.join(FRONTEND, "login.html"));
     });
 
     app.get("/Registro.html", (req, res) => {
-        res.sendFile(path.join(__dirname, "../Registro.html"));
+        res.sendFile(path.join(FRONTEND, "Registro.html"));
     });
 
     app.get("/index.html", (req, res) => {
-        res.sendFile(path.join(__dirname, "../index.html"));
+        res.sendFile(path.join(FRONTEND, "index.html"));
     });
 
     // Rutas explícitas de páginas en /contenido para evitar confusiones
     app.get("/contenido/foros.html", (req, res) => {
         res.setHeader("Content-Type", "text/html; charset=utf-8");
-        res.sendFile(path.join(__dirname, "../contenido/foros.html"));
+        res.sendFile(path.join(FRONTEND, "contenido/foros.html"));
     });
 
     // Redirigir variantes en minúscula al archivo real (Linux es sensible a mayúsculas).
@@ -1566,7 +1570,7 @@ function iniciarServidor() {
     // ── PWA: manifest y service worker ────────────────────────────
     app.get("/manifest.json", (req, res) => {
         res.setHeader("Content-Type", "application/manifest+json; charset=utf-8");
-        res.sendFile(path.join(__dirname, "../manifest.json"));
+        res.sendFile(path.join(FRONTEND, "manifest.json"));
     });
 
     app.get("/sw.js", (req, res) => {
@@ -1575,23 +1579,23 @@ function iniciarServidor() {
         // El service worker NO debe cachearse: si lo hace, los usuarios
         // se quedan con una versión vieja durante días.
         res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
-        res.sendFile(path.join(__dirname, "../sw.js"));
+        res.sendFile(path.join(FRONTEND, "sw.js"));
     });
 
     app.get("/offline.html", (req, res) => {
         res.setHeader("Content-Type", "text/html; charset=utf-8");
-        res.sendFile(path.join(__dirname, "../offline.html"));
+        res.sendFile(path.join(FRONTEND, "offline.html"));
     });
 
     // ── SEO: robots.txt y sitemap.xml ─────────────────────────────
     app.get("/robots.txt", (req, res) => {
         res.setHeader("Content-Type", "text/plain; charset=utf-8");
-        res.sendFile(path.join(__dirname, "../robots.txt"));
+        res.sendFile(path.join(FRONTEND, "robots.txt"));
     });
 
     app.get("/sitemap.xml", (req, res) => {
         res.setHeader("Content-Type", "application/xml; charset=utf-8");
-        res.sendFile(path.join(__dirname, "../sitemap.xml"));
+        res.sendFile(path.join(FRONTEND, "sitemap.xml"));
     });
 
     // ── Fallback para archivos estáticos ──────────────────────────
@@ -1602,7 +1606,7 @@ function iniciarServidor() {
         }
 
         const ext = path.extname(req.path).toLowerCase();
-        const archivo = path.join(__dirname, "..", decodeURIComponent(req.path));
+        const archivo = path.join(FRONTEND, decodeURIComponent(req.path));
 
         // Intentar servir el archivo real si existe (con MIME correcto)
         if (fs.existsSync(archivo) && fs.statSync(archivo).isFile()) {
@@ -1617,7 +1621,7 @@ function iniciarServidor() {
 
         // Solo para rutas sin extensión o .html, servir index.html (SPA-like).
         if (req.accepts("html")) {
-            return res.sendFile(path.join(__dirname, "../index.html"));
+            return res.sendFile(path.join(FRONTEND, "index.html"));
         }
 
         next();
@@ -1632,7 +1636,7 @@ function iniciarServidor() {
         if (STATIC_EXTENSIONS.has(ext)) {
             return res.status(404).type("text/plain").send("Recurso no encontrado");
         }
-        res.status(404).sendFile(path.join(__dirname, "../index.html"));
+        res.status(404).sendFile(path.join(FRONTEND, "index.html"));
     });
 
     // ── Manejo global de errores ──────────────────────────────────

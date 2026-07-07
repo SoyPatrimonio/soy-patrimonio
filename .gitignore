@@ -14,9 +14,9 @@ package-lock.json.bak
 
 # Uploads y archivos generados por usuarios
 uploads/
-imagenes/avatares/[0-9]*.png
-imagenes/avatares/[0-9]*.jpg
-imagenes/avatares/[0-9]*.jpeg
+frontend/imagenes/avatares/[0-9]*.png
+frontend/imagenes/avatares/[0-9]*.jpg
+frontend/imagenes/avatares/[0-9]*.jpeg
 
 # Logs
 logs/

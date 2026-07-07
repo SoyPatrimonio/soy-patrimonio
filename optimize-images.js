@@ -2,15 +2,15 @@
 /**
  * optimize-images.js — Convierte imágenes a WebP (con respaldo AVIF opcional)
  *
- *  Recorre /imagenes, /Producción Cientifica y /uploads. Por cada .jpg/.jpeg/.png
- *  genera un .webp adyacente con calidad 80. Si --avif, también genera .avif.
- *  No toca los originales.
+ *  Recorre /frontend/imagenes, /Producción Cientifica y /uploads. Por cada
+ *  .jpg/.jpeg/.png genera un .webp adyacente con calidad 80. Si --avif, también
+ *  genera .avif. No toca los originales.
  *
  *  Uso:
- *    node optimize-images.js                     → solo WebP
- *    node optimize-images.js --avif              → WebP + AVIF
- *    node optimize-images.js --force             → re-genera incluso si existe
- *    node optimize-images.js --dir imagenes      → limita a un directorio
+ *    node optimize-images.js                          → solo WebP
+ *    node optimize-images.js --avif                   → WebP + AVIF
+ *    node optimize-images.js --force                  → re-genera incluso si existe
+ *    node optimize-images.js --dir frontend/imagenes  → limita a un directorio
  */
 
 const fs = require("fs");
@@ -18,8 +18,10 @@ const path = require("path");
 const sharp = require("sharp");
 
 const ROOT = __dirname;
+// imagenes/ vive dentro de /frontend; Producción Cientifica y uploads son
+// carpetas de contenido en tiempo de ejecución y siguen en la raíz.
 const DEFAULT_DIRS = [
-    path.join(ROOT, "imagenes"),
+    path.join(ROOT, "frontend", "imagenes"),
     path.join(ROOT, "Producción Cientifica"),
     path.join(ROOT, "uploads")
 ];
