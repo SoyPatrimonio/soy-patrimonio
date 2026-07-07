@@ -575,6 +575,27 @@
                             </table>
                         </div>
                     </div>
+
+                    <!-- Descripciones del Mapa Histórico (edición rápida) -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Descripciones del Mapa Histórico</h3>
+                            <button class="btn btn-ghost btn-sm" id="btnRecargarDashDesc" type="button">Actualizar
+                                lista</button>
+                        </div>
+                        <div class="card-body">
+                            <p style="color: var(--text-muted); font-size: var(--text-sm); margin-bottom: var(--space-4);">
+                                Edita el texto que verán los visitantes al abrir cada sitio del Mapa Histórico.
+                                Los cambios se publican al instante.
+                            </p>
+                            <div id="alertaDashDesc"></div>
+                            <div id="listaDashDesc">
+                                <div class="empty-state">
+                                    <h4 class="empty-state-title">Cargando sitios...</h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </section>
 
                 <!-- ============================================================

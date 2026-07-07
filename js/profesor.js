@@ -127,6 +127,7 @@ function initNavigation() {
         recargarSeccion(activa);
     });
     document.getElementById("btnRecargarMapa")?.addEventListener("click", cargarMapaFotos);
+    document.getElementById("btnRecargarDashDesc")?.addEventListener("click", cargarDashDescripciones);
 }
 
 function mostrarSeccion(id) {
@@ -166,6 +167,7 @@ async function recargarSeccion(id) {
         case "dashboard":
             await cargarEstadisticas();
             await cargarUltimosTrabajos();
+            await cargarDashDescripciones();
             break;
         case "estudiantes":
             await cargarEstudiantes();
@@ -1101,46 +1103,103 @@ async function quitarFotoMapa(id) {
     }
 }
 
+// ── Núcleo compartido de descripciones del mapa ───────────────
+// Lo usan tanto la sección "Mapa Histórico" como el Dashboard, cada uno con
+// sus propios ids de textarea, su alerta y su función para recargar la lista.
+
 // Guarda/actualiza la descripción de un sitio. La verán los visitantes en el
 // popup del mapa, en lugar de la descripción original.
-async function guardarDescripcionMapa(id) {
-    const input = document.getElementById("descMapa-" + id);
+async function guardarDescSitio(id, inputId, alertaFn, recargarFn) {
+    const input = document.getElementById(inputId);
     const texto = input ? input.value.trim() : "";
-    if (!texto) { mostrarAlertaMapa("Escribe una descripción primero", "error"); return; }
+    if (!texto) { alertaFn("Escribe una descripción primero", "error"); return; }
     try {
         const datos = await apiFetch("/api/mapa-historico/descripciones/" + id, {
             method: "POST",
             body: JSON.stringify({ descripcion: texto })
         });
         if (datos.ok) {
-            mostrarAlertaMapa("Descripción guardada", "success");
-            await cargarMapaFotos();
+            alertaFn("Descripción guardada", "success");
+            await recargarFn();
         } else {
-            mostrarAlertaMapa(datos.error || "No se pudo guardar la descripción", "error");
+            alertaFn(datos.error || "No se pudo guardar la descripción", "error");
         }
     } catch (e) {
-        mostrarAlertaMapa("Error de conexión", "error");
+        alertaFn("Error de conexión", "error");
     }
 }
 
 // Quita la descripción personalizada y vuelve a mostrar la original del sitio.
-async function restaurarDescripcionMapa(id) {
+async function restaurarDescSitio(id, alertaFn, recargarFn) {
     if (!confirm("¿Volver a la descripción original de este sitio?")) return;
     try {
         const datos = await apiFetch("/api/mapa-historico/descripciones/" + id, { method: "DELETE" });
         if (datos.ok) {
-            mostrarAlertaMapa("Descripción original restaurada", "success");
-            await cargarMapaFotos();
+            alertaFn("Descripción original restaurada", "success");
+            await recargarFn();
         } else {
-            mostrarAlertaMapa(datos.error || "No se pudo restaurar la descripción", "error");
+            alertaFn(datos.error || "No se pudo restaurar la descripción", "error");
         }
     } catch (e) {
-        mostrarAlertaMapa("Error de conexión", "error");
+        alertaFn("Error de conexión", "error");
     }
 }
 
+// Sección "Mapa Histórico" (foto + descripción por sitio).
+function guardarDescripcionMapa(id) { return guardarDescSitio(id, "descMapa-" + id, mostrarAlertaMapa, cargarMapaFotos); }
+function restaurarDescripcionMapa(id) { return restaurarDescSitio(id, mostrarAlertaMapa, cargarMapaFotos); }
+
 function mostrarAlertaMapa(msg, tipo = "success") {
     const el = document.getElementById("alertaMapa");
+    if (!el) return;
+    el.innerHTML = `<div class="alert alert-${tipo}">${escHtml(msg)}</div>`;
+    setTimeout(() => { el.innerHTML = ""; }, 3500);
+}
+
+// ── DASHBOARD: edición rápida de descripciones del mapa ────────
+// Solo texto (sin fotos). Reutiliza los mismos endpoints y el núcleo de arriba.
+async function cargarDashDescripciones() {
+    const cont = document.getElementById("listaDashDesc");
+    if (!cont) return;
+    cont.innerHTML = `<div class="empty-state"><h4 class="empty-state-title">Cargando sitios...</h4></div>`;
+
+    let descripciones = {};
+    try {
+        const datos = await apiFetch("/api/mapa-historico/fotos");
+        if (datos.ok) descripciones = datos.descripciones || {};
+    } catch (e) { /* si falla, se muestran las descripciones originales */ }
+
+    cont.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:var(--space-4);">${
+        SITIOS_MAPA.map(s => {
+            const descPersonalizada = descripciones[s.id];
+            const descActual = descPersonalizada || s.descripcion || "";
+            return `
+            <div class="card" style="padding:var(--space-4);">
+                <h4 style="margin:0 0 var(--space-2);font-size:var(--text-base);">${escHtml(s.nombre)}</h4>
+                <label for="descDash-${s.id}" style="display:block;font-size:var(--text-xs);color:var(--text-muted);margin-bottom:var(--space-1);">Descripción del sitio</label>
+                <textarea id="descDash-${s.id}" class="form-input" rows="4" placeholder="Escribe la descripción que verán los visitantes..." style="width:100%;font-size:var(--text-xs);resize:vertical;margin-bottom:var(--space-2);">${escHtml(descActual)}</textarea>
+                <div style="display:flex;gap:var(--space-2);">
+                    <button class="btn btn-primary btn-sm" type="button" data-accion="guardar-desc" data-id="${s.id}">Guardar descripción</button>
+                    <button class="btn btn-ghost btn-sm" type="button" data-accion="restaurar-desc" data-id="${s.id}" style="${descPersonalizada ? "" : "display:none;"}">Restaurar original</button>
+                </div>
+            </div>`;
+        }).join("")
+    }</div>`;
+
+    cont.querySelectorAll("button[data-accion]").forEach(btn => {
+        btn.addEventListener("click", () => {
+            const id = btn.dataset.id;
+            if (btn.dataset.accion === "guardar-desc") guardarDashDescripcion(id);
+            if (btn.dataset.accion === "restaurar-desc") restaurarDashDescripcion(id);
+        });
+    });
+}
+
+function guardarDashDescripcion(id) { return guardarDescSitio(id, "descDash-" + id, mostrarAlertaDashDesc, cargarDashDescripciones); }
+function restaurarDashDescripcion(id) { return restaurarDescSitio(id, mostrarAlertaDashDesc, cargarDashDescripciones); }
+
+function mostrarAlertaDashDesc(msg, tipo = "success") {
+    const el = document.getElementById("alertaDashDesc");
     if (!el) return;
     el.innerHTML = `<div class="alert alert-${tipo}">${escHtml(msg)}</div>`;
     setTimeout(() => { el.innerHTML = ""; }, 3500);
