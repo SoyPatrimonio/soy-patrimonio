@@ -8,7 +8,7 @@
  *  - Métodos no-GET (POST/PUT/DELETE): se delegan al navegador (no respondWith)
  */
 
-var SW_VERSION = 'v43-2026-07-06-foto-completa';
+var SW_VERSION = 'v44-2026-07-07-quita-icono-templo-sol';
 var CACHE_STATIC  = 'sp-static-' + SW_VERSION;
 var CACHE_PAGES   = 'sp-pages-'  + SW_VERSION;
 var CACHE_RUNTIME = 'sp-runtime-' + SW_VERSION;
