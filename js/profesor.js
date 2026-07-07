@@ -100,7 +100,7 @@ const TITULOS = {
     calificaciones: { title: "Calificaciones", subtitle: "Historial de evaluaciones" },
     eventos: { title: "Eventos", subtitle: "Crea eventos con recompensas para tus estudiantes" },
     produccion: { title: "Produccion Cientifica", subtitle: "Gestiona tus publicaciones" },
-    mapa: { title: "Mapa Historico", subtitle: "Sube la foto de cada sitio del mapa" },
+    mapa: { title: "Mapa Historico", subtitle: "Sube la foto y edita la descripcion de cada sitio del mapa" },
     canjes: { title: "Canjes de Recompensas", subtitle: "Gestiona las solicitudes de recompensas de los estudiantes" },
     gamificacion: { title: "Gamificacion", subtitle: "Configura puntos, monedas, recompensas y avatares" },
     perfil: { title: "Mi Perfil", subtitle: "Informacion personal" }
@@ -990,17 +990,19 @@ function mostrarAlertaProduccion(msg, tipo = "success") {
     setTimeout(() => { el.innerHTML = ""; }, 3500);
 }
 
-// ── MAPA HISTÓRICO: foto por sitio ────────────────────────────
+// ── MAPA HISTÓRICO: foto y descripción por sitio ──────────────
 // Los ids deben coincidir con los del backend y con mapa-historico.html/js.
+// La `descripcion` es la original del HTML: sirve para precargar el cuadro de
+// texto cuando el profesor todavía no ha escrito una descripción propia.
 const SITIOS_MAPA = [
-    { id: "templo-sol", nombre: "Templo del Sol" },
-    { id: "catedral", nombre: "Catedral de Sogamoso" },
-    { id: "parque-laguito", nombre: "Parque El Laguito" },
-    { id: "museo", nombre: "Museo Arqueológico" },
-    { id: "teatro", nombre: "Teatro Sogamoso" },
-    { id: "biblioteca", nombre: "Biblioteca Municipal" },
-    { id: "plaza-6-septiembre", nombre: "Plaza 6 de Septiembre" },
-    { id: "plaza-villa", nombre: "Plaza de la Villa" }
+    { id: "templo-sol", nombre: "Templo del Sol", descripcion: "El Templo del Sol era el centro religioso más importante del Imperio Muisca. Según la tradición, era el lugar donde el Cacique de Sogamoso, conocido como el 'Iraca', ejercía su autoridad religiosa sobre todos los muiscas. Fue destruido por los españoles en 1537 y posteriormente se construyó la Catedral en su lugar." },
+    { id: "catedral", nombre: "Catedral de Sogamoso", descripcion: "La Catedral de Santiago Apóstol de Sogamoso, construida sobre las ruinas del Templo del Sol, es uno de los edificios religiosos más importantes de Boyacá. Su arquitectura combina elementos coloniales y republicanos, reflejando la historia de la ciudad desde la conquista hasta la actualidad." },
+    { id: "parque-laguito", nombre: "Parque El Laguito", descripcion: "El Parque El Laguito es un espacio natural y recreativo en el corazón de Sogamoso. Con su lago artificial, áreas verdes y senderos peatonales, es un lugar ideal para el esparcimiento familiar y actividades al aire libre." },
+    { id: "museo", nombre: "Museo Arqueológico", descripcion: "El Museo Arqueológico de Sogamoso, también conocido como Museo del Oro Templo del Sol, alberga una de las colecciones más importantes de artefactos muiscas. Incluye objetos de oro, cerámica y textiles que muestran la riqueza cultural del pueblo muisca." },
+    { id: "teatro", nombre: "Teatro Sogamoso", descripcion: "El Teatro Sogamoso es el principal escenario cultural de la ciudad. Con capacidad para más de 500 personas, acoge obras teatrales, conciertos, conferencias y eventos culturales de toda índole." },
+    { id: "biblioteca", nombre: "Biblioteca Municipal", descripcion: "La Biblioteca Municipal de Sogamoso es un centro cultural y educativo que promueve la lectura y el aprendizaje en la comunidad. Ofrece servicios de préstamo de libros, salas de estudio y actividades culturales." },
+    { id: "plaza-6-septiembre", nombre: "Plaza 6 de Septiembre", descripcion: "La Plaza 6 de Septiembre conmemora importantes eventos históricos de Sogamoso. Es un espacio público que sirve como punto de encuentro ciudadano y escenario de actividades culturales y cívicas." },
+    { id: "plaza-villa", nombre: "Plaza de la Villa", descripcion: "El Parque Principal de Sogamoso, conocido como Parque de la Villa, es el corazón de la ciudad desde la época colonial. Rodeado de edificios históricos, ha sido testigo de importantes eventos históricos y es el punto de encuentro social y cultural de los sogamoseños." }
 ];
 
 async function cargarMapaFotos() {
@@ -1009,14 +1011,21 @@ async function cargarMapaFotos() {
     cont.innerHTML = `<div class="empty-state"><h4 class="empty-state-title">Cargando sitios...</h4></div>`;
 
     let fotos = {};
+    let descripciones = {};
     try {
         const datos = await apiFetch("/api/mapa-historico/fotos");
-        if (datos.ok) fotos = datos.fotos || {};
-    } catch (e) { /* si falla, se muestran los sitios sin foto */ }
+        if (datos.ok) {
+            fotos = datos.fotos || {};
+            descripciones = datos.descripciones || {};
+        }
+    } catch (e) { /* si falla, se muestran los sitios sin foto ni descripción */ }
 
-    cont.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:var(--space-4);">${
+    cont.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:var(--space-4);">${
         SITIOS_MAPA.map(s => {
             const url = fotos[s.id];
+            // El profesor escribió una descripción propia; si no, se muestra la original.
+            const descPersonalizada = descripciones[s.id];
+            const descActual = descPersonalizada || s.descripcion || "";
             const media = url
                 ? `<img src="${escHtml(url)}" alt="${escHtml(s.nombre)}" style="width:100%;height:150px;object-fit:cover;border-radius:var(--radius-md,10px);">`
                 : `<div style="width:100%;height:150px;display:flex;align-items:center;justify-content:center;background:var(--surface-2,#f1f1f4);color:var(--text-muted);border-radius:var(--radius-md,10px);font-size:var(--text-sm);">Sin foto</div>`;
@@ -1025,9 +1034,15 @@ async function cargarMapaFotos() {
                 ${media}
                 <h4 style="margin:var(--space-3) 0 var(--space-2);font-size:var(--text-base);">${escHtml(s.nombre)}</h4>
                 <input type="file" accept="image/*" id="fileMapa-${s.id}" class="form-input" style="margin-bottom:var(--space-2);font-size:var(--text-xs);">
-                <div style="display:flex;gap:var(--space-2);">
+                <div style="display:flex;gap:var(--space-2);margin-bottom:var(--space-3);">
                     <button class="btn btn-primary btn-sm" type="button" data-accion="subir" data-id="${s.id}">${url ? "Cambiar foto" : "Subir foto"}</button>
                     ${url ? `<button class="btn btn-ghost btn-sm" type="button" data-accion="quitar" data-id="${s.id}">Quitar</button>` : ""}
+                </div>
+                <label for="descMapa-${s.id}" style="display:block;font-size:var(--text-xs);color:var(--text-muted);margin-bottom:var(--space-1);">Descripción del sitio</label>
+                <textarea id="descMapa-${s.id}" class="form-input" rows="4" placeholder="Escribe la descripción que verán los visitantes..." style="width:100%;font-size:var(--text-xs);resize:vertical;margin-bottom:var(--space-2);">${escHtml(descActual)}</textarea>
+                <div style="display:flex;gap:var(--space-2);">
+                    <button class="btn btn-primary btn-sm" type="button" data-accion="guardar-desc" data-id="${s.id}">Guardar descripción</button>
+                    <button class="btn btn-ghost btn-sm" type="button" data-accion="restaurar-desc" data-id="${s.id}" style="${descPersonalizada ? "" : "display:none;"}">Restaurar original</button>
                 </div>
             </div>`;
         }).join("")
@@ -1035,8 +1050,11 @@ async function cargarMapaFotos() {
 
     cont.querySelectorAll("button[data-accion]").forEach(btn => {
         btn.addEventListener("click", () => {
-            if (btn.dataset.accion === "subir") subirFotoMapa(btn.dataset.id);
-            if (btn.dataset.accion === "quitar") quitarFotoMapa(btn.dataset.id);
+            const id = btn.dataset.id;
+            if (btn.dataset.accion === "subir") subirFotoMapa(id);
+            if (btn.dataset.accion === "quitar") quitarFotoMapa(id);
+            if (btn.dataset.accion === "guardar-desc") guardarDescripcionMapa(id);
+            if (btn.dataset.accion === "restaurar-desc") restaurarDescripcionMapa(id);
         });
     });
 }
@@ -1077,6 +1095,44 @@ async function quitarFotoMapa(id) {
             await cargarMapaFotos();
         } else {
             mostrarAlertaMapa(datos.error || "No se pudo quitar la foto", "error");
+        }
+    } catch (e) {
+        mostrarAlertaMapa("Error de conexión", "error");
+    }
+}
+
+// Guarda/actualiza la descripción de un sitio. La verán los visitantes en el
+// popup del mapa, en lugar de la descripción original.
+async function guardarDescripcionMapa(id) {
+    const input = document.getElementById("descMapa-" + id);
+    const texto = input ? input.value.trim() : "";
+    if (!texto) { mostrarAlertaMapa("Escribe una descripción primero", "error"); return; }
+    try {
+        const datos = await apiFetch("/api/mapa-historico/descripciones/" + id, {
+            method: "POST",
+            body: JSON.stringify({ descripcion: texto })
+        });
+        if (datos.ok) {
+            mostrarAlertaMapa("Descripción guardada", "success");
+            await cargarMapaFotos();
+        } else {
+            mostrarAlertaMapa(datos.error || "No se pudo guardar la descripción", "error");
+        }
+    } catch (e) {
+        mostrarAlertaMapa("Error de conexión", "error");
+    }
+}
+
+// Quita la descripción personalizada y vuelve a mostrar la original del sitio.
+async function restaurarDescripcionMapa(id) {
+    if (!confirm("¿Volver a la descripción original de este sitio?")) return;
+    try {
+        const datos = await apiFetch("/api/mapa-historico/descripciones/" + id, { method: "DELETE" });
+        if (datos.ok) {
+            mostrarAlertaMapa("Descripción original restaurada", "success");
+            await cargarMapaFotos();
+        } else {
+            mostrarAlertaMapa(datos.error || "No se pudo restaurar la descripción", "error");
         }
     } catch (e) {
         mostrarAlertaMapa("Error de conexión", "error");
