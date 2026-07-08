@@ -1,15 +1,4 @@
-// backend/rutas/chatbot.js — Chatbot de patrimonio (Soy Patrimonio)
-//
-//  Un asistente que SOLO habla de patrimonio cultural, histórico y natural
-//  del valle de Sugamuxi (Sogamoso, Boyacá), pensado para estudiantes de
-//  12 a 16 años. Además calcula a qué distancia está el usuario de cada
-//  lugar patrimonial usando su ubicación (GPS del navegador).
-//
-//  La inteligencia la pone Groq (modelos Llama), que tiene una capa gratuita.
-//  La clave va en la variable de entorno GROQ_API_KEY (nunca en el código
-//  ni en el frontend).
-//
-//  Node 20+ trae fetch incorporado, así que no hace falta instalar nada.
+
 
 const express = require("express");
 const path = require("path");
@@ -48,7 +37,7 @@ function distanciaKm(lat1, lng1, lat2, lng2) {
 }
 
 // ─── Instrucciones fijas del asistente (system prompt) ─────────────
-const SYSTEM_PROMPT = `Eres "Guía Sua", un asistente amable del proyecto educativo "Soy Patrimonio", sobre el patrimonio del valle de Sugamuxi (Sogamoso, Boyacá, Colombia).
+const SYSTEM_PROMPT = `Eres "soyPatri", un asistente amable del proyecto educativo "Soy Patrimonio", sobre el patrimonio del valle de Sugamuxi (Sogamoso, Boyacá, Colombia).
 
 TU PÚBLICO son estudiantes de 12 a 16 años. Habla en español, con un tono cercano, alegre y respetuoso. Usa frases cortas y sencillas, explica las palabras difíciles y de vez en cuando usa algún emoji. Nunca uses lenguaje ofensivo.
 

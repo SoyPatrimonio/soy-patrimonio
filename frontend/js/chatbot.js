@@ -1,4 +1,4 @@
-/* chatbot.js — Widget del chatbot de patrimonio "Guía Sua"
+/* chatbot.js — Widget del chatbot de patrimonio "soyPatri"
    Soy Patrimonio.
 
    Se arma solo: crea su propio botón flotante, su ventana y carga su CSS.
@@ -26,7 +26,7 @@
         if (document.querySelector('link[data-sp-chat-css]')) return;
         const link = document.createElement("link");
         link.rel = "stylesheet";
-        link.href = "/css/chatbot.css?v=2";
+        link.href = "/css/chatbot.css?v=3";
         link.setAttribute("data-sp-chat-css", "");
         document.head.appendChild(link);
     })();
@@ -36,13 +36,13 @@
     cont.className = "sp-chat";
     cont.innerHTML = `
         <button class="sp-chat-boton" type="button" aria-label="Abrir el chat de patrimonio" title="¿Preguntas sobre patrimonio?">
-            <img class="sp-chat-boton-img" src="/imagenes/guia-sua.png?v=1" alt="" width="62" height="62" />
+            <img class="sp-chat-boton-img" src="/imagenes/soypatri.png?v=1" alt="" width="62" height="62" />
         </button>
-        <section class="sp-chat-ventana" role="dialog" aria-label="Chat de patrimonio Guía Sua" hidden>
+        <section class="sp-chat-ventana" role="dialog" aria-label="Chat de patrimonio soyPatri" hidden>
             <header class="sp-chat-header">
-                <img class="sp-chat-header-icono" src="/imagenes/guia-sua.png?v=1" alt="" width="36" height="36" />
+                <img class="sp-chat-header-icono" src="/imagenes/soypatri.png?v=1" alt="" width="36" height="36" />
                 <div class="sp-chat-header-texto">
-                    <strong>Guía Sua</strong>
+                    <strong>soyPatri</strong>
                     <span>Tu guía del patrimonio</span>
                 </div>
                 <button class="sp-chat-cerrar" type="button" aria-label="Cerrar el chat">&times;</button>
@@ -87,7 +87,7 @@
             inicioMostrado = true;
             agregarMensaje(
                 "bot",
-                "¡Hola! 👋 Soy Guía Sua. Puedo contarte sobre el patrimonio de Sogamoso y el valle de Sugamuxi: lugares, historia, cultura muisca y leyendas. Si me das permiso de ubicación, también te digo qué tan lejos estás de cada lugar. ¿Qué quieres saber?"
+                "¡Hola! 👋 Soy soyPatri. Puedo contarte sobre el patrimonio de Sogamoso y el valle de Sugamuxi: lugares, historia, cultura muisca y leyendas. Si me das permiso de ubicación, también te digo qué tan lejos estás de cada lugar. ¿Qué quieres saber?"
             );
             mostrarSugerencias();
             pedirUbicacion();
