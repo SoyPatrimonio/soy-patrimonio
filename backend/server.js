@@ -56,6 +56,7 @@ function iniciarServidor() {
     const passwordRoutes = require("./rutas/password");              // Recuperación / cambio de contraseña
     const gamificacionRoutes = require("./gamificacion");           // ← NUEVO
     const eventosRoutes = require("./rutas/eventos");                // Sistema de eventos
+    const chatbotRoutes = require("./rutas/chatbot");                // Chatbot de patrimonio (Groq)
     const { otorgarPuntos } = require("./gamificacion");             // Funcion para dar puntos/monedas
     const { verificarToken, tokenOpcional } = require("./middleware/auth");
     const { requiereRol } = require("./middleware/roles");
@@ -605,6 +606,18 @@ function iniciarServidor() {
     // ── Gamificación (después de endpoints con upload) ───────────
     app.use("/api/gamificacion", gamificacionRoutes);
     app.use("/api/eventos", eventosRoutes);                          // Rutas de eventos
+
+    // ── Chatbot de patrimonio ─────────────────────────────────────
+    // Limitador propio para no agotar la cuota gratuita de Groq: un
+    // estudiante charla, pero > 25 mensajes/min por IP es abuso.
+    const limiterChat = rateLimit({
+        windowMs: 60 * 1000,
+        max: 25,
+        standardHeaders: true,
+        legacyHeaders: false,
+        message: { ok: false, error: "Estás escribiendo muy rápido. Espera un momento. 😊" }
+    });
+    app.use("/api/chat", limiterChat, chatbotRoutes);
 
     // ── Estadísticas (público) ────────────────────────────────────
     app.get("/api/estadisticas", (req, res) => {

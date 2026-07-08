@@ -1,0 +1,54 @@
+{
+  "_nota": "Lista de lugares patrimoniales del valle de Sugamuxi (Sogamoso, Boyacá). Las coordenadas (lat = latitud, lng = longitud) son APROXIMADAS. Para afinarlas: abre Google Maps, haz clic derecho sobre el lugar y copia los dos números que aparecen. Puedes añadir, quitar o editar lugares libremente respetando este formato.",
+  "lugares": [
+    {
+      "nombre": "Museo Arqueológico de Sogamoso (Templo del Sol)",
+      "categoria": "Patrimonio arqueológico muisca",
+      "descripcion": "Parque y museo donde se reconstruyó el Templo del Sol, el gran santuario de los muiscas dedicado al dios Sol (Sua). Aquí se conserva la memoria de la cultura muisca de Sugamuxi.",
+      "lat": 5.7069,
+      "lng": -72.9179
+    },
+    {
+      "nombre": "Catedral San Martín de Tours",
+      "categoria": "Patrimonio religioso y arquitectónico",
+      "descripcion": "Templo principal en el parque central de Sogamoso, punto de encuentro y símbolo del centro histórico de la ciudad.",
+      "lat": 5.7147,
+      "lng": -72.9332
+    },
+    {
+      "nombre": "Parque de la Villa (Plaza principal de Sogamoso)",
+      "categoria": "Espacio público patrimonial",
+      "descripcion": "Plaza central e histórica de Sogamoso, corazón de la vida social y cultural de la ciudad.",
+      "lat": 5.7146,
+      "lng": -72.9328
+    },
+    {
+      "nombre": "Laguna de Tota",
+      "categoria": "Patrimonio natural",
+      "descripcion": "El lago natural más grande de Colombia, sagrado para los muiscas. En sus orillas está la Playa Blanca. Rodeado de leyendas como la del monstruo Busiraco.",
+      "lat": 5.5560,
+      "lng": -72.9160
+    },
+    {
+      "nombre": "Monguí (Pueblo Patrimonio)",
+      "categoria": "Patrimonio arquitectónico",
+      "descripcion": "Uno de los pueblos más bellos de Boyacá, con su basílica en piedra y el puente de calicanto. Reconocido como Pueblo Patrimonio de Colombia.",
+      "lat": 5.7228,
+      "lng": -72.8497
+    },
+    {
+      "nombre": "Iza",
+      "categoria": "Patrimonio cultural y natural",
+      "descripcion": "Pueblo tradicional del valle de Sugamuxi, famoso por sus postres, aguas termales y su tranquila plaza colonial.",
+      "lat": 5.6113,
+      "lng": -72.9789
+    },
+    {
+      "nombre": "Pueblito Boyacense (Duitama)",
+      "categoria": "Patrimonio arquitectónico representativo",
+      "descripcion": "Barrio que reúne réplicas de la arquitectura típica de los pueblos de Boyacá; una vitrina del patrimonio regional.",
+      "lat": 5.8267,
+      "lng": -73.0342
+    }
+  ]
+}

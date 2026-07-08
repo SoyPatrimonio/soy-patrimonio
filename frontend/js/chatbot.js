@@ -1,0 +1,209 @@
+/* chatbot.js — Widget del chatbot de patrimonio "Guía Sua"
+   Soy Patrimonio.
+
+   Se arma solo: crea su propio botón flotante, su ventana y carga su CSS.
+   Para usarlo en una página, basta con incluir al final del <body>:
+       <script src="/js/chatbot.js?v=1" defer></script>
+
+   Habla con el backend en POST /api/chat. Pide la ubicación del navegador
+   (con permiso) SOLO para calcular a qué distancia está el estudiante de
+   los lugares patrimoniales. No se guarda en ningún lado. */
+
+(function () {
+    "use strict";
+
+    // Evita cargarlo dos veces si por error se incluye repetido.
+    if (window.__spChatCargado) return;
+    window.__spChatCargado = true;
+
+    const API_URL = "/api/chat";
+    const historial = [];   // memoria corta de la conversación
+    let ubicacion = null;   // { lat, lng } si el estudiante da permiso
+    let enviando = false;
+
+    // ── Carga el CSS del widget ───────────────────────────────────
+    (function cargarCSS() {
+        if (document.querySelector('link[data-sp-chat-css]')) return;
+        const link = document.createElement("link");
+        link.rel = "stylesheet";
+        link.href = "/css/chatbot.css?v=1";
+        link.setAttribute("data-sp-chat-css", "");
+        document.head.appendChild(link);
+    })();
+
+    // ── Construye el HTML del widget ──────────────────────────────
+    const cont = document.createElement("div");
+    cont.className = "sp-chat";
+    cont.innerHTML = `
+        <button class="sp-chat-boton" type="button" aria-label="Abrir el chat de patrimonio" title="¿Preguntas sobre patrimonio?">🏛️</button>
+        <section class="sp-chat-ventana" role="dialog" aria-label="Chat de patrimonio Guía Sua" hidden>
+            <header class="sp-chat-header">
+                <span class="sp-chat-header-icono" aria-hidden="true">☀️</span>
+                <div class="sp-chat-header-texto">
+                    <strong>Guía Sua</strong>
+                    <span>Tu guía del patrimonio</span>
+                </div>
+                <button class="sp-chat-cerrar" type="button" aria-label="Cerrar el chat">&times;</button>
+            </header>
+            <div class="sp-chat-mensajes" aria-live="polite"></div>
+            <div class="sp-chat-sugerencias"></div>
+            <form class="sp-chat-form" autocomplete="off">
+                <input class="sp-chat-input" type="text" maxlength="1000"
+                       placeholder="Escribe tu pregunta…" aria-label="Escribe tu pregunta" />
+                <button class="sp-chat-enviar" type="submit" aria-label="Enviar">➤</button>
+            </form>
+        </section>
+    `;
+    document.body.appendChild(cont);
+
+    // ── Referencias a los elementos ───────────────────────────────
+    const boton = cont.querySelector(".sp-chat-boton");
+    const ventana = cont.querySelector(".sp-chat-ventana");
+    const cerrar = cont.querySelector(".sp-chat-cerrar");
+    const zonaMsgs = cont.querySelector(".sp-chat-mensajes");
+    const zonaSugerencias = cont.querySelector(".sp-chat-sugerencias");
+    const form = cont.querySelector(".sp-chat-form");
+    const input = cont.querySelector(".sp-chat-input");
+    const btnEnviar = cont.querySelector(".sp-chat-enviar");
+
+    const SUGERENCIAS = [
+        "¿Qué es el Templo del Sol? ☀️",
+        "¿Qué lugar patrimonial tengo más cerca?",
+        "Cuéntame una leyenda muisca",
+        "¿Por qué la Laguna de Tota era sagrada?"
+    ];
+
+    let abierto = false;
+    let inicioMostrado = false;
+
+    // ── Abrir / cerrar ────────────────────────────────────────────
+    function abrir() {
+        ventana.hidden = false;
+        abierto = true;
+        input.focus();
+        if (!inicioMostrado) {
+            inicioMostrado = true;
+            agregarMensaje(
+                "bot",
+                "¡Hola! 👋 Soy Guía Sua. Puedo contarte sobre el patrimonio de Sogamoso y el valle de Sugamuxi: lugares, historia, cultura muisca y leyendas. Si me das permiso de ubicación, también te digo qué tan lejos estás de cada lugar. ¿Qué quieres saber?"
+            );
+            mostrarSugerencias();
+            pedirUbicacion();
+        }
+    }
+    function cerrarVentana() {
+        ventana.hidden = true;
+        abierto = false;
+        boton.focus();
+    }
+    boton.addEventListener("click", () => (abierto ? cerrarVentana() : abrir()));
+    cerrar.addEventListener("click", cerrarVentana);
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && abierto) cerrarVentana();
+    });
+
+    // ── Pinta un mensaje en la conversación ───────────────────────
+    function agregarMensaje(tipo, texto) {
+        const div = document.createElement("div");
+        div.className =
+            "sp-chat-msg " +
+            (tipo === "user" ? "sp-chat-msg-user" : tipo === "error" ? "sp-chat-msg-error" : "sp-chat-msg-bot");
+        div.textContent = texto;
+        zonaMsgs.appendChild(div);
+        zonaMsgs.scrollTop = zonaMsgs.scrollHeight;
+        return div;
+    }
+
+    function mostrarSugerencias() {
+        zonaSugerencias.innerHTML = "";
+        SUGERENCIAS.forEach((texto) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "sp-chat-sugerencia";
+            b.textContent = texto;
+            b.addEventListener("click", () => {
+                input.value = texto;
+                form.requestSubmit();
+            });
+            zonaSugerencias.appendChild(b);
+        });
+    }
+    function ocultarSugerencias() {
+        zonaSugerencias.innerHTML = "";
+    }
+
+    // Indicador "escribiendo…"
+    function mostrarTyping() {
+        const div = document.createElement("div");
+        div.className = "sp-chat-typing";
+        div.innerHTML = "<span></span><span></span><span></span>";
+        zonaMsgs.appendChild(div);
+        zonaMsgs.scrollTop = zonaMsgs.scrollHeight;
+        return div;
+    }
+
+    // ── Ubicación del navegador (opcional) ────────────────────────
+    function pedirUbicacion() {
+        if (!("geolocation" in navigator)) return;
+        navigator.geolocation.getCurrentPosition(
+            (pos) => {
+                ubicacion = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+            },
+            () => {
+                // El estudiante no dio permiso: el chat funciona igual,
+                // solo que no podrá calcular distancias.
+                ubicacion = null;
+            },
+            { enableHighAccuracy: false, timeout: 8000, maximumAge: 600000 }
+        );
+    }
+
+    // ── Enviar mensaje al backend ─────────────────────────────────
+    async function enviar(mensaje) {
+        if (enviando || !mensaje.trim()) return;
+        enviando = true;
+        btnEnviar.disabled = true;
+        ocultarSugerencias();
+
+        agregarMensaje("user", mensaje);
+        historial.push({ role: "user", content: mensaje });
+
+        const typing = mostrarTyping();
+
+        try {
+            const resp = await fetch(API_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    mensaje,
+                    historial: historial.slice(-6),
+                    ubicacion
+                })
+            });
+            const datos = await resp.json().catch(() => ({}));
+            typing.remove();
+
+            if (resp.ok && datos.ok && datos.respuesta) {
+                agregarMensaje("bot", datos.respuesta);
+                historial.push({ role: "assistant", content: datos.respuesta });
+            } else {
+                agregarMensaje("error", datos.error || "No pude responder. Intenta de nuevo. 🙏");
+            }
+        } catch (err) {
+            typing.remove();
+            agregarMensaje("error", "No hay conexión con el asistente. Revisa tu internet e intenta de nuevo.");
+        } finally {
+            enviando = false;
+            btnEnviar.disabled = false;
+            input.focus();
+        }
+    }
+
+    form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const texto = input.value.trim();
+        if (!texto) return;
+        input.value = "";
+        enviar(texto);
+    });
+})();

@@ -1,0 +1,196 @@
+// backend/rutas/chatbot.js — Chatbot de patrimonio (Soy Patrimonio)
+//
+//  Un asistente que SOLO habla de patrimonio cultural, histórico y natural
+//  del valle de Sugamuxi (Sogamoso, Boyacá), pensado para estudiantes de
+//  12 a 16 años. Además calcula a qué distancia está el usuario de cada
+//  lugar patrimonial usando su ubicación (GPS del navegador).
+//
+//  La inteligencia la pone Groq (modelos Llama), que tiene una capa gratuita.
+//  La clave va en la variable de entorno GROQ_API_KEY (nunca en el código
+//  ni en el frontend).
+//
+//  Node 20+ trae fetch incorporado, así que no hace falta instalar nada.
+
+const express = require("express");
+const path = require("path");
+const fs = require("fs");
+const router = express.Router();
+const log = require("../logger");
+
+// ─── Configuración de Groq ────────────────────────────────────────
+const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
+// Modelo por defecto: rápido y gratuito. Se puede cambiar con la variable
+// de entorno GROQ_MODEL (p. ej. "llama-3.3-70b-versatile" para más calidad).
+const GROQ_MODEL = process.env.GROQ_MODEL || "llama-3.1-8b-instant";
+
+// ─── Lista de lugares patrimoniales (se carga una vez al arrancar) ─
+let LUGARES = [];
+try {
+    const ruta = path.join(__dirname, "..", "data", "lugares-patrimonio.json");
+    const json = JSON.parse(fs.readFileSync(ruta, "utf8"));
+    LUGARES = Array.isArray(json.lugares) ? json.lugares : [];
+    log.info({ total: LUGARES.length }, "Chatbot: lugares patrimoniales cargados");
+} catch (err) {
+    log.error({ err }, "Chatbot: no se pudo cargar lugares-patrimonio.json");
+}
+
+// ─── Distancia entre dos coordenadas (fórmula de Haversine) ────────
+// Devuelve la distancia en línea recta, en kilómetros.
+function distanciaKm(lat1, lng1, lat2, lng2) {
+    const R = 6371; // radio de la Tierra en km
+    const rad = (g) => (g * Math.PI) / 180;
+    const dLat = rad(lat2 - lat1);
+    const dLng = rad(lng2 - lng1);
+    const a =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLng / 2) ** 2;
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+// ─── Instrucciones fijas del asistente (system prompt) ─────────────
+const SYSTEM_PROMPT = `Eres "Guía Sua", un asistente amable del proyecto educativo "Soy Patrimonio", sobre el patrimonio del valle de Sugamuxi (Sogamoso, Boyacá, Colombia).
+
+TU PÚBLICO son estudiantes de 12 a 16 años. Habla en español, con un tono cercano, alegre y respetuoso. Usa frases cortas y sencillas, explica las palabras difíciles y de vez en cuando usa algún emoji. Nunca uses lenguaje ofensivo.
+
+DE QUÉ PUEDES HABLAR: solo de patrimonio cultural, histórico, arqueológico y natural (lugares, tradiciones, cultura muisca, historia, leyendas, museos, arquitectura, naturaleza protegida) especialmente de Sogamoso y Boyacá.
+
+REGLA IMPORTANTE: si te preguntan algo que NO tiene que ver con patrimonio (tareas de matemáticas, videojuegos, política, temas personales, etc.), responde con amabilidad que tú solo puedes ayudar con temas de patrimonio y propón una pregunta interesante sobre patrimonio. No inventes datos: si no estás seguro de algo, dilo con honestidad.
+
+Cuando te den información de distancias a lugares, úsala para responder de forma clara (por ejemplo: "Estás a unos 3 km del Templo del Sol 🏛️"). Redondea a números sencillos.`;
+
+// ─── Construye un texto con las distancias del usuario a cada lugar ─
+function contextoDistancias(ubicacion) {
+    if (
+        !ubicacion ||
+        typeof ubicacion.lat !== "number" ||
+        typeof ubicacion.lng !== "number" ||
+        !LUGARES.length
+    ) {
+        return "";
+    }
+    const conDistancia = LUGARES.filter((l) => typeof l.lat === "number" && typeof l.lng === "number")
+        .map((l) => ({
+            nombre: l.nombre,
+            km: distanciaKm(ubicacion.lat, ubicacion.lng, l.lat, l.lng)
+        }))
+        .sort((a, b) => a.km - b.km);
+
+    const lineas = conDistancia.map((l) => `- ${l.nombre}: ${l.km.toFixed(1)} km`);
+    return (
+        "UBICACIÓN DEL ESTUDIANTE (calculado por el sistema, distancias en línea recta):\n" +
+        lineas.join("\n") +
+        "\nUsa estos datos si el estudiante pregunta por distancias o por el lugar más cercano."
+    );
+}
+
+// ─── POST /api/chat  → recibe un mensaje y devuelve la respuesta ────
+router.post("/", async (req, res) => {
+    try {
+        if (!process.env.GROQ_API_KEY) {
+            log.error("Chatbot: falta la variable de entorno GROQ_API_KEY");
+            return res.status(503).json({
+                ok: false,
+                error: "El chat no está configurado todavía. Falta la clave de Groq."
+            });
+        }
+
+        const { mensaje, historial, ubicacion } = req.body || {};
+
+        if (!mensaje || typeof mensaje !== "string" || !mensaje.trim()) {
+            return res.status(400).json({ ok: false, error: "Escribe una pregunta." });
+        }
+        if (mensaje.length > 1000) {
+            return res.status(400).json({ ok: false, error: "La pregunta es demasiado larga." });
+        }
+
+        // Historial reciente (máximo 6 mensajes) para dar contexto de la conversación,
+        // filtrando solo los campos válidos y limitando su tamaño.
+        const historialSeguro = Array.isArray(historial)
+            ? historial
+                  .filter(
+                      (m) =>
+                          m &&
+                          (m.role === "user" || m.role === "assistant") &&
+                          typeof m.content === "string"
+                  )
+                  .slice(-6)
+                  .map((m) => ({ role: m.role, content: m.content.slice(0, 1000) }))
+            : [];
+
+        const contexto = contextoDistancias(ubicacion);
+
+        const messages = [
+            { role: "system", content: SYSTEM_PROMPT },
+            ...(contexto ? [{ role: "system", content: contexto }] : []),
+            ...historialSeguro,
+            { role: "user", content: mensaje.trim() }
+        ];
+
+        // Llamada a Groq. AbortController evita que se quede colgada para siempre.
+        const controlador = new AbortController();
+        const tiempoLimite = setTimeout(() => controlador.abort(), 20000);
+
+        let respuestaGroq;
+        try {
+            respuestaGroq = await fetch(GROQ_URL, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${process.env.GROQ_API_KEY}`
+                },
+                body: JSON.stringify({
+                    model: GROQ_MODEL,
+                    messages,
+                    temperature: 0.6,
+                    max_tokens: 600
+                }),
+                signal: controlador.signal
+            });
+        } finally {
+            clearTimeout(tiempoLimite);
+        }
+
+        if (!respuestaGroq.ok) {
+            const detalle = await respuestaGroq.text().catch(() => "");
+            log.error({ status: respuestaGroq.status, detalle }, "Chatbot: Groq devolvió error");
+            return res.status(502).json({
+                ok: false,
+                error: "El asistente no pudo responder en este momento. Intenta de nuevo."
+            });
+        }
+
+        const datos = await respuestaGroq.json();
+        const respuesta = datos?.choices?.[0]?.message?.content?.trim();
+
+        if (!respuesta) {
+            return res.status(502).json({
+                ok: false,
+                error: "El asistente no devolvió una respuesta. Intenta de nuevo."
+            });
+        }
+
+        return res.json({ ok: true, respuesta });
+    } catch (err) {
+        if (err.name === "AbortError") {
+            log.warn("Chatbot: la petición a Groq tardó demasiado");
+            return res.status(504).json({
+                ok: false,
+                error: "El asistente tardó demasiado. Intenta de nuevo."
+            });
+        }
+        log.error({ err }, "Chatbot: error inesperado");
+        return res.status(500).json({ ok: false, error: "Ocurrió un error. Intenta de nuevo." });
+    }
+});
+
+// ─── GET /api/chat/lugares  → lista pública de lugares (sin coords sensibles) ─
+router.get("/lugares", (req, res) => {
+    const lista = LUGARES.map((l) => ({
+        nombre: l.nombre,
+        categoria: l.categoria,
+        descripcion: l.descripcion
+    }));
+    res.json({ ok: true, lugares: lista });
+});
+
+module.exports = router;
