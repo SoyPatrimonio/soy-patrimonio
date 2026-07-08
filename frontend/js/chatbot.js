@@ -26,7 +26,7 @@
         if (document.querySelector('link[data-sp-chat-css]')) return;
         const link = document.createElement("link");
         link.rel = "stylesheet";
-        link.href = "/css/chatbot.css?v=1";
+        link.href = "/css/chatbot.css?v=2";
         link.setAttribute("data-sp-chat-css", "");
         document.head.appendChild(link);
     })();
@@ -35,10 +35,12 @@
     const cont = document.createElement("div");
     cont.className = "sp-chat";
     cont.innerHTML = `
-        <button class="sp-chat-boton" type="button" aria-label="Abrir el chat de patrimonio" title="¿Preguntas sobre patrimonio?">🏛️</button>
+        <button class="sp-chat-boton" type="button" aria-label="Abrir el chat de patrimonio" title="¿Preguntas sobre patrimonio?">
+            <img class="sp-chat-boton-img" src="/imagenes/guia-sua.png?v=1" alt="" width="62" height="62" />
+        </button>
         <section class="sp-chat-ventana" role="dialog" aria-label="Chat de patrimonio Guía Sua" hidden>
             <header class="sp-chat-header">
-                <span class="sp-chat-header-icono" aria-hidden="true">☀️</span>
+                <img class="sp-chat-header-icono" src="/imagenes/guia-sua.png?v=1" alt="" width="36" height="36" />
                 <div class="sp-chat-header-texto">
                     <strong>Guía Sua</strong>
                     <span>Tu guía del patrimonio</span>
