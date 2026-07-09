@@ -3,7 +3,7 @@
 
    Se arma solo: crea su propio botón flotante, su ventana y carga su CSS.
    Para usarlo en una página, basta con incluir al final del <body>:
-       <script src="/js/chatbot.js?v=5" defer></script>
+       <script src="/js/chatbot.js?v=6" defer></script>
 
    Habla con el backend en POST /api/chat. Pide la ubicación del navegador
    (con permiso) SOLO para calcular a qué distancia está el estudiante de
@@ -208,7 +208,7 @@
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     mensaje,
-                    historial: historial.slice(-6),
+                    historial: historial.slice(-12),
                     ubicacion
                 })
             });

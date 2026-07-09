@@ -5,7 +5,7 @@
 //  12 a 16 años. Además calcula a qué distancia está el usuario de cada
 //  lugar patrimonial usando su ubicación (GPS del navegador).
 //
-//  La inteligencia la pone Groq (modelos Llama), que tiene una capa gratuita.
+//  La inteligencia la pone Groq (modelos de IA de código abierto), que tiene una capa gratuita.
 //  La clave va en la variable de entorno GROQ_API_KEY (nunca en el código
 //  ni en el frontend).
 //
@@ -19,9 +19,13 @@ const log = require("../logger");
 
 // ─── Configuración de Groq ────────────────────────────────────────
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
-// Modelo por defecto: rápido y gratuito. Se puede cambiar con la variable
-// de entorno GROQ_MODEL (p. ej. "llama-3.3-70b-versatile" para más calidad).
-const GROQ_MODEL = process.env.GROQ_MODEL || "llama-3.3-70b-versatile";
+// Modelo por defecto: el más inteligente de la capa gratuita de Groq
+// (razona antes de responder). Se puede cambiar con la variable de
+// entorno GROQ_MODEL sin tocar el código.
+const GROQ_MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
+// Si el modelo principal falla (p. ej. Groq lo retira o está saturado),
+// se reintenta automáticamente con este otro para que el chat no se caiga.
+const GROQ_MODEL_RESPALDO = "llama-3.3-70b-versatile";
 
 // ─── Lista de lugares patrimoniales (se carga una vez al arrancar) ─
 let LUGARES = [];
@@ -133,6 +137,9 @@ function contextoDistancias(ubicacion) {
 // de relleno (example.com) y notas internas tipo "(Nota: … ficticio …)".
 function limpiarRespuesta(texto) {
     let t = texto;
+    // Algunos modelos ponen las citas entre corchetes especiales 【…】;
+    // se convierten a paréntesis normales para que se lean bien.
+    t = t.replace(/【/g, " (").replace(/】/g, ") ");
     // Enlaces de ejemplo/placeholder
     t = t.replace(/https?:\/\/\S*(?:example|ejemplo|tusitio|tu-sitio)\.[^\s)]*/gi, "");
     // Notas o aclaraciones de edición entre paréntesis
@@ -144,6 +151,37 @@ function limpiarRespuesta(texto) {
     t = t.replace(/[ \t]{2,}/g, " ").replace(/ +([.,;:])/g, "$1").replace(/[ \t]+\n/g, "\n");
     t = t.replace(/\n{3,}/g, "\n\n");
     return t.trim();
+}
+
+// ─── Llamada a Groq con un modelo dado ─────────────────────────────
+// AbortController evita que la petición se quede colgada para siempre.
+async function llamarGroq(modelo, messages) {
+    const cuerpo = {
+        model: modelo,
+        messages,
+        temperature: 0.4,
+        max_tokens: 1400
+    };
+    // Los modelos "gpt-oss" razonan antes de responder; con esfuerzo "low"
+    // piensan lo justo sin demorar la respuesta. Los demás modelos no
+    // aceptan este parámetro, por eso solo se envía cuando aplica.
+    if (modelo.includes("gpt-oss")) cuerpo.reasoning_effort = "low";
+
+    const controlador = new AbortController();
+    const tiempoLimite = setTimeout(() => controlador.abort(), 20000);
+    try {
+        return await fetch(GROQ_URL, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${process.env.GROQ_API_KEY}`
+            },
+            body: JSON.stringify(cuerpo),
+            signal: controlador.signal
+        });
+    } finally {
+        clearTimeout(tiempoLimite);
+    }
 }
 
 // ─── POST /api/chat  → recibe un mensaje y devuelve la respuesta ────
@@ -166,7 +204,7 @@ router.post("/", async (req, res) => {
             return res.status(400).json({ ok: false, error: "La pregunta es demasiado larga." });
         }
 
-        // Historial reciente (máximo 6 mensajes) para dar contexto de la conversación,
+        // Historial reciente (máximo 12 mensajes) para dar contexto de la conversación,
         // filtrando solo los campos válidos y limitando su tamaño.
         const historialSeguro = Array.isArray(historial)
             ? historial
@@ -176,7 +214,7 @@ router.post("/", async (req, res) => {
                           (m.role === "user" || m.role === "assistant") &&
                           typeof m.content === "string"
                   )
-                  .slice(-6)
+                  .slice(-12)
                   .map((m) => ({ role: m.role, content: m.content.slice(0, 1000) }))
             : [];
 
@@ -192,28 +230,17 @@ router.post("/", async (req, res) => {
             { role: "user", content: mensaje.trim() }
         ];
 
-        // Llamada a Groq. AbortController evita que se quede colgada para siempre.
-        const controlador = new AbortController();
-        const tiempoLimite = setTimeout(() => controlador.abort(), 20000);
+        // Primer intento con el modelo principal; si falla, plan B con el
+        // modelo de respaldo para que el chat nunca deje de funcionar.
+        let respuestaGroq = await llamarGroq(GROQ_MODEL, messages);
 
-        let respuestaGroq;
-        try {
-            respuestaGroq = await fetch(GROQ_URL, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    Authorization: `Bearer ${process.env.GROQ_API_KEY}`
-                },
-                body: JSON.stringify({
-                    model: GROQ_MODEL,
-                    messages,
-                    temperature: 0.4,
-                    max_tokens: 900
-                }),
-                signal: controlador.signal
-            });
-        } finally {
-            clearTimeout(tiempoLimite);
+        if (!respuestaGroq.ok && GROQ_MODEL !== GROQ_MODEL_RESPALDO) {
+            const detallePrimero = await respuestaGroq.text().catch(() => "");
+            log.warn(
+                { status: respuestaGroq.status, detalle: detallePrimero, modelo: GROQ_MODEL },
+                "Chatbot: el modelo principal falló, probando el de respaldo"
+            );
+            respuestaGroq = await llamarGroq(GROQ_MODEL_RESPALDO, messages);
         }
 
         if (!respuestaGroq.ok) {
