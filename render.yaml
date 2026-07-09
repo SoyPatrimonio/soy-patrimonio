@@ -56,7 +56,7 @@ services:
       - key: GROQ_API_KEY
         sync: false
       - key: GROQ_MODEL
-        value: llama-3.1-8b-instant
+        value: llama-3.3-70b-versatile
       # ── Supabase Storage (subida de trabajos) ──
       - key: SUPABASE_URL
         value: https://njsmfzwflriigfpnmcal.supabase.co

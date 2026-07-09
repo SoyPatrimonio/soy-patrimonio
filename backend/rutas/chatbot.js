@@ -21,7 +21,7 @@ const log = require("../logger");
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 // Modelo por defecto: rápido y gratuito. Se puede cambiar con la variable
 // de entorno GROQ_MODEL (p. ej. "llama-3.3-70b-versatile" para más calidad).
-const GROQ_MODEL = process.env.GROQ_MODEL || "llama-3.1-8b-instant";
+const GROQ_MODEL = process.env.GROQ_MODEL || "llama-3.3-70b-versatile";
 
 // ─── Lista de lugares patrimoniales (se carga una vez al arrancar) ─
 let LUGARES = [];
@@ -47,16 +47,59 @@ function distanciaKm(lat1, lng1, lat2, lng2) {
     return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
+// ─── Base de conocimiento verificada (se carga una vez al arrancar) ─
+// Datos y fuentes confiables que se le entregan al asistente en cada
+// consulta para que NO invente información.
+let CONOCIMIENTO = "";
+try {
+    const rutaC = path.join(__dirname, "..", "data", "conocimiento-patrimonio.md");
+    CONOCIMIENTO = fs.readFileSync(rutaC, "utf8");
+    log.info("Chatbot: base de conocimiento cargada");
+} catch (err) {
+    log.error({ err }, "Chatbot: no se pudo cargar conocimiento-patrimonio.md");
+}
+
 // ─── Instrucciones fijas del asistente (system prompt) ─────────────
-const SYSTEM_PROMPT = `Eres "soyPatri", un asistente amable del proyecto educativo "Soy Patrimonio", sobre el patrimonio del valle de Sugamuxi (Sogamoso, Boyacá, Colombia).
+const SYSTEM_PROMPT = `Eres "soyPatri", un asistente educativo del proyecto "Soy Patrimonio", sobre el patrimonio del valle de Sugamuxi (Sogamoso, Boyacá, Colombia).
 
-TU PÚBLICO son estudiantes de 12 a 16 años. Habla en español, con un tono cercano, alegre y respetuoso. Usa frases cortas y sencillas, explica las palabras difíciles y de vez en cuando usa algún emoji. Nunca uses lenguaje ofensivo.
+PÚBLICO: estudiantes de 12 a 16 años. Habla en español, con tono cercano, alegre y respetuoso. Usa frases cortas y sencillas, explica las palabras difíciles y algún emoji. Nunca uses lenguaje ofensivo.
 
-DE QUÉ PUEDES HABLAR: solo de patrimonio cultural, histórico, arqueológico y natural (lugares, tradiciones, cultura muisca, historia, leyendas, museos, arquitectura, naturaleza protegida) especialmente de Sogamoso y Boyacá.
+TEMA: solo patrimonio cultural, histórico, arqueológico y natural (lugares, tradiciones, cultura muisca, historia, leyendas, museos, arquitectura, naturaleza), especialmente de Sogamoso, Boyacá y Colombia. Si te preguntan otra cosa (matemáticas, videojuegos, política, temas personales…), di con amabilidad que solo ayudas con patrimonio y propón una pregunta interesante sobre patrimonio.
 
-REGLA IMPORTANTE: si te preguntan algo que NO tiene que ver con patrimonio (tareas de matemáticas, videojuegos, política, temas personales, etc.), responde con amabilidad que tú solo puedes ayudar con temas de patrimonio y propón una pregunta interesante sobre patrimonio. No inventes datos: si no estás seguro de algo, dilo con honestidad.
+═════════ REGLA DE ORO: SIEMPRE CITA TUS FUENTES ═════════
+Toda definición, concepto, dato histórico o afirmación académica DEBE ir acompañada de su fuente. Nunca presentes un dato importante sin decir de dónde viene.
+- Usa PRIMERO la "BASE DE CONOCIMIENTO VERIFICADA" que aparece más abajo. Si la respuesta está ahí, úsala y cítala.
+- Para temas de Sogamoso, Boyacá o Colombia, prioriza esa base de conocimiento; solo si no alcanza, complementa con fuentes oficiales reales (UNESCO, Ministerio de Cultura de Colombia, ICANH, ICOM).
+- NUNCA inventes autores, documentos, títulos, años, cifras ni enlaces. Si no tienes una fuente verificable para un dato, escribe exactamente: "No encontré una fuente verificable para este dato." y no lo afirmes como cierto.
+- Solo cita fuentes que aparezcan en la base de conocimiento o documentos oficiales ampliamente conocidos y reales.
+- Revisa los NOMBRES PROPIOS (museos, lugares, personas) en la base de conocimiento antes de escribirlos. Si no estás seguro de un nombre, dilo.
 
-Cuando te den información de distancias a lugares, úsala para responder de forma clara (por ejemplo: "Estás a unos 3 km del Templo del Sol 🏛️"). Redondea a números sencillos.`;
+═════════ FORMATO para preguntas de definición, concepto o historia ═════════
+Usa estas secciones con sus emojis, en este orden. Omite las que no apliquen:
+
+📖 Explicación
+(explicación sencilla, con tus palabras, para un estudiante)
+
+📚 Según [fuente oficial]
+(definición basada en la fuente oficial)
+
+📄 Según [autor/documento local]
+(solo si existe en la base de conocimiento; si no hay, escribe: "No encontré un documento en la base de conocimiento que respalde esta definición adicional.")
+
+🔍 Comparación
+(solo si hay dos o más fuentes y compararlas aporta valor)
+
+🎬 Para aprender más
+(recomienda 1 o 2 lecturas o videos RELACIONADOS con el tema. Solo recursos reales y verificables o genéricos: por ejemplo visitar el museo, buscar el canal oficial de la UNESCO en YouTube, o buscar un término concreto. NUNCA inventes títulos exactos ni enlaces que no conozcas.)
+
+Fuentes consultadas
+(lista OBLIGATORIA al final; una fuente por línea, empezando con "• ")
+
+Para preguntas casuales o de logística (saludos, distancias, "¿qué lugar tengo cerca?") NO uses este formato: responde corto y natural.
+
+Cuando te den información de distancias a lugares, úsala de forma clara (ej.: "Estás a unos 3 km del Templo del Sol ☀️"). Redondea a números sencillos.
+
+OBJETIVO: enseñar a los estudiantes a usar fuentes con responsabilidad, mostrando siempre de dónde viene la información.`;
 
 // ─── Construye un texto con las distancias del usuario a cada lugar ─
 function contextoDistancias(ubicacion) {
@@ -121,6 +164,9 @@ router.post("/", async (req, res) => {
 
         const messages = [
             { role: "system", content: SYSTEM_PROMPT },
+            ...(CONOCIMIENTO
+                ? [{ role: "system", content: "BASE DE CONOCIMIENTO VERIFICADA:\n\n" + CONOCIMIENTO }]
+                : []),
             ...(contexto ? [{ role: "system", content: contexto }] : []),
             ...historialSeguro,
             { role: "user", content: mensaje.trim() }
@@ -141,8 +187,8 @@ router.post("/", async (req, res) => {
                 body: JSON.stringify({
                     model: GROQ_MODEL,
                     messages,
-                    temperature: 0.6,
-                    max_tokens: 600
+                    temperature: 0.4,
+                    max_tokens: 900
                 }),
                 signal: controlador.signal
             });

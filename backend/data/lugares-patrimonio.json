@@ -2,9 +2,9 @@
   "_nota": "Lista de lugares patrimoniales del valle de Sugamuxi (Sogamoso, Boyacá). Las coordenadas (lat = latitud, lng = longitud) son APROXIMADAS. Para afinarlas: abre Google Maps, haz clic derecho sobre el lugar y copia los dos números que aparecen. Puedes añadir, quitar o editar lugares libremente respetando este formato.",
   "lugares": [
     {
-      "nombre": "Museo Arqueológico de Sogamoso (Templo del Sol)",
+      "nombre": "Museo Arqueológico de Sogamoso \"Eliécer Silva Celis\" (Templo del Sol)",
       "categoria": "Patrimonio arqueológico muisca",
-      "descripcion": "Parque y museo donde se reconstruyó el Templo del Sol, el gran santuario de los muiscas dedicado al dios Sol (Sua). Aquí se conserva la memoria de la cultura muisca de Sugamuxi.",
+      "descripcion": "Museo administrado por la UPTC, nombrado en honor a su fundador, el antropólogo Eliécer Silva Celis. En su parque se reconstruyó el Templo del Sol, el gran santuario de los muiscas dedicado al dios Sol (Sua). Nota: en Sogamoso NO existe un \"Museo del Oro\".",
       "lat": 5.7069,
       "lng": -72.9179
     },
