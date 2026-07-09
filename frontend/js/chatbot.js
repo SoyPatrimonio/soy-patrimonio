@@ -3,7 +3,7 @@
 
    Se arma solo: crea su propio botón flotante, su ventana y carga su CSS.
    Para usarlo en una página, basta con incluir al final del <body>:
-       <script src="/js/chatbot.js?v=4" defer></script>
+       <script src="/js/chatbot.js?v=5" defer></script>
 
    Habla con el backend en POST /api/chat. Pide la ubicación del navegador
    (con permiso) SOLO para calcular a qué distancia está el estudiante de
@@ -87,7 +87,7 @@
             inicioMostrado = true;
             agregarMensaje(
                 "bot",
-                "¡Hola! 👋 Soy soyPatri. Puedo contarte sobre el patrimonio de Sogamoso y el valle de Sugamuxi: lugares, historia, cultura muisca y leyendas. Si me das permiso de ubicación, también te digo qué tan lejos estás de cada lugar. ¿Qué quieres saber?"
+                "¡Hola! 👋 soyPatri por aquí. Puedo contarte sobre el patrimonio de Sogamoso y el valle de Sugamuxi: lugares, historia, cultura muisca y leyendas. Si me das permiso de ubicación, también te digo qué tan lejos estás de cada lugar. ¿Qué quieres saber?"
             );
             mostrarSugerencias();
             pedirUbicacion();
