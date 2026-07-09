@@ -39,6 +39,24 @@ decirlo con honestidad y NO inventarlo.
 - La **Laguna de Tota** es el lago natural más grande de Colombia y fue un lugar sagrado
   para los muiscas.
 
+## Enlaces oficiales verificados (usar como link de la fuente)
+Solo se pueden compartir estos enlaces (o un enlace de BÚSQUEDA de YouTube). NUNCA inventar otras direcciones.
+- UNESCO — Patrimonio Mundial (Convención de 1972): https://whc.unesco.org/es/
+- UNESCO — Patrimonio Cultural Inmaterial (Convención de 2003): https://ich.unesco.org/es/
+- Ministerio de Cultura de Colombia (administra las leyes 397 de 1997 y 1185 de 2008): https://www.mincultura.gov.co
+- ICANH — Instituto Colombiano de Antropología e Historia: https://www.icanh.gov.co
+- ICOM — Consejo Internacional de Museos: https://icom.museum/es/
+- Museo Arqueológico de Sogamoso "Eliécer Silva Celis" (UPTC): https://www.uptc.edu.co/sitio/portal/sitios/universidad/vic_inv_ext/ext_univ/unidades/redmuseos/muarsoga/index.html
+- Museo y Templo del Sol (Turismo oficial de Boyacá): https://situr.boyaca.gov.co/atractivo-turistico/museo-arqueologico-y-templo-del-sol-2/
+- Templo del Sol de Sogamoso (Wikipedia): https://es.wikipedia.org/wiki/Templo_del_Sol_(Sogamoso)
+
+## Videos recomendados (reales y verificados)
+Usa el video que mejor se relacione con la pregunta. Si ninguno encaja, ofrece un enlace de BÚSQUEDA de YouTube con el formato https://www.youtube.com/results?search_query=TÉRMINOS (cambia TÉRMINOS por palabras del tema, separadas por +). NUNCA inventes el enlace de un video concreto.
+- Templo del Sol y Museo Eliécer Silva Celis (Sogamoso): https://www.youtube.com/watch?v=80-CqK1jrsk
+- La Cultura Muisca (resumen): https://www.youtube.com/watch?v=SeIUJL78n6o
+- ¿Qué es el Patrimonio Cultural? (explicación): https://www.youtube.com/watch?v=wze5ixR4XNU
+- Ejemplo de enlace de búsqueda para otros temas: https://www.youtube.com/results?search_query=patrimonio+cultural+muisca
+
 ## Reglas de honestidad
 - Si no hay un documento local del proyecto sobre el tema preguntado, decir:
   "No encontré un documento en la base de conocimiento que respalde esta definición adicional."

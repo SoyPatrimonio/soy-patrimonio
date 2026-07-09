@@ -3,7 +3,7 @@
 
    Se arma solo: crea su propio botón flotante, su ventana y carga su CSS.
    Para usarlo en una página, basta con incluir al final del <body>:
-       <script src="/js/chatbot.js?v=1" defer></script>
+       <script src="/js/chatbot.js?v=4" defer></script>
 
    Habla con el backend en POST /api/chat. Pide la ubicación del navegador
    (con permiso) SOLO para calcular a qué distancia está el estudiante de
@@ -26,7 +26,7 @@
         if (document.querySelector('link[data-sp-chat-css]')) return;
         const link = document.createElement("link");
         link.rel = "stylesheet";
-        link.href = "/css/chatbot.css?v=3";
+        link.href = "/css/chatbot.css?v=4";
         link.setAttribute("data-sp-chat-css", "");
         document.head.appendChild(link);
     })();
@@ -104,13 +104,43 @@
         if (e.key === "Escape" && abierto) cerrarVentana();
     });
 
+    // Escapa HTML para que el texto del bot no pueda inyectar etiquetas.
+    function escaparHtml(s) {
+        return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    // Convierte el texto del bot en HTML seguro: enlaces (markdown y sueltos)
+    // y **negrita**. Los enlaces se guardan como fichas para no procesarlos dos veces.
+    function formatearBot(texto) {
+        let t = escaparHtml(texto);
+        const enlaces = [];
+        const ficha = (html) => "@@L" + (enlaces.push(html) - 1) + "@@";
+        // 1) Enlaces en formato markdown: [texto](https://…)
+        t = t.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (m, txt, url) =>
+            ficha(`<a href="${url}" target="_blank" rel="noopener noreferrer">${txt}</a>`)
+        );
+        // 2) URLs sueltas
+        t = t.replace(/(https?:\/\/[^\s<]+)/g, (url) => {
+            let fin = "";
+            const m = url.match(/[.,;:)\]]+$/); // no incluir la puntuación final en el enlace
+            if (m) { fin = m[0]; url = url.slice(0, -fin.length); }
+            return ficha(`<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`) + fin;
+        });
+        // 3) Negrita
+        t = t.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+        // 4) Restaura los enlaces guardados
+        t = t.replace(/@@L([0-9]+)@@/g, (m, i) => enlaces[Number(i)]);
+        return t;
+    }
+
     // ── Pinta un mensaje en la conversación ───────────────────────
     function agregarMensaje(tipo, texto) {
         const div = document.createElement("div");
         div.className =
             "sp-chat-msg " +
             (tipo === "user" ? "sp-chat-msg-user" : tipo === "error" ? "sp-chat-msg-error" : "sp-chat-msg-bot");
-        div.textContent = texto;
+        if (tipo === "bot") div.innerHTML = formatearBot(texto);
+        else div.textContent = texto;
         zonaMsgs.appendChild(div);
         zonaMsgs.scrollTop = zonaMsgs.scrollHeight;
         return div;

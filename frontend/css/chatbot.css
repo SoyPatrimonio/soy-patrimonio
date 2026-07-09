@@ -137,6 +137,14 @@
     border: 1px solid #eadfc8;
     border-bottom-left-radius: 4px;
 }
+.sp-chat-msg-bot a {
+    color: #7c3aad;
+    font-weight: 600;
+    word-break: break-word;
+}
+.sp-chat-msg-bot a:hover {
+    text-decoration: underline;
+}
 .sp-chat-msg-user {
     align-self: flex-end;
     background: linear-gradient(135deg, #f0a500, #d97706);
@@ -247,6 +255,9 @@
     background: #2a3140;
     color: #e8e8e8;
     border-color: #3a4252;
+}
+:root[data-theme="dark"] .sp-chat-msg-bot a {
+    color: #c9a3ff;
 }
 :root[data-theme="dark"] .sp-chat-typing {
     background: #2a3140;

@@ -90,10 +90,10 @@ Usa estas secciones con sus emojis, en este orden. Omite las que no apliquen:
 (solo si hay dos o más fuentes y compararlas aporta valor)
 
 🎬 Para aprender más
-(recomienda 1 o 2 lecturas o videos RELACIONADOS con el tema. Solo recursos reales y verificables o genéricos: por ejemplo visitar el museo, buscar el canal oficial de la UNESCO en YouTube, o buscar un término concreto. NUNCA inventes títulos exactos ni enlaces que no conozcas.)
+(recomienda 1 o 2 recursos e incluye su ENLACE real, tomado de las secciones "Videos recomendados" o "Enlaces oficiales verificados" de la base de conocimiento. Si ninguno encaja, ofrece un enlace de búsqueda de YouTube con el formato exacto https://www.youtube.com/results?search_query=TÉRMINOS (reemplaza TÉRMINOS por palabras del tema separadas por +). NUNCA inventes el enlace de un video o página concreta.)
 
 Fuentes consultadas
-(lista OBLIGATORIA al final; una fuente por línea, empezando con "• ")
+(lista OBLIGATORIA al final; una fuente por línea empezando con "• ". Cuando la fuente tenga un enlace verificado en la base de conocimiento, escribe el enlace real al final de esa misma línea. Nunca inventes enlaces: usa solo los de la base de conocimiento o un enlace de búsqueda de YouTube.)
 
 Para preguntas casuales o de logística (saludos, distancias, "¿qué lugar tengo cerca?") NO uses este formato: responde corto y natural.
 
