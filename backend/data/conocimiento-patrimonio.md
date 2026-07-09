@@ -40,7 +40,9 @@ decirlo con honestidad y NO inventarlo.
   para los muiscas.
 
 ## Enlaces oficiales verificados (fuentes confiables)
-Estos enlaces están verificados; úsalos con confianza. También puedes compartir otros enlaces relevantes y apropiados que conozcas (páginas oficiales, universidades, Wikipedia, videos de YouTube, etc.).
+Estos enlaces están verificados y puedes usarlos con confianza, pero NO son los únicos:
+si puedes buscar en internet, busca y comparte los mejores enlaces reales que encuentres
+sobre el tema (páginas oficiales, universidades, Wikipedia, videos de YouTube, etc.).
 - UNESCO — Patrimonio Mundial (Convención de 1972): https://whc.unesco.org/es/
 - UNESCO — Patrimonio Cultural Inmaterial (Convención de 2003): https://ich.unesco.org/es/
 - Ministerio de Cultura de Colombia (administra las leyes 397 de 1997 y 1185 de 2008): https://www.mincultura.gov.co
@@ -51,7 +53,10 @@ Estos enlaces están verificados; úsalos con confianza. También puedes compart
 - Templo del Sol de Sogamoso (Wikipedia): https://es.wikipedia.org/wiki/Templo_del_Sol_(Sogamoso)
 
 ## Videos recomendados (reales y verificados)
-Usa el video que mejor se relacione con la pregunta. También puedes recomendar otros videos apropiados que conozcas, o un enlace de búsqueda de YouTube con el formato https://www.youtube.com/results?search_query=TÉRMINOS (cambia TÉRMINOS por palabras del tema, separadas por +).
+Estos videos son seguros, pero lo mejor es BUSCAR EN INTERNET videos actuales sobre el
+tema preguntado y recomendar los mejores que encuentres (apropiados para 12-16 años).
+Usa los de esta lista cuando encajen con la pregunta, o un enlace de búsqueda de YouTube
+con el formato https://www.youtube.com/results?search_query=TÉRMINOS como última opción.
 - Templo del Sol y Museo Eliécer Silva Celis (Sogamoso): https://www.youtube.com/watch?v=80-CqK1jrsk
 - La Cultura Muisca (resumen): https://www.youtube.com/watch?v=SeIUJL78n6o
 - ¿Qué es el Patrimonio Cultural? (explicación): https://www.youtube.com/watch?v=wze5ixR4XNU

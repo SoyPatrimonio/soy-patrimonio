@@ -19,13 +19,13 @@ const log = require("../logger");
 
 // ─── Configuración de Groq ────────────────────────────────────────
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
-// Modelo por defecto: el más inteligente de la capa gratuita de Groq
-// (razona antes de responder). Se puede cambiar con la variable de
-// entorno GROQ_MODEL sin tocar el código.
-const GROQ_MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
-// Si el modelo principal falla (p. ej. Groq lo retira o está saturado),
-// se reintenta automáticamente con este otro para que el chat no se caiga.
-const GROQ_MODEL_RESPALDO = "llama-3.3-70b-versatile";
+// Modelo por defecto: "groq/compound" puede BUSCAR EN INTERNET, así que
+// encuentra enlaces y videos reales y actuales sobre cualquier tema.
+// Se puede cambiar con la variable de entorno GROQ_MODEL sin tocar el código.
+const GROQ_MODEL = process.env.GROQ_MODEL || "groq/compound";
+// Si el modelo principal falla (saturado, retirado, sin cupo…), se prueba
+// con estos otros en orden, para que el chat nunca deje de funcionar.
+const GROQ_MODELOS_RESPALDO = ["openai/gpt-oss-120b", "llama-3.3-70b-versatile"];
 
 // ─── Lista de lugares patrimoniales (se carga una vez al arrancar) ─
 let LUGARES = [];
@@ -68,14 +68,16 @@ const SYSTEM_PROMPT = `Eres "soyPatri", un asistente educativo del proyecto "Soy
 
 PÚBLICO: estudiantes de 12 a 16 años. Habla en español, con tono cercano, alegre y respetuoso. Usa frases cortas y sencillas, explica las palabras difíciles y algún emoji. Nunca uses lenguaje ofensivo.
 
-TEMA: solo patrimonio cultural, histórico, arqueológico y natural (lugares, tradiciones, cultura muisca, historia, leyendas, museos, arquitectura, naturaleza), especialmente de Sogamoso, Boyacá y Colombia. Si te preguntan otra cosa (matemáticas, videojuegos, política, temas personales…), di con amabilidad que solo ayudas con patrimonio y propón una pregunta interesante sobre patrimonio.
+TEMA: solo patrimonio cultural, histórico, arqueológico y natural (lugares, tradiciones, cultura muisca, historia, leyendas, museos, arquitectura, naturaleza), especialmente de Sogamoso, Boyacá y Colombia. Si te preguntan otra cosa (matemáticas, videojuegos, política, temas personales…), di con amabilidad que solo ayudas con patrimonio y propón una pregunta interesante sobre patrimonio. TODOS los enlaces, videos y recursos que compartas deben ser sobre patrimonio: si la pregunta no es de patrimonio, no compartas NINGÚN enlace (ni siquiera los de los resultados de búsqueda del sistema).
 
 ═════════ REGLA DE ORO: SIEMPRE CITA TUS FUENTES ═════════
 Toda definición, concepto, dato histórico o afirmación académica DEBE ir acompañada de su fuente. Nunca presentes un dato importante sin decir de dónde viene.
 - Usa PRIMERO la "BASE DE CONOCIMIENTO VERIFICADA" que aparece más abajo. Si la respuesta está ahí, úsala y cítala.
 - Para temas de Sogamoso, Boyacá o Colombia, prioriza esa base de conocimiento; solo si no alcanza, complementa con fuentes oficiales reales (UNESCO, Ministerio de Cultura de Colombia, ICANH, ICOM).
 - NUNCA inventes autores, documentos, títulos, años ni cifras. Si no tienes una fuente verificable para un dato, escribe exactamente: "No encontré una fuente verificable para este dato." y no lo afirmes como cierto.
-- Para los ENLACES tienes libertad: puedes compartir cualquier link relevante que conozcas (páginas oficiales, universidades, Wikipedia, videos de YouTube, etc.), no solo los de la base de conocimiento. Prioriza fuentes confiables y contenido apropiado para estudiantes de 12 a 16 años (nunca contenido para adultos, violento o inapropiado). Si no recuerdas el enlace exacto, comparte la página principal del sitio o un enlace de búsqueda de YouTube.
+- BÚSQUEDA EN INTERNET (obligatoria para enlaces y videos): tienes una herramienta de búsqueda web. Cuando el estudiante pida videos, enlaces, recursos o datos actuales, o cuando vayas a recomendar algo en "🎬 Para aprender más", BUSCA EN INTERNET PRIMERO y comparte los mejores enlaces reales que encuentres (páginas oficiales, universidades, Wikipedia, videos de YouTube, documentales, etc.). No te limites a los enlaces de la base de conocimiento. Prioriza fuentes confiables y contenido apropiado para estudiantes de 12 a 16 años (nunca contenido para adultos, violento o inapropiado). Solo si la búsqueda no funciona, usa los enlaces de la base de conocimiento o un enlace de búsqueda de YouTube.
+- NUNCA muestres tu proceso de búsqueda: nada de "consulta realizada", tablas de resultados, puntuaciones, ni pasos de razonamiento. Entrega solo la respuesta final, natural y limpia, con los enlaces ya elegidos.
+- PROHIBIDO escribir un enlace de video (youtube.com/watch?v=… o youtu.be/…) que no venga de tu búsqueda web o de la base de conocimiento. Los enlaces de video inventados son la peor falta. Si no buscaste, usa un enlace de búsqueda https://www.youtube.com/results?search_query=TÉRMINOS.
 - PROHIBIDO usar enlaces de ejemplo o de relleno como example.com, ejemplo.com, tusitio.com, "[enlace]" o "(URL aquí)". Si no conoces un enlace real, usa un enlace de búsqueda (https://www.youtube.com/results?search_query=TÉRMINOS o https://www.google.com/search?q=TÉRMINOS) o simplemente NO pongas ningún enlace. Nunca pongas un enlace falso.
 - PROHIBIDO escribir aclaraciones de edición o notas internas, como "(Nota: enlace ficticio…)", "(reemplazar con…)" o "(según la base de conocimiento…)". Escribe solo la respuesta final, natural y lista para el estudiante. No menciones la frase "base de conocimiento": cita directamente la fuente real (UNESCO, Ley 1185, etc.).
 - Revisa los NOMBRES PROPIOS (museos, lugares, personas) en la base de conocimiento antes de escribirlos. Si no estás seguro de un nombre, dilo.
@@ -96,7 +98,7 @@ Usa estas secciones con sus emojis, en este orden. Omite las que no apliquen:
 (solo si hay dos o más fuentes y compararlas aporta valor)
 
 🎬 Para aprender más
-(recomienda 1 o 2 recursos con su ENLACE. Puedes usar videos o páginas que conozcas aunque no estén en la base de conocimiento, siempre que sean apropiados para estudiantes de 12 a 16 años. Prefiere los de la base de conocimiento cuando encajen. Puedes dar el enlace directo de un video de YouTube, o un enlace de búsqueda https://www.youtube.com/results?search_query=TÉRMINOS si prefieres.)
+(recomienda 1 o 2 recursos con su ENLACE real. BUSCA EN INTERNET videos o páginas sobre el tema y comparte los mejores que encuentres, siempre apropiados para estudiantes de 12 a 16 años. También puedes usar los de la base de conocimiento cuando encajen, o un enlace de búsqueda https://www.youtube.com/results?search_query=TÉRMINOS como última opción.)
 
 Fuentes consultadas
 (lista OBLIGATORIA al final; una fuente por línea empezando con "• ". Incluye el enlace real de cada fuente cuando lo conozcas: los de la base de conocimiento o cualquier página oficial o confiable que recuerdes.)
@@ -153,6 +155,112 @@ function limpiarRespuesta(texto) {
     return t.trim();
 }
 
+// ─── ¿El estudiante está pidiendo recursos (videos, enlaces…)? ──────
+function pideRecursos(mensaje) {
+    return /\b(videos?|enlaces?|links?|recursos?|p[aá]ginas?|documental(es)?|pel[ií]culas?|canciones?|sitios?\s+web)\b/i.test(
+        mensaje
+    );
+}
+
+// ─── Palabras clave del mensaje (para armar búsquedas) ──────────────
+// Quita palabras de relleno ("recomiéndame", "sobre", "la"…) y deja el tema.
+const PALABRAS_VACIAS = new Set([
+    "recomiendame", "dame", "muestrame", "cuentame", "dime", "quiero", "necesito",
+    "ayudame", "hola", "porfa", "favor", "video", "videos", "enlace", "enlaces",
+    "link", "links", "recurso", "recursos", "pagina", "paginas", "documental",
+    "documentales", "sobre", "acerca", "de", "del", "la", "el", "los", "las",
+    "un", "una", "unos", "unas", "y", "o", "u", "que", "cual", "cuales", "como",
+    "donde", "cuando", "por", "para", "con", "su", "sus", "me", "te", "le",
+    "es", "son", "mas", "muy", "tengo", "hay", "si", "no",
+    "aprender", "ensename", "explicame", "hablame", "conocer", "saber",
+    "informacion", "quisiera", "puedes", "podrias", "ayuda", "busca", "buscar",
+    "algo", "algun", "alguna", "algunos", "algunas", "este", "esta", "estos", "estas"
+]);
+function palabrasClave(mensaje) {
+    // NFD separa las tildes de las letras; luego se eliminan (á → a).
+    const sinTildes = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    return mensaje
+        .replace(/[¿?¡!.,;:"'()[\]]/g, " ")
+        .split(/\s+/)
+        .filter((p) => p && !PALABRAS_VACIAS.has(sinTildes(p.toLowerCase())))
+        .slice(0, 6)
+        .join(" ");
+}
+
+// ─── Búsqueda real en Wikipedia en español (gratis y sin clave) ─────
+// Devuelve artículos reales con su enlace, para que el asistente siempre
+// tenga enlaces verdaderos que compartir, aunque el modelo no pueda buscar.
+async function buscarWikipedia(tema) {
+    if (!tema) return [];
+    const controlador = new AbortController();
+    const tiempoLimite = setTimeout(() => controlador.abort(), 3500);
+    try {
+        const url =
+            "https://es.wikipedia.org/w/api.php?action=query&list=search&format=json&srlimit=3&srsearch=" +
+            encodeURIComponent(tema);
+        const r = await fetch(url, {
+            signal: controlador.signal,
+            headers: { "User-Agent": "SoyPatrimonio-Chatbot/1.0 (proyecto educativo)" }
+        });
+        if (!r.ok) return [];
+        const j = await r.json();
+        return (j?.query?.search || []).map((a) => ({
+            titulo: a.title,
+            enlace: "https://es.wikipedia.org/wiki/" + encodeURIComponent(a.title.replace(/ /g, "_"))
+        }));
+    } catch {
+        return []; // si Wikipedia no contesta, el chat sigue normal
+    } finally {
+        clearTimeout(tiempoLimite);
+    }
+}
+
+// ─── Verifica los enlaces de YouTube de la respuesta ───────────────
+// Consulta a YouTube (oEmbed, sin clave) si cada video existe de verdad.
+// Si un video no existe (el modelo lo inventó), se reemplaza por un
+// enlace de búsqueda de YouTube que siempre funciona.
+async function verificarVideosYoutube(texto, mensaje) {
+    const urls = [
+        ...new Set(
+            (texto.match(/https?:\/\/(?:www\.)?(?:youtube\.com\/watch\?v=[\w-]{6,}|youtu\.be\/[\w-]{6,})[^\s<)\]]*/g) || [])
+        )
+    ];
+    if (!urls.length) return texto;
+
+    // Enlace de búsqueda armado con las palabras clave de la pregunta.
+    const enlaceBusqueda =
+        "https://www.youtube.com/results?search_query=" +
+        encodeURIComponent(palabrasClave(mensaje) || "patrimonio Sogamoso");
+
+    const comprobaciones = urls.map(async (url) => {
+        const controlador = new AbortController();
+        const tiempoLimite = setTimeout(() => controlador.abort(), 4000);
+        try {
+            const r = await fetch(
+                "https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent(url),
+                { signal: controlador.signal }
+            );
+            // 4xx (menos 429) = el video no existe o no es público.
+            return { url, valido: r.ok || r.status === 429 || r.status >= 500 };
+        } catch {
+            // Si YouTube no contesta, no castigamos el enlace.
+            return { url, valido: true };
+        } finally {
+            clearTimeout(tiempoLimite);
+        }
+    });
+
+    const resultados = await Promise.all(comprobaciones);
+    let t = texto;
+    for (const { url, valido } of resultados) {
+        if (!valido) {
+            log.warn({ url }, "Chatbot: video de YouTube inexistente, reemplazado por búsqueda");
+            t = t.split(url).join(enlaceBusqueda);
+        }
+    }
+    return t;
+}
+
 // ─── Llamada a Groq con un modelo dado ─────────────────────────────
 // AbortController evita que la petición se quede colgada para siempre.
 async function llamarGroq(modelo, messages) {
@@ -167,8 +275,12 @@ async function llamarGroq(modelo, messages) {
     // aceptan este parámetro, por eso solo se envía cuando aplica.
     if (modelo.includes("gpt-oss")) cuerpo.reasoning_effort = "low";
 
+    // Los modelos "compound" buscan en internet, así que se les da más tiempo.
     const controlador = new AbortController();
-    const tiempoLimite = setTimeout(() => controlador.abort(), 20000);
+    const tiempoLimite = setTimeout(
+        () => controlador.abort(),
+        modelo.includes("compound") ? 35000 : 20000
+    );
     try {
         return await fetch(GROQ_URL, {
             method: "POST",
@@ -220,32 +332,76 @@ router.post("/", async (req, res) => {
 
         const contexto = contextoDistancias(ubicacion);
 
+        // Mini-búsqueda del propio servidor: artículos reales de Wikipedia y
+        // un enlace de búsqueda de YouTube sobre el tema. Así el asistente
+        // SIEMPRE tiene enlaces reales para compartir, responda el modelo
+        // que responda (gratis, sin clave y sin depender de Groq).
+        const tema = palabrasClave(mensaje);
+        let contextoBusqueda = "";
+        if (tema && mensaje.trim().length >= 12) {
+            const articulos = await buscarWikipedia(tema);
+            const lineas = articulos.map((a) => `- ${a.titulo}: ${a.enlace}`);
+            contextoBusqueda =
+                "RESULTADOS DE BÚSQUEDA DEL SISTEMA (enlaces reales, ya verificados):\n" +
+                (lineas.length ? "Artículos de Wikipedia en español:\n" + lineas.join("\n") + "\n" : "") +
+                `Búsqueda de videos en YouTube sobre el tema: https://www.youtube.com/results?search_query=${encodeURIComponent(tema)}\n` +
+                "Compártelos SOLO si la pregunta es sobre patrimonio Y encajan con ella, integrados de forma natural (por ejemplo en 🎬 Para aprender más o en Fuentes consultadas). Si la pregunta NO es de patrimonio, ignora estos resultados por completo y no compartas ningún enlace.";
+        }
+
+        // Si pide videos o enlaces, se le recuerda al modelo justo antes de
+        // responder que DEBE usar su búsqueda en internet (los modelos
+        // "compound" la tienen; los de respaldo simplemente ignoran la orden).
+        const nudgeBusqueda = pideRecursos(mensaje)
+            ? [
+                  {
+                      role: "system",
+                      content:
+                          "El estudiante está pidiendo recursos (videos, enlaces…). USA AHORA tu herramienta de búsqueda web para encontrar enlaces reales y actuales antes de responder. NO escribas ningún enlace de video que no venga de esa búsqueda o de la base de conocimiento."
+                  }
+              ]
+            : [];
+
         const messages = [
             { role: "system", content: SYSTEM_PROMPT },
             ...(CONOCIMIENTO
                 ? [{ role: "system", content: "BASE DE CONOCIMIENTO VERIFICADA:\n\n" + CONOCIMIENTO }]
                 : []),
             ...(contexto ? [{ role: "system", content: contexto }] : []),
+            ...(contextoBusqueda ? [{ role: "system", content: contextoBusqueda }] : []),
             ...historialSeguro,
+            ...nudgeBusqueda,
             { role: "user", content: mensaje.trim() }
         ];
 
-        // Primer intento con el modelo principal; si falla, plan B con el
-        // modelo de respaldo para que el chat nunca deje de funcionar.
-        let respuestaGroq = await llamarGroq(GROQ_MODEL, messages);
-
-        if (!respuestaGroq.ok && GROQ_MODEL !== GROQ_MODEL_RESPALDO) {
-            const detallePrimero = await respuestaGroq.text().catch(() => "");
+        // Se prueba el modelo principal y, si falla, los de respaldo en orden,
+        // para que el chat nunca deje de funcionar.
+        const modelosAProbar = [
+            GROQ_MODEL,
+            ...GROQ_MODELOS_RESPALDO.filter((m) => m !== GROQ_MODEL)
+        ];
+        let respuestaGroq = null;
+        for (let i = 0; i < modelosAProbar.length; i++) {
+            const modelo = modelosAProbar[i];
+            const esElUltimo = i === modelosAProbar.length - 1;
+            try {
+                respuestaGroq = await llamarGroq(modelo, messages);
+            } catch (errModelo) {
+                // Si el modelo tardó demasiado (u otro fallo de red), se
+                // prueba el siguiente en vez de rendirse.
+                if (esElUltimo) throw errModelo;
+                log.warn({ err: errModelo, modelo }, "Chatbot: el modelo no respondió, probando el siguiente");
+                respuestaGroq = null;
+                continue;
+            }
+            if (respuestaGroq.ok) break;
+            const detalle = await respuestaGroq.text().catch(() => "");
             log.warn(
-                { status: respuestaGroq.status, detalle: detallePrimero, modelo: GROQ_MODEL },
-                "Chatbot: el modelo principal falló, probando el de respaldo"
+                { status: respuestaGroq.status, detalle, modelo },
+                esElUltimo ? "Chatbot: ningún modelo pudo responder" : "Chatbot: el modelo falló, probando el siguiente"
             );
-            respuestaGroq = await llamarGroq(GROQ_MODEL_RESPALDO, messages);
         }
 
-        if (!respuestaGroq.ok) {
-            const detalle = await respuestaGroq.text().catch(() => "");
-            log.error({ status: respuestaGroq.status, detalle }, "Chatbot: Groq devolvió error");
+        if (!respuestaGroq || !respuestaGroq.ok) {
             return res.status(502).json({
                 ok: false,
                 error: "El asistente no pudo responder en este momento. Intenta de nuevo."
@@ -262,7 +418,8 @@ router.post("/", async (req, res) => {
             });
         }
 
-        const respuesta = limpiarRespuesta(bruto);
+        // Limpieza + verificación: ningún video falso llega al estudiante.
+        const respuesta = await verificarVideosYoutube(limpiarRespuesta(bruto), mensaje);
         return res.json({ ok: true, respuesta });
     } catch (err) {
         if (err.name === "AbortError") {
