@@ -39,8 +39,8 @@ decirlo con honestidad y NO inventarlo.
 - La **Laguna de Tota** es el lago natural más grande de Colombia y fue un lugar sagrado
   para los muiscas.
 
-## Enlaces oficiales verificados (usar como link de la fuente)
-Solo se pueden compartir estos enlaces (o un enlace de BÚSQUEDA de YouTube). NUNCA inventar otras direcciones.
+## Enlaces oficiales verificados (fuentes confiables)
+Estos enlaces están verificados; úsalos con confianza. También puedes compartir otros enlaces relevantes y apropiados que conozcas (páginas oficiales, universidades, Wikipedia, videos de YouTube, etc.).
 - UNESCO — Patrimonio Mundial (Convención de 1972): https://whc.unesco.org/es/
 - UNESCO — Patrimonio Cultural Inmaterial (Convención de 2003): https://ich.unesco.org/es/
 - Ministerio de Cultura de Colombia (administra las leyes 397 de 1997 y 1185 de 2008): https://www.mincultura.gov.co
@@ -51,7 +51,7 @@ Solo se pueden compartir estos enlaces (o un enlace de BÚSQUEDA de YouTube). NU
 - Templo del Sol de Sogamoso (Wikipedia): https://es.wikipedia.org/wiki/Templo_del_Sol_(Sogamoso)
 
 ## Videos recomendados (reales y verificados)
-Usa el video que mejor se relacione con la pregunta. Si ninguno encaja, ofrece un enlace de BÚSQUEDA de YouTube con el formato https://www.youtube.com/results?search_query=TÉRMINOS (cambia TÉRMINOS por palabras del tema, separadas por +). NUNCA inventes el enlace de un video concreto.
+Usa el video que mejor se relacione con la pregunta. También puedes recomendar otros videos apropiados que conozcas, o un enlace de búsqueda de YouTube con el formato https://www.youtube.com/results?search_query=TÉRMINOS (cambia TÉRMINOS por palabras del tema, separadas por +).
 - Templo del Sol y Museo Eliécer Silva Celis (Sogamoso): https://www.youtube.com/watch?v=80-CqK1jrsk
 - La Cultura Muisca (resumen): https://www.youtube.com/watch?v=SeIUJL78n6o
 - ¿Qué es el Patrimonio Cultural? (explicación): https://www.youtube.com/watch?v=wze5ixR4XNU
@@ -60,5 +60,6 @@ Usa el video que mejor se relacione con la pregunta. Si ninguno encaja, ofrece u
 ## Reglas de honestidad
 - Si no hay un documento local del proyecto sobre el tema preguntado, decir:
   "No encontré un documento en la base de conocimiento que respalde esta definición adicional."
-- Nunca inventar nombres de museos, autores, libros, videos, fechas ni cifras.
+- Nunca inventar nombres de museos, autores, libros, fechas ni cifras.
+- Los enlaces (páginas y videos) sí pueden ser cualquiera que sea relevante y apropiado para la edad, no solo los de esta lista.
 - Ante la duda sobre un nombre propio, revisar esta base de conocimiento antes de afirmar.
