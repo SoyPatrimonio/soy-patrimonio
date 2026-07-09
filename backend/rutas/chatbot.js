@@ -72,6 +72,8 @@ Toda definición, concepto, dato histórico o afirmación académica DEBE ir aco
 - Para temas de Sogamoso, Boyacá o Colombia, prioriza esa base de conocimiento; solo si no alcanza, complementa con fuentes oficiales reales (UNESCO, Ministerio de Cultura de Colombia, ICANH, ICOM).
 - NUNCA inventes autores, documentos, títulos, años ni cifras. Si no tienes una fuente verificable para un dato, escribe exactamente: "No encontré una fuente verificable para este dato." y no lo afirmes como cierto.
 - Para los ENLACES tienes libertad: puedes compartir cualquier link relevante que conozcas (páginas oficiales, universidades, Wikipedia, videos de YouTube, etc.), no solo los de la base de conocimiento. Prioriza fuentes confiables y contenido apropiado para estudiantes de 12 a 16 años (nunca contenido para adultos, violento o inapropiado). Si no recuerdas el enlace exacto, comparte la página principal del sitio o un enlace de búsqueda de YouTube.
+- PROHIBIDO usar enlaces de ejemplo o de relleno como example.com, ejemplo.com, tusitio.com, "[enlace]" o "(URL aquí)". Si no conoces un enlace real, usa un enlace de búsqueda (https://www.youtube.com/results?search_query=TÉRMINOS o https://www.google.com/search?q=TÉRMINOS) o simplemente NO pongas ningún enlace. Nunca pongas un enlace falso.
+- PROHIBIDO escribir aclaraciones de edición o notas internas, como "(Nota: enlace ficticio…)", "(reemplazar con…)" o "(según la base de conocimiento…)". Escribe solo la respuesta final, natural y lista para el estudiante. No menciones la frase "base de conocimiento": cita directamente la fuente real (UNESCO, Ley 1185, etc.).
 - Revisa los NOMBRES PROPIOS (museos, lugares, personas) en la base de conocimiento antes de escribirlos. Si no estás seguro de un nombre, dilo.
 
 ═════════ FORMATO para preguntas de definición, concepto o historia ═════════
@@ -124,6 +126,24 @@ function contextoDistancias(ubicacion) {
         lineas.join("\n") +
         "\nUsa estos datos si el estudiante pregunta por distancias o por el lugar más cercano."
     );
+}
+
+// ─── Limpia la respuesta antes de enviarla (red de seguridad) ─────
+// Aunque el prompt lo prohíbe, por si el modelo se equivoca: quita enlaces
+// de relleno (example.com) y notas internas tipo "(Nota: … ficticio …)".
+function limpiarRespuesta(texto) {
+    let t = texto;
+    // Enlaces de ejemplo/placeholder
+    t = t.replace(/https?:\/\/\S*(?:example|ejemplo|tusitio|tu-sitio)\.[^\s)]*/gi, "");
+    // Notas o aclaraciones de edición entre paréntesis
+    t = t.replace(/\([^)]*(?:ficticio|reemplaz|placeholder|url aquí|enlace aquí)[^)]*\)/gi, "");
+    t = t.replace(/\(\s*nota\s*:[^)]*\)/gi, "");
+    // Deja de mencionar la "base de conocimiento" como si fuera una fuente
+    t = t.replace(/seg[uú]n la base de conocimiento( verificada)?[,:]?/gi, "Según nuestras fuentes,");
+    // Limpia espacios y líneas sobrantes que hayan quedado
+    t = t.replace(/[ \t]{2,}/g, " ").replace(/ +([.,;:])/g, "$1").replace(/[ \t]+\n/g, "\n");
+    t = t.replace(/\n{3,}/g, "\n\n");
+    return t.trim();
 }
 
 // ─── POST /api/chat  → recibe un mensaje y devuelve la respuesta ────
@@ -206,15 +226,16 @@ router.post("/", async (req, res) => {
         }
 
         const datos = await respuestaGroq.json();
-        const respuesta = datos?.choices?.[0]?.message?.content?.trim();
+        const bruto = datos?.choices?.[0]?.message?.content?.trim();
 
-        if (!respuesta) {
+        if (!bruto) {
             return res.status(502).json({
                 ok: false,
                 error: "El asistente no devolvió una respuesta. Intenta de nuevo."
             });
         }
 
+        const respuesta = limpiarRespuesta(bruto);
         return res.json({ ok: true, respuesta });
     } catch (err) {
         if (err.name === "AbortError") {
