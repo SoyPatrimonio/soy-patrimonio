@@ -1702,6 +1702,42 @@ function iniciarServidor() {
         console.log("═══════════════════════════════════════════════════════\n");
     });
 
+    // ── Keep-alive: anti "cargando" de Render + anti-pausa de Supabase ──
+    // Render free apaga el servicio tras 15 min sin tráfico → la siguiente
+    // visita ve la pantalla de "cargando" (~50s de arranque en frío).
+    // Supabase free pausa el proyecto tras varios días sin actividad en la BD.
+    // Solución: cada 14 min la app se auto-visita en /api/health (que hace un
+    // SELECT 1). Eso (a) genera tráfico entrante y evita que Render duerma, y
+    // (b) mantiene viva la conexión a Supabase para que no se pause.
+    // Render inyecta RENDER_EXTERNAL_URL automáticamente (la URL pública del
+    // servicio). En local no existe → el auto-ping queda desactivado.
+    if (process.env.NODE_ENV === "production" && ES_WORKER_PRINCIPAL) {
+        const urlBase = process.env.KEEP_ALIVE_URL || process.env.RENDER_EXTERNAL_URL;
+        if (urlBase) {
+            const pingUrl = urlBase.replace(/\/+$/, "") + "/api/health";
+            const CADA_MS = 14 * 60 * 1000; // 14 min (< 15 min de inactividad de Render)
+            const ping = async () => {
+                try {
+                    const r = await fetch(pingUrl, {
+                        signal: AbortSignal.timeout(15000),
+                        headers: { "User-Agent": "soypatri-keepalive" }
+                    });
+                    log.info({ status: r.status }, "keep-alive ping");
+                } catch (e) {
+                    log.warn({ err: e?.message || String(e) }, "keep-alive ping falló");
+                }
+            };
+            const intervalo = setInterval(ping, CADA_MS);
+            if (intervalo.unref) intervalo.unref(); // no impedir el cierre limpio
+            // Primer ping a los 30s (deja que el server termine de arrancar)
+            const primero = setTimeout(ping, 30 * 1000);
+            if (primero.unref) primero.unref();
+            console.log(`[keep-alive] auto-ping activo cada 14 min → ${pingUrl}`);
+        } else {
+            console.log("[keep-alive] sin RENDER_EXTERNAL_URL; auto-ping desactivado");
+        }
+    }
+
     // ── Graceful shutdown ─────────────────────────────────────────
     process.on("SIGTERM", () => {
         console.log("Cerrando servidor...");
