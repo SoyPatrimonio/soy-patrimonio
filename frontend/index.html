@@ -561,18 +561,27 @@
             function siguiente() { irA(indice + 1); }
             function anterior() { irA(indice - 1); }
 
-            function iniciar() { timer = setInterval(siguiente, INTERVALO); }
-            function parar() { clearInterval(timer); }
-            function reiniciar() { parar(); iniciar(); }
+            function parar() { clearInterval(timer); timer = null; }
+            // iniciar() siempre borra el temporizador previo: así nunca se
+            // acumulan varios setInterval a la vez (evita que se acelere/salte).
+            function iniciar() { parar(); timer = setInterval(siguiente, INTERVALO); }
+            function reiniciar() { iniciar(); }
+
+            // ¿El ratón está encima o el foco sigue dentro del carrusel?
+            function enUso() {
+                return carrusel.matches(':hover') || carrusel.contains(document.activeElement);
+            }
+            // Reanudar solo si el usuario ya no está interactuando.
+            function reanudar() { if (!enUso()) iniciar(); }
 
             nextBtn.addEventListener('click', function () { siguiente(); reiniciar(); });
             prevBtn.addEventListener('click', function () { anterior(); reiniciar(); });
 
             // Pausar al pasar el ratón o al enfocar (accesibilidad)
             carrusel.addEventListener('mouseenter', parar);
-            carrusel.addEventListener('mouseleave', iniciar);
+            carrusel.addEventListener('mouseleave', reanudar);
             carrusel.addEventListener('focusin', parar);
-            carrusel.addEventListener('focusout', iniciar);
+            carrusel.addEventListener('focusout', reanudar);
 
             // Navegación con teclado
             carrusel.addEventListener('keydown', function (e) {
