@@ -43,14 +43,14 @@
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
 
-    <link rel="preload" as="style" href="css/global.css?v=hero22">
-    <link rel="preload" as="style" href="css/inicio.css?v=hero22">
+    <link rel="preload" as="style" href="css/global.css?v=hero23">
+    <link rel="preload" as="style" href="css/inicio.css?v=hero23">
 
     <link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css?v=7.2.0">
 
-    <link rel="stylesheet" href="css/global.css?v=hero22">
-    <link rel="stylesheet" href="css/inicio.css?v=hero22">
-    <link rel="stylesheet" href="css/mobile-responsive.css?v=hero22">
+    <link rel="stylesheet" href="css/global.css?v=hero23">
+    <link rel="stylesheet" href="css/inicio.css?v=hero23">
+    <link rel="stylesheet" href="css/mobile-responsive.css?v=hero23">
 
     <link rel="icon" href="imagenes/logo_icon.ico">
     <link rel="apple-touch-icon" href="imagenes/Soggamoso.png">
@@ -178,7 +178,7 @@
     </header>
 
     <main>
-        <section class="hero-section" aria-labelledby="hero-title" style="background-image: url('/imagenes/soguis2.png?v=hero22'); background-size: cover; background-position: 25% center; background-repeat: no-repeat; background-color: #2c3e50; display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 100px 20px 80px; text-align: center; color: white; position: relative;">
+        <section class="hero-section" aria-labelledby="hero-title" style="background-image: url('/imagenes/soguis2.png?v=hero23'); background-size: cover; background-position: 25% center; background-repeat: no-repeat; background-color: #2c3e50; display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 100px 20px 80px; text-align: center; color: white; position: relative;">
             <div class="hero-content" style="max-width: 900px; width: 100%; margin: 0 auto; padding: 50px 40px; background: rgba(44, 62, 80, 0.85); border-radius: 20px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 20px 60px rgba(0,0,0,0.4);">
                 <h1 id="hero-title" class="hero-title">SOY PATRIMONIO</h1>
                 <p class="hero-subtitle">
@@ -201,23 +201,28 @@
                 aria-label="Galería de fotos del patrimonio de Sogamoso">
                 <div class="carrusel-viewport">
                     <div class="carrusel-track" id="carruselTrack">
-                        <div class="carrusel-slide"><img src="/imagenes/galeria-inicio/foto-1.jpeg?v=hero22"
-                                alt="Patrimonio de Sogamoso (1)" loading="lazy" decoding="async"></div>
-                        <div class="carrusel-slide"><img src="/imagenes/galeria-inicio/foto-2.jpeg?v=hero22"
+                        <div class="carrusel-slide"><img src="/imagenes/galeria-inicio/foto-1.jpeg?v=hero23"
+                                alt="Patrimonio de Sogamoso (1)" loading="eager" decoding="async"></div>
+                        <div class="carrusel-slide"><img src="/imagenes/galeria-inicio/foto-2.jpeg?v=hero23"
                                 alt="Patrimonio de Sogamoso (2)" loading="lazy" decoding="async"></div>
-                        <div class="carrusel-slide"><img src="/imagenes/galeria-inicio/foto-3.jpeg?v=hero22"
+                        <div class="carrusel-slide"><img src="/imagenes/galeria-inicio/foto-3.jpeg?v=hero23"
                                 alt="Patrimonio de Sogamoso (3)" loading="lazy" decoding="async"></div>
-                        <div class="carrusel-slide"><img src="/imagenes/galeria-inicio/foto-4.jpeg?v=hero22"
+                        <div class="carrusel-slide"><img src="/imagenes/galeria-inicio/foto-4.jpeg?v=hero23"
                                 alt="Patrimonio de Sogamoso (4)" loading="lazy" decoding="async"></div>
-                        <div class="carrusel-slide"><img src="/imagenes/galeria-inicio/foto-5.jpeg?v=hero22"
+                        <div class="carrusel-slide"><img src="/imagenes/galeria-inicio/foto-5.jpeg?v=hero23"
                                 alt="Patrimonio de Sogamoso (5)" loading="lazy" decoding="async"></div>
-                        <div class="carrusel-slide"><img src="/imagenes/galeria-inicio/foto-6.jpeg?v=hero22"
+                        <div class="carrusel-slide"><img src="/imagenes/galeria-inicio/foto-6.jpeg?v=hero23"
                                 alt="Patrimonio de Sogamoso (6)" loading="lazy" decoding="async"></div>
-                        <div class="carrusel-slide"><img src="/imagenes/galeria-inicio/foto-7.jpeg?v=hero22"
+                        <div class="carrusel-slide"><img src="/imagenes/galeria-inicio/foto-7.jpeg?v=hero23"
                                 alt="Patrimonio de Sogamoso (7)" loading="lazy" decoding="async"></div>
-                        <div class="carrusel-slide"><img src="/imagenes/galeria-inicio/foto-8.jpeg?v=hero22"
+                        <div class="carrusel-slide"><img src="/imagenes/galeria-inicio/foto-8.jpeg?v=hero23"
                                 alt="Patrimonio de Sogamoso (8)" loading="lazy" decoding="async"></div>
+                        <div class="carrusel-slide"><img src="/imagenes/galeria-inicio/foto-9.jpeg?v=hero23"
+                                alt="Patrimonio de Sogamoso (9)" loading="lazy" decoding="async"></div>
+                        <div class="carrusel-slide"><img src="/imagenes/galeria-inicio/foto-10.jpeg?v=hero23"
+                                alt="Patrimonio de Sogamoso (10)" loading="lazy" decoding="async"></div>
                     </div>
+                    <span class="carrusel-contador" id="carruselContador" aria-hidden="true">1 / 10</span>
                 </div>
                 <button class="carrusel-btn carrusel-btn--prev" id="carruselPrev" type="button"
                     aria-label="Foto anterior">
@@ -526,53 +531,108 @@
             const carrusel = document.querySelector('.descubrir-carrusel');
             if (!carrusel) return;
 
+            const viewport = carrusel.querySelector('.carrusel-viewport');
             const track = carrusel.querySelector('#carruselTrack');
-            const slides = Array.from(track.children);
+            const originales = Array.from(track.children);
             const prevBtn = carrusel.querySelector('#carruselPrev');
             const nextBtn = carrusel.querySelector('#carruselNext');
             const dotsCont = carrusel.querySelector('#carruselDots');
-            if (!slides.length) return;
+            const contador = carrusel.querySelector('#carruselContador');
+            const N = originales.length;
+            if (N < 2) return;   // con 0-1 fotos no hay nada que rotar
 
-            let indice = 0;
-            let timer = null;
             const INTERVALO = 4500;
+            const reduceMov = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            let timer = null;
+            let seguro = null;
+            let bloqueado = false;
 
-            // Crear los puntos indicadores
-            const dots = slides.map(function (_, i) {
+            // --- Bucle infinito: clonamos la última foto al inicio y la primera
+            //     al final. Al llegar a un clon, saltamos (sin animar) a la foto
+            //     real equivalente: el giro se ve continuo, sin rebobinado. ---
+            const clonUltima = originales[N - 1].cloneNode(true);
+            const clonPrimera = originales[0].cloneNode(true);
+            clonUltima.setAttribute('aria-hidden', 'true');
+            clonPrimera.setAttribute('aria-hidden', 'true');
+            track.insertBefore(clonUltima, originales[0]);
+            track.appendChild(clonPrimera);
+
+            // La foto real i ocupa la posición i+1 dentro del track (por el clon inicial).
+            let pos = 1;
+
+            function colocar(animar) {
+                track.style.transition = (animar && !reduceMov) ? '' : 'none';
+                track.style.transform = 'translateX(-' + (pos * 100) + '%)';
+            }
+
+            function indiceReal() { return ((pos - 1) % N + N) % N; }
+
+            // Puntos indicadores
+            const dots = originales.map(function (_, i) {
                 const dot = document.createElement('button');
                 dot.type = 'button';
-                dot.className = 'carrusel-dot' + (i === 0 ? ' activo' : '');
+                dot.className = 'carrusel-dot';
                 dot.setAttribute('role', 'tab');
                 dot.setAttribute('aria-label', 'Ir a la foto ' + (i + 1));
-                dot.addEventListener('click', function () { irA(i); reiniciar(); });
+                dot.addEventListener('click', function () { irAReal(i); reiniciar(); });
                 dotsCont.appendChild(dot);
                 return dot;
             });
 
-            function irA(n) {
-                indice = (n + slides.length) % slides.length;
-                track.style.transform = 'translateX(-' + (indice * 100) + '%)';
-                dots.forEach(function (d, i) {
-                    d.classList.toggle('activo', i === indice);
-                    d.setAttribute('aria-selected', i === indice ? 'true' : 'false');
+            function actualizarUI() {
+                const i = indiceReal();
+                dots.forEach(function (d, k) {
+                    d.classList.toggle('activo', k === i);
+                    d.setAttribute('aria-selected', k === i ? 'true' : 'false');
                 });
+                if (contador) contador.textContent = (i + 1) + ' / ' + N;
             }
 
-            function siguiente() { irA(indice + 1); }
-            function anterior() { irA(indice - 1); }
+            function snapSiClon() {
+                if (pos === 0) { pos = N; colocar(false); }
+                else if (pos === N + 1) { pos = 1; colocar(false); }
+            }
+            function finMovimiento() { clearTimeout(seguro); snapSiClon(); bloqueado = false; }
+            track.addEventListener('transitionend', function (e) {
+                if (e.target === track) finMovimiento();
+            });
+
+            function mover(dir) {
+                if (bloqueado) return;
+                pos += dir;
+                actualizarUI();
+                if (reduceMov) { colocar(false); snapSiClon(); return; }
+                bloqueado = true;
+                colocar(true);
+                // Red de seguridad por si 'transitionend' no llegara a dispararse.
+                clearTimeout(seguro);
+                seguro = setTimeout(finMovimiento, 750);
+            }
+            function siguiente() { mover(1); }
+            function anterior() { mover(-1); }
+
+            function irAReal(i) {
+                if (bloqueado) return;
+                pos = i + 1;
+                actualizarUI();
+                if (reduceMov) { colocar(false); return; }
+                bloqueado = true;
+                colocar(true);
+                clearTimeout(seguro);
+                seguro = setTimeout(finMovimiento, 750);
+            }
 
             function parar() { clearInterval(timer); timer = null; }
-            // iniciar() siempre borra el temporizador previo: así nunca se
-            // acumulan varios setInterval a la vez (evita que se acelere/salte).
-            function iniciar() { parar(); timer = setInterval(siguiente, INTERVALO); }
+            function iniciar() {
+                parar();
+                if (!reduceMov) timer = setInterval(siguiente, INTERVALO);
+            }
             function reiniciar() { iniciar(); }
 
-            // ¿El ratón está encima o el foco sigue dentro del carrusel?
             function enUso() {
                 return carrusel.matches(':hover') || carrusel.contains(document.activeElement);
             }
-            // Reanudar solo si el usuario ya no está interactuando.
-            function reanudar() { if (!enUso()) iniciar(); }
+            function reanudar() { if (!enUso() && !document.hidden) iniciar(); }
 
             nextBtn.addEventListener('click', function () { siguiente(); reiniciar(); });
             prevBtn.addEventListener('click', function () { anterior(); reiniciar(); });
@@ -583,13 +643,37 @@
             carrusel.addEventListener('focusin', parar);
             carrusel.addEventListener('focusout', reanudar);
 
+            // Pausar cuando la pestaña no está visible
+            document.addEventListener('visibilitychange', function () {
+                if (document.hidden) parar(); else reanudar();
+            });
+
             // Navegación con teclado
             carrusel.addEventListener('keydown', function (e) {
                 if (e.key === 'ArrowRight') { siguiente(); reiniciar(); }
                 else if (e.key === 'ArrowLeft') { anterior(); reiniciar(); }
             });
 
-            irA(0);
+            // --- Deslizar con el dedo (swipe) en móvil ---
+            let x0 = 0, y0 = 0, tocando = false;
+            viewport.addEventListener('touchstart', function (e) {
+                x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
+                tocando = true; parar();
+            }, { passive: true });
+            viewport.addEventListener('touchend', function (e) {
+                if (!tocando) return;
+                tocando = false;
+                const dx = e.changedTouches[0].clientX - x0;
+                const dy = e.changedTouches[0].clientY - y0;
+                // Solo cuenta como swipe si el gesto es más horizontal que vertical.
+                if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+                    if (dx < 0) siguiente(); else anterior();
+                }
+                reanudar();
+            });
+
+            colocar(false);
+            actualizarUI();
             iniciar();
         })();
     </script>
