@@ -343,8 +343,8 @@ textarea {
 
 /* ============================================
    Carrusel de fotos — sección "¿Qué vas a Descubrir?"
-   Marco invisible: sin caja ni bordes; solo se ven las fotos, limpias sobre
-   el fondo blanco. Controles sutiles en el coral del sitio.
+   Sencillo (estilo Bootstrap): solo las fotos y las flechas prev/next.
+   Sin marco, sin bordes, sin sombra, sin puntos ni contador.
    ============================================ */
 .descubrir-carrusel {
     position: relative;
@@ -356,14 +356,12 @@ textarea {
 .carrusel-viewport {
     position: relative;
     overflow: hidden;
-    border-radius: 18px;
     touch-action: pan-y;
-    box-shadow: 0 14px 34px -16px rgba(20, 30, 45, 0.3);
 }
 
 .carrusel-track {
     display: flex;
-    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 0.6s ease-in-out;
     will-change: transform;
     -webkit-user-select: none;
     user-select: none;
@@ -372,7 +370,6 @@ textarea {
 .carrusel-slide {
     flex: 0 0 100%;
     min-width: 100%;
-    overflow: hidden;
 }
 
 .carrusel-slide img {
@@ -381,123 +378,52 @@ textarea {
     height: clamp(240px, 45vw, 480px);
     object-fit: cover;
     pointer-events: none;
-    transform: scale(1.02);
 }
 
-/* Ken Burns: la foto activa "respira" con un zoom muy lento */
-.carrusel-slide.activa img {
-    animation: kenBurns 7s ease-out both;
-}
-
-@keyframes kenBurns {
-    from { transform: scale(1.02) translate3d(0, 0, 0); }
-    to   { transform: scale(1.1) translate3d(-1.4%, -1.4%, 0); }
-}
-
-/* Contador discreto "01 / 10" */
-.carrusel-contador {
-    position: absolute;
-    right: 12px;
-    bottom: 12px;
-    z-index: 3;
-    padding: 5px 11px;
-    border-radius: 999px;
-    background: rgba(44, 62, 80, 0.5);
-    -webkit-backdrop-filter: blur(4px);
-    backdrop-filter: blur(4px);
-    color: #fff;
-    font-size: 0.78rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    font-variant-numeric: tabular-nums;
-    pointer-events: none;
-}
-
-.carrusel-contador b { font-weight: 800; }
-
-/* Flechas prev/next */
+/* Flechas prev/next (sencillas) */
 .carrusel-btn {
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
     z-index: 3;
-    width: 48px;
-    height: 48px;
+    width: 46px;
+    height: 46px;
     border: none;
     border-radius: 50%;
-    background: rgba(44, 62, 80, 0.45);
+    background: rgba(0, 0, 0, 0.4);
     color: #fff;
     font-size: 1.1rem;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    -webkit-backdrop-filter: blur(4px);
-    backdrop-filter: blur(4px);
-    transition: background var(--transition-speed) ease, transform var(--transition-speed) ease;
+    opacity: 0.85;
+    transition: opacity var(--transition-speed) ease, background var(--transition-speed) ease;
 }
 
 .carrusel-btn:hover,
 .carrusel-btn:focus-visible {
-    background: var(--secondary-color);
-    transform: translateY(-50%) scale(1.08);
+    opacity: 1;
+    background: rgba(0, 0, 0, 0.6);
     outline: none;
 }
 
-.carrusel-btn--prev { left: 14px; }
-.carrusel-btn--next { right: 14px; }
-
-/* Puntos indicadores (sobre el fondo blanco, bajo la foto) */
-.carrusel-dots {
-    display: flex;
-    justify-content: center;
-    gap: 8px;
-    padding: 16px 0 0;
-    flex-wrap: wrap;
-}
-
-.carrusel-dot {
-    width: 10px;
-    height: 10px;
-    padding: 0;
-    border: none;
-    border-radius: 999px;
-    background: #cbd3da;
-    cursor: pointer;
-    transition: width 0.35s ease, background 0.35s ease;
-}
-
-.carrusel-dot:hover,
-.carrusel-dot:focus-visible {
-    background: #9aa7b2;
-    outline: none;
-}
-
-.carrusel-dot.activo {
-    width: 28px;
-    background: var(--secondary-color);
-}
+.carrusel-btn--prev { left: 12px; }
+.carrusel-btn--next { right: 12px; }
 
 @media (max-width: 600px) {
     .carrusel-btn {
-        width: 42px;
-        height: 42px;
+        width: 40px;
+        height: 40px;
         font-size: 1rem;
     }
 
     .carrusel-btn--prev { left: 8px; }
     .carrusel-btn--next { right: 8px; }
-
-    .carrusel-contador { font-size: 0.72rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .carrusel-track { transition: none; }
-
-    .carrusel-slide.activa img {
-        animation: none;
-        transform: scale(1.02);
-    }
 }
 
 .feature-card {
