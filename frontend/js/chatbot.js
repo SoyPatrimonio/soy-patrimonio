@@ -3,7 +3,7 @@
 
    Se arma solo: crea su propio botón flotante, su ventana y carga su CSS.
    Para usarlo en una página, basta con incluir al final del <body>:
-       <script src="/js/chatbot.js?v=7" defer></script>
+       <script src="/js/chatbot.js?v=8" defer></script>
 
    Habla con el backend en POST /api/chat. Pide la ubicación del navegador
    (con permiso) SOLO para calcular a qué distancia está el estudiante de
@@ -17,16 +17,18 @@
     window.__spChatCargado = true;
 
     const API_URL = "/api/chat";
+    const AVATAR = "/imagenes/soypatri.png?v=1";
     const historial = [];   // memoria corta de la conversación
     let ubicacion = null;   // { lat, lng } si el estudiante da permiso
     let enviando = false;
+    let ultimoTipo = null;  // para agrupar mensajes seguidos del bot
 
     // ── Carga el CSS del widget ───────────────────────────────────
     (function cargarCSS() {
         if (document.querySelector('link[data-sp-chat-css]')) return;
         const link = document.createElement("link");
         link.rel = "stylesheet";
-        link.href = "/css/chatbot.css?v=5";
+        link.href = "/css/chatbot.css?v=6";
         link.setAttribute("data-sp-chat-css", "");
         document.head.appendChild(link);
     })();
@@ -55,7 +57,9 @@
             <form class="sp-chat-form" autocomplete="off">
                 <input class="sp-chat-input" type="text" maxlength="1000"
                        placeholder="Escribe tu pregunta…" aria-label="Escribe tu pregunta" />
-                <button class="sp-chat-enviar" type="submit" aria-label="Enviar">➤</button>
+                <button class="sp-chat-enviar" type="submit" aria-label="Enviar">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3.4 20.4l17.45-7.48a1 1 0 0 0 0-1.84L3.4 3.6a1 1 0 0 0-1.39 1.2L4.1 11.1 14 12l-9.9.9-2.09 6.3a1 1 0 0 0 1.39 1.2z"/></svg>
+                </button>
             </form>
         </section>
     `;
@@ -81,8 +85,45 @@
     let abierto = false;
     let inicioMostrado = false;
 
+    // ── Burbuja "teaser" que invita a preguntar ───────────────────
+    let teaser = null;
+    function teaserDescartado() {
+        try { return localStorage.getItem("spChatTeaser") === "no"; } catch (e) { return false; }
+    }
+    function recordarDescarte() {
+        try { localStorage.setItem("spChatTeaser", "no"); } catch (e) { /* sin problema */ }
+    }
+    function quitarTeaser(recordar) {
+        if (recordar) recordarDescarte();
+        if (!teaser) return;
+        const t = teaser;
+        teaser = null;
+        t.setAttribute("data-cerrando", "1");
+        setTimeout(() => t.remove(), 260);
+    }
+    function mostrarTeaser() {
+        if (teaser || abierto || teaserDescartado()) return;
+        teaser = document.createElement("div");
+        teaser.className = "sp-chat-teaser";
+        teaser.setAttribute("role", "button");
+        teaser.setAttribute("tabindex", "0");
+        teaser.innerHTML =
+            '<button class="sp-chat-teaser-cerrar" type="button" aria-label="Cerrar aviso">&times;</button>' +
+            "<span>¡Hola! 👋 ¿Dudas sobre el <strong>patrimonio</strong>? Pregúntame.</span>";
+        teaser.querySelector(".sp-chat-teaser-cerrar").addEventListener("click", (e) => {
+            e.stopPropagation();
+            quitarTeaser(true);
+        });
+        teaser.addEventListener("click", () => abrir());
+        teaser.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abrir(); }
+        });
+        cont.appendChild(teaser);
+    }
+
     // ── Abrir / cerrar ────────────────────────────────────────────
     function abrir() {
+        quitarTeaser(true);
         ventana.hidden = false;
         abierto = true;
         input.focus();
@@ -136,16 +177,49 @@
         return t;
     }
 
+    function scrollAbajo() {
+        zonaMsgs.scrollTop = zonaMsgs.scrollHeight;
+    }
+
+    // Crea el avatar de soyPatri. Si el mensaje anterior también fue del bot,
+    // lo deja invisible (pero ocupando espacio) para agrupar los mensajes.
+    function crearAvatar(agrupado) {
+        const av = document.createElement("img");
+        av.className = "sp-chat-avatar" + (agrupado ? " sp-chat-avatar-oculto" : "");
+        av.src = AVATAR;
+        av.alt = "";
+        av.width = 28;
+        av.height = 28;
+        return av;
+    }
+
     // ── Pinta un mensaje en la conversación ───────────────────────
     function agregarMensaje(tipo, texto) {
+        // Los errores van centrados, sin avatar ni fila.
+        if (tipo === "error") {
+            const div = document.createElement("div");
+            div.className = "sp-chat-msg sp-chat-msg-error";
+            div.textContent = texto;
+            zonaMsgs.appendChild(div);
+            ultimoTipo = null;
+            scrollAbajo();
+            return div;
+        }
+
+        const row = document.createElement("div");
+        row.className = "sp-chat-row " + (tipo === "user" ? "sp-chat-row-user" : "sp-chat-row-bot");
+
+        if (tipo === "bot") row.appendChild(crearAvatar(ultimoTipo === "bot"));
+
         const div = document.createElement("div");
-        div.className =
-            "sp-chat-msg " +
-            (tipo === "user" ? "sp-chat-msg-user" : tipo === "error" ? "sp-chat-msg-error" : "sp-chat-msg-bot");
+        div.className = "sp-chat-msg " + (tipo === "user" ? "sp-chat-msg-user" : "sp-chat-msg-bot");
         if (tipo === "bot") div.innerHTML = formatearBot(texto);
         else div.textContent = texto;
-        zonaMsgs.appendChild(div);
-        zonaMsgs.scrollTop = zonaMsgs.scrollHeight;
+        row.appendChild(div);
+
+        zonaMsgs.appendChild(row);
+        ultimoTipo = tipo;
+        scrollAbajo();
         return div;
     }
 
@@ -167,14 +241,18 @@
         zonaSugerencias.innerHTML = "";
     }
 
-    // Indicador "escribiendo…"
+    // Indicador "escribiendo…" (fila del bot, con su avatar)
     function mostrarTyping() {
+        const row = document.createElement("div");
+        row.className = "sp-chat-row sp-chat-row-bot";
+        row.appendChild(crearAvatar(ultimoTipo === "bot"));
         const div = document.createElement("div");
         div.className = "sp-chat-typing";
         div.innerHTML = "<span></span><span></span><span></span>";
-        zonaMsgs.appendChild(div);
-        zonaMsgs.scrollTop = zonaMsgs.scrollHeight;
-        return div;
+        row.appendChild(div);
+        zonaMsgs.appendChild(row);
+        scrollAbajo();
+        return row;
     }
 
     // ── Ubicación del navegador (opcional) ────────────────────────
@@ -241,4 +319,7 @@
         input.value = "";
         enviar(texto);
     });
+
+    // Tras unos segundos, invita a preguntar (una sola vez).
+    setTimeout(mostrarTeaser, 4200);
 })();
