@@ -3,7 +3,7 @@
 
    Se arma solo: crea su propio botón flotante, su ventana y carga su CSS.
    Para usarlo en una página, basta con incluir al final del <body>:
-       <script src="/js/chatbot.js?v=6" defer></script>
+       <script src="/js/chatbot.js?v=7" defer></script>
 
    Habla con el backend en POST /api/chat. Pide la ubicación del navegador
    (con permiso) SOLO para calcular a qué distancia está el estudiante de
@@ -26,7 +26,7 @@
         if (document.querySelector('link[data-sp-chat-css]')) return;
         const link = document.createElement("link");
         link.rel = "stylesheet";
-        link.href = "/css/chatbot.css?v=4";
+        link.href = "/css/chatbot.css?v=5";
         link.setAttribute("data-sp-chat-css", "");
         document.head.appendChild(link);
     })();
@@ -40,10 +40,13 @@
         </button>
         <section class="sp-chat-ventana" role="dialog" aria-label="Chat de patrimonio soyPatri" hidden>
             <header class="sp-chat-header">
-                <img class="sp-chat-header-icono" src="/imagenes/soypatri.png?v=1" alt="" width="36" height="36" />
+                <div class="sp-chat-header-avatar">
+                    <img class="sp-chat-header-icono" src="/imagenes/soypatri.png?v=1" alt="" width="42" height="42" />
+                    <span class="sp-chat-online" aria-hidden="true"></span>
+                </div>
                 <div class="sp-chat-header-texto">
                     <strong>soyPatri</strong>
-                    <span>Tu guía del patrimonio</span>
+                    <span>En línea · Tu guía del patrimonio</span>
                 </div>
                 <button class="sp-chat-cerrar" type="button" aria-label="Cerrar el chat">&times;</button>
             </header>
