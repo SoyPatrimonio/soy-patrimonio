@@ -1,4 +1,4 @@
-/* chatbot.js — Widget del chatbot de patrimonio "soyPatri"
+/* chatbot.js — Widget del chatbot de patrimonio "soy patri"
    Soy Patrimonio.
 
    Se arma solo: crea su propio botón flotante, su ventana y carga su CSS.
@@ -28,7 +28,7 @@
         if (document.querySelector('link[data-sp-chat-css]')) return;
         const link = document.createElement("link");
         link.rel = "stylesheet";
-        link.href = "/css/chatbot.css?v=6";
+        link.href = "/css/chatbot.css?v=7";
         link.setAttribute("data-sp-chat-css", "");
         document.head.appendChild(link);
     })();
@@ -40,14 +40,14 @@
         <button class="sp-chat-boton" type="button" aria-label="Abrir el chat de patrimonio" title="¿Preguntas sobre patrimonio?">
             <img class="sp-chat-boton-img" src="/imagenes/soypatri.png?v=1" alt="" width="62" height="62" />
         </button>
-        <section class="sp-chat-ventana" role="dialog" aria-label="Chat de patrimonio soyPatri" hidden>
+        <section class="sp-chat-ventana" role="dialog" aria-label="Chat de patrimonio soy patri" hidden>
             <header class="sp-chat-header">
                 <div class="sp-chat-header-avatar">
                     <img class="sp-chat-header-icono" src="/imagenes/soypatri.png?v=1" alt="" width="42" height="42" />
                     <span class="sp-chat-online" aria-hidden="true"></span>
                 </div>
                 <div class="sp-chat-header-texto">
-                    <strong>soyPatri</strong>
+                    <strong>soy patri</strong>
                     <span>En línea · Tu guía del patrimonio</span>
                 </div>
                 <button class="sp-chat-cerrar" type="button" aria-label="Cerrar el chat">&times;</button>
@@ -131,7 +131,7 @@
             inicioMostrado = true;
             agregarMensaje(
                 "bot",
-                "¡Hola! 👋 soyPatri por aquí. Puedo contarte sobre el patrimonio de Sogamoso y el valle de Sugamuxi: lugares, historia, cultura muisca y leyendas. Si me das permiso de ubicación, también te digo qué tan lejos estás de cada lugar. ¿Qué quieres saber?"
+                "¡Hola! 👋 soy patri por aquí. Puedo contarte sobre el patrimonio de Sogamoso y el valle de Sugamuxi: lugares, historia, cultura muisca y leyendas. Si me das permiso de ubicación, también te digo qué tan lejos estás de cada lugar. ¿Qué quieres saber?"
             );
             mostrarSugerencias();
             pedirUbicacion();
@@ -181,7 +181,7 @@
         zonaMsgs.scrollTop = zonaMsgs.scrollHeight;
     }
 
-    // Crea el avatar de soyPatri. Si el mensaje anterior también fue del bot,
+    // Crea el avatar de soy patri. Si el mensaje anterior también fue del bot,
     // lo deja invisible (pero ocupando espacio) para agrupar los mensajes.
     function crearAvatar(agrupado) {
         const av = document.createElement("img");
