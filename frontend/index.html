@@ -44,12 +44,12 @@
     <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
 
     <link rel="preload" as="style" href="css/global.css?v=hero26">
-    <link rel="preload" as="style" href="css/inicio.css?v=hero26">
+    <link rel="preload" as="style" href="css/inicio.css?v=explor1">
 
     <link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css?v=7.2.0">
 
     <link rel="stylesheet" href="css/global.css?v=hero26">
-    <link rel="stylesheet" href="css/inicio.css?v=hero26">
+    <link rel="stylesheet" href="css/inicio.css?v=explor1">
     <link rel="stylesheet" href="css/mobile-responsive.css?v=hero26">
 
     <link rel="icon" href="imagenes/logo_icon.ico">
@@ -398,41 +398,33 @@
         </section>
         <section class="testimonials-section" aria-labelledby="testimonials-title">
             <h2 id="testimonials-title" class="section-title">Lo que Dicen Nuestros Exploradores</h2>
-            <div class="testimonial-slider">
+            <p class="testimonials-intro">Comparte lo que has descubierto sobre el patrimonio. ¡Tu comentario aparecerá aquí! 💬</p>
+
+            <form id="testimonioForm" class="testimonial-form" autocomplete="off">
+                <input type="text" id="testimonioNombre" class="testimonial-form__input" maxlength="40"
+                    placeholder="Tu nombre" required aria-label="Tu nombre" />
+                <textarea id="testimonioTexto" class="testimonial-form__textarea" rows="3" maxlength="500" required
+                    aria-label="Tu comentario"
+                    placeholder="Cuéntanos qué descubriste sobre el patrimonio de tu ciudad..."></textarea>
+                <!-- Campo trampa anti-robots: las personas no lo ven, debe quedar vacío -->
+                <input type="text" id="testimonioWeb" class="testimonial-form__hp" tabindex="-1" autocomplete="off"
+                    aria-hidden="true" />
+                <div class="testimonial-form__actions">
+                    <button type="submit" id="btnTestimonio" class="testimonial-form__submit">
+                        <i class="fas fa-paper-plane" aria-hidden="true"></i> Publicar comentario
+                    </button>
+                </div>
+                <div id="testimonioAlerta" class="testimonial-alerta" aria-live="polite"></div>
+            </form>
+
+            <div class="testimonial-slider" id="listaTestimonios" aria-live="polite">
                 <blockquote class="testimonial-card">
                     <p class="testimonial-text">
                         Gracias a Soy Patrimonio, ahora conozco la historia de mi ciudad de una forma divertida.
                         Mi lugar favorito es la Catedral, ¡aprendí que tiene más de 200 años!
                     </p>
-                    <cite class="testimonial-author">— María, 10 años</cite>
+                    <cite class="testimonial-author">— María</cite>
                 </blockquote>
-            </div>
-        </section>
-
-        <!-- ============================================
-             COMENTARIOS DE ESTUDIANTES (inline)
-             ============================================ -->
-        <section class="comentarios-section" aria-labelledby="comentarios-title">
-            <h2 id="comentarios-title" class="section-title comentarios-section__titulo">Comentarios de la comunidad</h2>
-            <p class="comentarios-section__intro">Comparte tus impresiones sobre el patrimonio de Sogamoso.</p>
-
-            <div id="comentarioFormWrap" class="comentario-form-wrap">
-                <div id="comentarioAviso" class="comentario-aviso" hidden>
-                    <a href="/login.html" class="comentario-aviso__link">Inicia sesión</a> para comentar.
-                </div>
-                <form id="comentarioForm" class="comentario-form" hidden>
-                    <label for="comentarioTexto" class="comentario-form__label">Tu comentario</label>
-                    <textarea id="comentarioTexto" class="comentario-form__textarea" rows="3" maxlength="1000" required
-                        placeholder="Escribe aquí tu comentario..."></textarea>
-                    <div class="comentario-form__actions">
-                        <button type="submit" id="btnComentar" class="comentario-form__submit">Comentar</button>
-                    </div>
-                </form>
-                <div id="comentarioAlerta" class="comentario-alerta" aria-live="polite"></div>
-            </div>
-
-            <div id="listaComentarios" aria-live="polite">
-                <p class="comentarios-cargando">Cargando comentarios...</p>
             </div>
         </section>
     </main>
@@ -517,7 +509,7 @@
     <script src="/js/ui.js" defer></script>
     <script src="/js/global.js" defer></script>
     <script src="/js/inicio.js" defer></script>
-    <script src="/js/comentarios-sitio.js" defer></script>
+    <script src="/js/comentarios-sitio.js?v=2" defer></script>
     <script src="/js/galeria-home.js" defer></script>
     <!-- Chatbot de patrimonio "soy patri" -->
     <script src="/js/chatbot.js?v=9" defer></script>

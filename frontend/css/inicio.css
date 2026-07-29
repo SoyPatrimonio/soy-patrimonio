@@ -695,6 +695,104 @@ textarea {
     font-size: 1.1rem;
 }
 
+/* Muro abierto de "Lo que Dicen Nuestros Exploradores": formulario + alertas */
+.testimonials-intro {
+    text-align: center;
+    color: #6b7280;
+    max-width: 620px;
+    margin: 0 auto 28px;
+    font-size: 1.05rem;
+    line-height: 1.5;
+}
+.testimonial-form {
+    max-width: 620px;
+    margin: 0 auto 40px;
+    background: var(--card-bg);
+    padding: 26px;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+.testimonial-form__input,
+.testimonial-form__textarea {
+    width: 100%;
+    padding: 12px 15px;
+    border: 1.5px solid #e4e4e9;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 1rem;
+    color: #333;
+    background: #fff;
+}
+.testimonial-form__textarea {
+    resize: vertical;
+    min-height: 84px;
+    line-height: 1.5;
+}
+.testimonial-form__input:focus,
+.testimonial-form__textarea:focus {
+    outline: none;
+    border-color: var(--secondary-color);
+    box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.15);
+}
+.testimonial-form__input::placeholder,
+.testimonial-form__textarea::placeholder {
+    color: #9aa0a6;
+}
+/* Campo trampa anti-robots: invisible para las personas */
+.testimonial-form__hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+.testimonial-form__actions {
+    display: flex;
+    justify-content: flex-end;
+}
+.testimonial-form__submit {
+    background: var(--gradient-primary);
+    color: #fff;
+    border: none;
+    padding: 12px 26px;
+    border-radius: 30px;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+.testimonial-form__submit:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+}
+.testimonial-form__submit:active:not(:disabled) {
+    transform: translateY(0);
+}
+.testimonial-form__submit:disabled {
+    opacity: 0.55;
+    cursor: default;
+}
+.testimonial-form__submit:focus-visible {
+    outline: 3px solid var(--secondary-color);
+    outline-offset: 2px;
+}
+.testimonial-alerta {
+    min-height: 1.2em;
+    text-align: center;
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+.testimonial-alerta--ok { color: #15803d; }
+.testimonial-alerta--error { color: #b91c1c; }
+
 /* Footer - Responsive */
 .modern-footer {
     background: var(--gradient-primary);

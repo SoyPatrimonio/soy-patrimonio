@@ -1413,51 +1413,117 @@ function iniciarServidor() {
     });
 
     // ── Comentarios públicos del sitio (home) ─────────────────────
-    // Tabla esperada: comentarios_sitio (id, usuario_id, nombre, mensaje, creado_en)
-    // Tabla creada por la migración inicial — no-op
-    function asegurarTablaComentariosSitio(callback) { callback(null); }
+    // Tabla: comentarios_sitio (id, usuario_id, nombre, mensaje, creado_en)
+    // Ahora CUALQUIER visitante puede comentar (sin sesión). Para poder guardar
+    // comentarios anónimos, usuario_id debe permitir NULL: lo garantizamos con
+    // una migración idempotente al arrancar (si ya era nullable, es un no-op).
+    pool.query(
+        "ALTER TABLE comentarios_sitio ALTER COLUMN usuario_id DROP NOT NULL",
+        (err) => {
+            if (err) {
+                log.warn({ err: err.message }, "comentarios_sitio: no se pudo permitir usuario_id NULL (quizá ya lo permitía)");
+            } else {
+                log.info("comentarios_sitio: usuario_id ahora permite NULL (comentarios anónimos)");
+            }
+        }
+    );
 
-    app.get("/api/comentarios-sitio", (req, res) => {
-        asegurarTablaComentariosSitio((errT) => {
-            if (errT) return res.json({ ok: false, error: errT.message });
-            pool.query(
-                `SELECT c.id, c.nombre, c.mensaje, c.creado_en, c.usuario_id
-             FROM comentarios_sitio c
-             ORDER BY c.creado_en DESC LIMIT 50`,
-                (err, r) => {
-                    if (err) return res.json({ ok: false, error: err.message });
-                    res.json({ ok: true, comentarios: r });
-                }
-            );
-        });
+    // Filtro de groserías (lista corta, en español). Es un primer muro, no
+    // pretende ser exhaustivo. Compara ignorando tildes y como palabra completa.
+    const COMENTARIO_PALABRAS_PROHIBIDAS = [
+        "mierda", "puta", "puto", "gonorrea", "malparido", "malparida", "hijueputa",
+        "hpta", "marica", "maricon", "perra", "cabron", "pendejo", "pendeja",
+        "verga", "zorra", "imbecil", "estupido", "estupida", "idiota", "coño",
+        "joder", "carajo", "culo", "pene", "vagina", "porno", "tetas", "nazi"
+    ];
+    const _sinTildes = (s) => (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+    const comentarioTieneGroseria = (txt) => {
+        const limpio = _sinTildes(txt);
+        return COMENTARIO_PALABRAS_PROHIBIDAS.some((p) =>
+            new RegExp(`(^|[^a-z0-9])${_sinTildes(p)}([^a-z0-9]|$)`, "i").test(limpio)
+        );
+    };
+    const comentarioTieneEnlace = (txt) =>
+        /(https?:\/\/|www\.|\b[a-z0-9-]+\.(?:com|net|org|co|info|xyz|ru|link|shop|online)\b)/i.test(txt || "");
+
+    // Anti-duplicados en memoria: rechaza el mismo texto repetido en 2 minutos.
+    const _comentariosRecientes = new Map(); // texto normalizado → timestamp
+    const comentarioEsDuplicado = (texto) => {
+        const ahora = Date.now();
+        for (const [k, t] of _comentariosRecientes) {
+            if (ahora - t > 120000) _comentariosRecientes.delete(k);
+        }
+        const clave = (texto || "").toLowerCase().replace(/\s+/g, " ").trim();
+        if (_comentariosRecientes.has(clave)) return true;
+        _comentariosRecientes.set(clave, ahora);
+        return false;
+    };
+
+    // Rate limit generoso (el colegio comparte una IP pública, igual que en auth).
+    const limiterComentarios = rateLimit({
+        windowMs: 10 * 60 * 1000,
+        max: 40, // hasta 40 comentarios por IP cada 10 min (cabe una clase entera)
+        standardHeaders: true,
+        legacyHeaders: false,
+        message: { ok: false, error: "Has enviado muchos comentarios seguidos. Espera unos minutos." }
     });
 
-    app.post("/api/comentarios-sitio", verificarToken, requiereRol("estudiante"), (req, res) => {
-        const usuario_id = req.usuario.id;
-        const { mensaje } = req.body;
-        if (!mensaje || !mensaje.trim()) {
-            return res.json({ ok: false, error: "Mensaje obligatorio" });
-        }
-        // Solo estudiantes activos pueden comentar desde el home
+    app.get("/api/comentarios-sitio", (req, res) => {
         pool.query(
-            "SELECT nombre, apellido, rol FROM usuarios WHERE id=? AND activo=1",
-            [usuario_id],
-            (errU, rU) => {
-                if (errU || !rU[0] || rU[0].rol !== "estudiante") {
-                    return res.json({ ok: false, error: "Solo estudiantes con sesión activa pueden comentar" });
-                }
-                const nombre = `${rU[0].nombre} ${rU[0].apellido || ""}`.trim();
-                asegurarTablaComentariosSitio((errT) => {
-                    if (errT) return res.json({ ok: false, error: errT.message });
-                    pool.query(
-                        `INSERT INTO comentarios_sitio (usuario_id, nombre, mensaje, creado_en)
-                     VALUES (?, ?, ?, NOW())`,
-                        [usuario_id, nombre, mensaje.trim().slice(0, 1000)],
-                        (err, result) => {
-                            if (err) return res.json({ ok: false, error: err.message });
-                            res.json({ ok: true, id: result.insertId, nombre });
-                        }
-                    );
+            `SELECT c.id, c.nombre, c.mensaje, c.creado_en
+             FROM comentarios_sitio c
+             ORDER BY c.creado_en DESC LIMIT 50`,
+            (err, r) => {
+                if (err) return res.json({ ok: false, error: err.message });
+                res.json({ ok: true, comentarios: r });
+            }
+        );
+    });
+
+    // POST abierto a TODOS los visitantes (sin sesión), con protecciones anti-spam.
+    app.post("/api/comentarios-sitio", limiterComentarios, (req, res) => {
+        const { nombre, mensaje, website } = req.body || {};
+
+        // Campo trampa (honeypot): si viene con contenido, es un robot.
+        // Respondemos "ok" para no darle pistas, pero NO guardamos nada.
+        if (typeof website === "string" && website.trim() !== "") {
+            return res.json({ ok: true, ignorado: true });
+        }
+
+        const texto = (typeof mensaje === "string" ? mensaje : "").trim();
+        let autor = (typeof nombre === "string" ? nombre : "").trim().slice(0, 40);
+        if (!autor) autor = "Anónimo";
+
+        if (texto.length < 2) {
+            return res.json({ ok: false, error: "Escribe un comentario un poco más largo." });
+        }
+        if (texto.length > 1000) {
+            return res.json({ ok: false, error: "El comentario es muy largo (máx. 1000 caracteres)." });
+        }
+        if (comentarioTieneEnlace(texto) || comentarioTieneEnlace(autor)) {
+            return res.json({ ok: false, error: "Por seguridad, los comentarios no pueden incluir enlaces." });
+        }
+        if (comentarioTieneGroseria(texto) || comentarioTieneGroseria(autor)) {
+            return res.json({ ok: false, error: "Tu comentario tiene palabras no permitidas. Escríbelo con respeto 🙂" });
+        }
+        if (comentarioEsDuplicado(texto)) {
+            return res.json({ ok: false, error: "Ese comentario ya se publicó hace un momento." });
+        }
+
+        pool.query(
+            `INSERT INTO comentarios_sitio (usuario_id, nombre, mensaje, creado_en)
+             VALUES (NULL, ?, ?, NOW())`,
+            [autor, texto],
+            (err, result) => {
+                if (err) return res.json({ ok: false, error: err.message });
+                res.json({
+                    ok: true,
+                    comentario: {
+                        id: result.insertId,
+                        nombre: autor,
+                        mensaje: texto,
+                        creado_en: new Date().toISOString()
+                    }
                 });
             }
         );
