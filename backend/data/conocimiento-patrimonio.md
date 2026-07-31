@@ -4,6 +4,14 @@ Estos datos son CONFIABLES y deben usarse como fuente principal.
 Si un dato no aparece aquí ni en una fuente oficial real y conocida, hay que
 decirlo con honestidad y NO inventarlo.
 
+## Contactos oficiales de "Soy Patrimonio" (los únicos válidos)
+- Correo: **patrimoniosoy@gmail.com**
+- Facebook: **https://www.facebook.com/soypatrimonio**
+- Canal de YouTube: **https://www.youtube.com/@danielangarita7553**
+- Ciudad: Sogamoso, Boyacá (Colombia).
+- No hay número de teléfono público: si preguntan por uno, di que el contacto es por
+  correo o por Facebook. **Nunca inventes** otros correos, teléfonos ni redes sociales.
+
 ## Fuentes oficiales reales que se pueden citar
 - UNESCO. Convención para la Protección del Patrimonio Mundial Cultural y Natural (1972).
 - UNESCO. Convención para la Salvaguardia del Patrimonio Cultural Inmaterial (2003).
@@ -173,6 +181,7 @@ Estos videos son seguros, pero lo mejor es BUSCAR EN INTERNET videos actuales so
 tema preguntado y recomendar los mejores que encuentres (apropiados para 12-16 años).
 Usa los de esta lista cuando encajen con la pregunta, o un enlace de búsqueda de YouTube
 con el formato https://www.youtube.com/results?search_query=TÉRMINOS como última opción.
+- Documental del proyecto, por Juan Lorenzo Alcantus (Colegio San Martín de Tours): https://www.youtube.com/watch?v=DtFypIspTrY
 - Templo del Sol y Museo Eliécer Silva Celis (Sogamoso): https://www.youtube.com/watch?v=80-CqK1jrsk
 - La Cultura Muisca (resumen): https://www.youtube.com/watch?v=SeIUJL78n6o
 - ¿Qué es el Patrimonio Cultural? (explicación): https://www.youtube.com/watch?v=wze5ixR4XNU
