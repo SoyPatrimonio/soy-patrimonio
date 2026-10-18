@@ -1847,11 +1847,15 @@ function iniciarServidor() {
             return res.status(404).type("text/plain").send("Recurso no encontrado: " + req.path);
         }
 
-        // Solo para rutas sin extensión o .html, servir index.html (SPA-like).
-        if (req.accepts("html")) {
-            return res.sendFile(path.join(FRONTEND, "index.html"));
-        }
-
+        // Una ruta sin extensión que no existe es un enlace roto, no una ruta
+        // de aplicación: este sitio son páginas HTML independientes, no una SPA
+        // con navegación por JavaScript. Antes se devolvía la portada con
+        // código 200, así que quien pulsaba un enlace roto aterrizaba en el
+        // inicio sin entender nada, y Google indexaba la portada duplicada bajo
+        // cada dirección inexistente.
+        //
+        // Se deja pasar al manejador de 404, que sirve la página de error con
+        // el código correcto.
         next();
     });
 
