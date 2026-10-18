@@ -149,13 +149,84 @@ function toMysqlResult(pgResult) {
 }
 
 // ──────────────────────────────────────────────────────────────
+// Monitorización de consultas
+// ──────────────────────────────────────────────────────────────
+// Todas las consultas del proyecto pasan por `execute()`, así que es el
+// único sitio donde hay que medir. Sirve para dos cosas:
+//
+//   1. Rendimiento: en el plan free de Render una consulta lenta bloquea a
+//      toda la clase. Las que pasan de SLOW_QUERY_MS quedan registradas con
+//      su tiempo para poder añadir el índice que falte.
+//   2. Seguridad: un pico raro de errores de SQL o un número de consultas
+//      disparado suele ser lo primero que se ve cuando alguien está probando
+//      una inyección o machacando un endpoint.
+//
+// Nunca se registran los parámetros: ahí van teléfonos y contraseñas.
+// Solo se guarda el SQL recortado, que es fijo y no contiene datos.
+
+const SLOW_QUERY_MS = parseInt(process.env.SLOW_QUERY_MS, 10) || 1000;
+
+const metricas = {
+    total: 0,
+    errores: 0,
+    lentas: 0,
+    msAcumulados: 0,
+    ultimaLenta: null,
+    ultimoError: null,
+    desde: new Date().toISOString(),
+};
+
+/** Resumen de una consulta, sin datos personales. */
+function resumirSql(sql) {
+    const limpio = String(sql).replace(/\s+/g, " ").trim();
+    return limpio.length > 160 ? limpio.slice(0, 160) + "…" : limpio;
+}
+
+/** Instantánea de los contadores (la lee /api/health). */
+function metricasConsultas() {
+    return {
+        ...metricas,
+        msPromedio: metricas.total ? Math.round(metricas.msAcumulados / metricas.total) : 0,
+    };
+}
+
+// ──────────────────────────────────────────────────────────────
 // Ejecutor común (usa runner = pool o client en transacción)
 // ──────────────────────────────────────────────────────────────
 async function execute(runner, sql, params) {
     const paramsCopy = Array.isArray(params) ? params.slice() : [];
     const transformed = transformSql(sql, paramsCopy);
-    const res = await runner.query(transformed, paramsCopy);
-    return toMysqlResult(res);
+    const inicio = process.hrtime.bigint();
+
+    try {
+        const res = await runner.query(transformed, paramsCopy);
+
+        const ms = Number(process.hrtime.bigint() - inicio) / 1e6;
+        metricas.total++;
+        metricas.msAcumulados += ms;
+
+        if (ms >= SLOW_QUERY_MS) {
+            metricas.lentas++;
+            metricas.ultimaLenta = { ms: Math.round(ms), sql: resumirSql(sql), cuando: new Date().toISOString() };
+            console.warn(`[db] consulta lenta (${Math.round(ms)} ms): ${resumirSql(sql)}`);
+        }
+
+        return toMysqlResult(res);
+    } catch (err) {
+        const ms = Number(process.hrtime.bigint() - inicio) / 1e6;
+        metricas.total++;
+        metricas.errores++;
+        metricas.msAcumulados += ms;
+        metricas.ultimoError = {
+            codigo: err.code || null,
+            mensaje: err.message,
+            sql: resumirSql(sql),
+            cuando: new Date().toISOString(),
+        };
+        // Se registra el error con su SQL, nunca con los parámetros.
+        console.error(`[db] error ${err.code || ""} en: ${resumirSql(sql)} → ${err.message}`);
+        throw err;
+    }
 }
 
 // ──────────────────────────────────────────────────────────────
@@ -256,4 +327,4 @@ compatPool.getConnection((err, conn) => {
     conn.release();
 });
 
-module.exports = { pool: compatPool, query };
+module.exports = { pool: compatPool, query, metricasConsultas };

@@ -40,6 +40,51 @@ function isConfigured() {
     return Boolean(SUPABASE_URL && SUPABASE_KEY);
 }
 
+// ─────────────────────────────────────────────────────────────
+// Tipo de contenido canónico según la extensión
+// ─────────────────────────────────────────────────────────────
+// Por qué hace falta: los buckets de Supabase tienen una lista cerrada de
+// tipos permitidos (ver sql/02a-storage-limites.sql), y el tipo que declara
+// el navegador no es fiable. Windows manda los .zip como
+// "application/x-zip-compressed" y algunos navegadores mandan
+// "application/octet-stream" para cualquier cosa: Supabase los rechazaría
+// aunque el archivo sea correcto.
+//
+// Aquí se traduce la extensión —que ya validó middleware/subidas.js
+// comprobando los bytes reales del archivo— al tipo estándar.
+
+const TIPOS_POR_EXTENSION = {
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".png": "image/png",
+    ".gif": "image/gif",
+    ".webp": "image/webp",
+    ".avif": "image/avif",
+    ".pdf": "application/pdf",
+    ".doc": "application/msword",
+    ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ".ppt": "application/vnd.ms-powerpoint",
+    ".pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    ".zip": "application/zip",
+    ".mp4": "video/mp4",
+    ".webm": "video/webm",
+    ".mp3": "audio/mpeg",
+    ".ogg": "audio/ogg",
+};
+
+/**
+ * Devuelve el tipo estándar del archivo. Se prefiere el deducido de la
+ * extensión; el que manda el navegador solo se usa si la extensión no está
+ * en la tabla.
+ * @param {string} originalname
+ * @param {string} [mimetype]
+ * @returns {string}
+ */
+function tipoCanonico(originalname, mimetype) {
+    const ext = path.extname(originalname || "").toLowerCase();
+    return TIPOS_POR_EXTENSION[ext] || mimetype || "application/octet-stream";
+}
+
 // Sube un buffer al bucket "trabajos" y devuelve la URL pública.
 // `originalname` se usa solo para conservar la extensión.
 async function subirTrabajo(buffer, originalname, mimetype) {
@@ -50,7 +95,7 @@ async function subirTrabajo(buffer, originalname, mimetype) {
     const { error } = await sb.storage
         .from(BUCKET_TRABAJOS)
         .upload(filename, buffer, {
-            contentType: mimetype || "application/octet-stream",
+            contentType: tipoCanonico(originalname, mimetype),
             upsert: false,
             cacheControl: "public, max-age=31536000, immutable"
         });
@@ -95,7 +140,7 @@ async function subirAvatar(buffer, originalname, mimetype, nombreLogico) {
     let { error } = await sb.storage
         .from(BUCKET_AVATARES)
         .upload(filename, buffer, {
-            contentType: mimetype || "application/octet-stream",
+            contentType: tipoCanonico(originalname, mimetype),
             upsert: false,
             cacheControl: "public, max-age=31536000, immutable"
         });
@@ -106,7 +151,7 @@ async function subirAvatar(buffer, originalname, mimetype, nombreLogico) {
         const reintento = await sb.storage
             .from(BUCKET_AVATARES)
             .upload(filename, buffer, {
-                contentType: mimetype || "application/octet-stream",
+                contentType: tipoCanonico(originalname, mimetype),
                 upsert: false,
                 cacheControl: "public, max-age=31536000, immutable"
             });

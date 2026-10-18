@@ -4,6 +4,33 @@
 const express = require("express");
 const router = express.Router();
 const { pool } = require("./db");
+const { verificarToken } = require("./middleware/auth");
+const { requiereRol, soloPropioUsuario } = require("./middleware/roles");
+
+// ─────────────────────────────────────────────────────────────
+// SESIÓN OBLIGATORIA EN TODO EL MÓDULO
+// ─────────────────────────────────────────────────────────────
+// Antes este router se montaba sin ningún middleware de autenticación y cada
+// ruta se fiaba del id que venía en el body o en la URL. Eso dejaba la
+// economía del juego completamente abierta: con una sola petición desde el
+// navegador, cualquier visitante podía regalarse monedas (/bonus-manual),
+// comprar avatares a nombre de otro (/tienda/comprar) o cambiar el precio de
+// todo (/config).
+//
+// A partir de aquí ninguna ruta de gamificación responde sin un token válido,
+// y el id del usuario se toma SIEMPRE de `req.usuario` — nunca de lo que
+// mande el cliente.
+router.use(verificarToken);
+
+/**
+ * Id del usuario autenticado. Se usa en lugar de req.body.usuario_id para que
+ * nadie pueda operar sobre la cuenta de otra persona.
+ * @param {import("express").Request} req
+ * @returns {number}
+ */
+function idSesion(req) {
+    return req.usuario.id;
+}
 
 // ─────────────────────────────────────────────────────────────
 // HELPERS INTERNOS
@@ -215,7 +242,7 @@ async function descontarMonedas(usuarioId, cantidad, concepto, referenciaId = nu
 
 // ── GET /api/gamificacion/perfil/:id ─────────────────────────
 // Resumen completo del estudiante: puntos, monedas, nivel, racha
-router.get("/perfil/:id", async (req, res) => {
+router.get("/perfil/:id", soloPropioUsuario("id", { permitirProfesor: true }), async (req, res) => {
     try {
         const [[usuario]] = await pool.promise().query(
             `SELECT u.id, u.nombre, u.apellido,
@@ -298,7 +325,7 @@ router.get("/ranking", async (req, res) => {
 
 // ── GET /api/gamificacion/historial/:id ──────────────────────
 // Historial paginado de puntos y monedas
-router.get("/historial/:id", async (req, res) => {
+router.get("/historial/:id", soloPropioUsuario("id", { permitirProfesor: true }), async (req, res) => {
     try {
         const lim = Math.min(parseInt(req.query.limit) || 20, 50);
         const off = parseInt(req.query.offset) || 0;
@@ -340,9 +367,11 @@ router.get("/recompensas", async (req, res) => {
 
 // ── POST /api/gamificacion/canjear ────────────────────────────
 // El estudiante canjea una recompensa del catálogo
-router.post("/canjear", async (req, res) => {
-    const { estudiante_id, recompensa_id } = req.body;
-    if (!estudiante_id || !recompensa_id)
+router.post("/canjear", requiereRol("estudiante"), async (req, res) => {
+    // El estudiante sale del token: aunque el cliente mande otro id, se ignora.
+    const estudiante_id = idSesion(req);
+    const { recompensa_id } = req.body;
+    if (!recompensa_id)
         return res.json({ ok: false, error: "Faltan campos obligatorios" });
 
     const conn = await pool.promise().getConnection();
@@ -420,7 +449,7 @@ router.post("/canjear", async (req, res) => {
 
 // ── GET /api/gamificacion/canjes ─────────────────────────────
 // Lista de canjes (para el panel del profesor)
-router.get("/canjes", async (req, res) => {
+router.get("/canjes", requiereRol("profesor"), async (req, res) => {
     try {
         const { estado, estudiante_id } = req.query;
         let sql = `
@@ -447,7 +476,7 @@ router.get("/canjes", async (req, res) => {
 
 // ── POST /api/gamificacion/canjes/:id/gestionar ──────────────
 // El profesor aprueba / rechaza / entrega un canje
-router.post("/canjes/:id/gestionar", async (req, res) => {
+router.post("/canjes/:id/gestionar", requiereRol("profesor"), async (req, res) => {
     const { estado, nota_profesor } = req.body;
     const canje_id = parseInt(req.params.id);
 
@@ -515,7 +544,8 @@ router.post("/canjes/:id/gestionar", async (req, res) => {
 // Avatares y marcos disponibles, marcando cuáles ya posee el usuario
 router.get("/tienda", async (req, res) => {
     try {
-        const uid = req.query.usuario_id || null;
+        // Qué items posee se mira siempre sobre la cuenta de la sesión.
+        const uid = idSesion(req);
 
         const [avatares] = await pool.promise().query(
             `SELECT a.*,
@@ -546,9 +576,10 @@ router.get("/tienda", async (req, res) => {
 // ── POST /api/gamificacion/tienda/comprar ─────────────────────
 // Comprar un avatar o marco con monedas/puntos
 router.post("/tienda/comprar", async (req, res) => {
-    const { usuario_id, tipo, item_id } = req.body;
+    const usuario_id = idSesion(req);
+    const { tipo, item_id } = req.body;
 
-    if (!usuario_id || !item_id)
+    if (!item_id)
         return res.json({ ok: false, error: "Faltan campos obligatorios" });
     if (!["avatar", "marco"].includes(tipo))
         return res.json({ ok: false, error: "Tipo inválido. Usa 'avatar' o 'marco'" });
@@ -619,7 +650,8 @@ router.post("/tienda/comprar", async (req, res) => {
 // ── POST /api/gamificacion/tienda/equipar ────────────────────
 // Activar un avatar o marco que ya posee el estudiante
 router.post("/tienda/equipar", async (req, res) => {
-    const { usuario_id, tipo, item_id } = req.body;
+    const usuario_id = idSesion(req);
+    const { tipo, item_id } = req.body;
 
     if (!["avatar", "marco"].includes(tipo))
         return res.json({ ok: false, error: "Tipo inválido. Usa 'avatar' o 'marco'" });
@@ -660,7 +692,7 @@ router.get("/config", async (req, res) => {
 
 // ── PUT /api/gamificacion/config ─────────────────────────────
 // Actualizar un parámetro (solo el profesor)
-router.put("/config", async (req, res) => {
+router.put("/config", requiereRol("profesor"), async (req, res) => {
     const { clave, valor } = req.body;
     if (!clave || valor === undefined)
         return res.json({ ok: false, error: "Clave y valor son obligatorios" });
@@ -681,8 +713,7 @@ router.put("/config", async (req, res) => {
 // ── POST /api/gamificacion/login-diario ──────────────────────
 // Llamar al hacer login: gestiona racha y puntos diarios
 router.post("/login-diario", async (req, res) => {
-    const { usuario_id } = req.body;
-    if (!usuario_id) return res.json({ ok: false, error: "usuario_id requerido" });
+    const usuario_id = idSesion(req);
 
     try {
         const [[usuario]] = await pool.promise().query(
@@ -733,10 +764,12 @@ router.post("/login-diario", async (req, res) => {
 
 // ── CRUD recompensas (profesor) ───────────────────────────────
 
-router.post("/recompensas", async (req, res) => {
-    const { nombre, descripcion, tipo, costo_puntos, costo_monedas, icono, color, stock, profesor_id } = req.body;
-    if (!nombre || !profesor_id)
-        return res.json({ ok: false, error: "Nombre y profesor_id son obligatorios" });
+router.post("/recompensas", requiereRol("profesor"), async (req, res) => {
+    const { nombre, descripcion, tipo, costo_puntos, costo_monedas, icono, color, stock } = req.body;
+    // El autor es el profesor de la sesión, no un id suelto del formulario.
+    const profesor_id = idSesion(req);
+    if (!nombre)
+        return res.json({ ok: false, error: "El nombre es obligatorio" });
 
     try {
         const [result] = await pool.promise().query(
@@ -754,7 +787,7 @@ router.post("/recompensas", async (req, res) => {
     }
 });
 
-router.put("/recompensas/:id", async (req, res) => {
+router.put("/recompensas/:id", requiereRol("profesor"), async (req, res) => {
     const { nombre, descripcion, costo_puntos, costo_monedas, icono, color, stock, activo } = req.body;
     try {
         await pool.promise().query(
@@ -772,7 +805,7 @@ router.put("/recompensas/:id", async (req, res) => {
     }
 });
 
-router.delete("/recompensas/:id", async (req, res) => {
+router.delete("/recompensas/:id", requiereRol("profesor"), async (req, res) => {
     try {
         // Borrado lógico (activo = 0) para no romper canjes históricos
         await pool.promise().query(
@@ -790,11 +823,14 @@ router.delete("/recompensas/:id", async (req, res) => {
 // acciones que no se premian automáticamente (comentario útil,
 // ayudar a un compañero con una duda, buena participación oral,
 // etc.). Acredita directamente, registra el movimiento y notifica.
-router.post("/bonus-manual", async (req, res) => {
-    const { profesor_id, estudiante_id, monedas, puntos, motivo } = req.body;
+router.post("/bonus-manual", requiereRol("profesor"), async (req, res) => {
+    // Antes bastaba con mandar el id de cualquier profesor en el body para
+    // regalarse monedas. Ahora el profesor es el de la sesión.
+    const profesor_id = idSesion(req);
+    const { estudiante_id, monedas, puntos, motivo } = req.body;
 
-    if (!profesor_id || !estudiante_id)
-        return res.json({ ok: false, error: "profesor_id y estudiante_id son obligatorios" });
+    if (!estudiante_id)
+        return res.json({ ok: false, error: "estudiante_id es obligatorio" });
 
     const monedasN = Math.max(0, parseInt(monedas) || 0);
     const puntosN = Math.max(0, parseInt(puntos) || 0);
@@ -913,10 +949,11 @@ router.post("/bonus-manual", async (req, res) => {
 // ── POST /api/gamificacion/actualizar-avatar ─────────────────
 // Actualizar avatar directamente con una URL (para avatares predeterminados gratuitos)
 router.post("/actualizar-avatar", async (req, res) => {
-    const { usuario_id, avatar_url } = req.body;
+    const usuario_id = idSesion(req);
+    const { avatar_url } = req.body;
 
-    if (!usuario_id || !avatar_url)
-        return res.json({ ok: false, error: "usuario_id y avatar_url son obligatorios" });
+    if (!avatar_url)
+        return res.json({ ok: false, error: "avatar_url es obligatorio" });
 
     try {
         // Verificar que el avatar es uno de los predeterminados gratuitos

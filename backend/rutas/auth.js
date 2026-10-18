@@ -5,6 +5,8 @@ const router = express.Router();
 const { generarToken, generarRefreshToken, verificarRefreshToken, verificarToken } = require("../middleware/auth");
 const { agregarTokenBlacklist } = require("../middleware/security");
 const { requiereRol } = require("../middleware/roles");
+const { trampaBots, tiempoMinimoFormulario } = require("../middleware/validacion");
+const { ponerRefreshToken, leerRefreshToken, borrarRefreshToken } = require("../middleware/cookies");
 const { pool } = require("../db");
 
 const {
@@ -98,7 +100,10 @@ router.get("/registro/necesita-codigo-profesor", (req, res) => {
 });
 
 // ── POST /api/registro ────────────────────────────────────────
-router.post("/registro", (req, res) => {
+// `trampaBots` descarta los envíos que rellenan el campo oculto del
+// formulario, y `tiempoMinimoFormulario` los que llegan en menos de 3
+// segundos desde que se cargó la página: ninguna persona escribe tan rápido.
+router.post("/registro", trampaBots(), tiempoMinimoFormulario(3), (req, res) => {
     const { nombre, apellido, telefono, rol, colegio, email, codigo_profesor } = req.body;
 
     if (!nombre || nombre.trim().length < 2)
@@ -234,7 +239,7 @@ router.post("/profesor/codigo", verificarToken, requiereRol("profesor"), (req, r
 // ── POST /api/login ───────────────────────────────────────────
 // El frontend envía { nombre, apellido, telefono, rol }
 // 'apellido' puede llegar vacío si el usuario solo tiene un nombre
-router.post("/login", (req, res) => {
+router.post("/login", trampaBots(), (req, res) => {
     const { nombre, apellido, telefono, rol } = req.body;
 
     // Validaciones básicas de entrada
@@ -334,6 +339,12 @@ router.post("/login", (req, res) => {
             }
         }
 
+        // El refresh token (7 días) se manda además en una cookie HttpOnly:
+        // ahí no lo puede leer ningún JavaScript, así que un XSS no se lleva
+        // la sesión larga. Se sigue devolviendo en el JSON para no romper los
+        // clientes que ya lo guardan en localStorage.
+        ponerRefreshToken(res, refresh_token);
+
         res.json({ ok: true, usuario, token, refresh_token, recompensa_login });
       } catch (err) {
           console.error("[/api/login UNCAUGHT]", err && err.stack ? err.stack : err);
@@ -353,12 +364,18 @@ router.post("/logout", (req, res) => {
 
     if (token) agregarTokenBlacklist(token);
 
+    // Sin esto la cookie sobreviviría al cierre de sesión y quien usara
+    // después ese navegador podría renovar el token.
+    borrarRefreshToken(res);
+
     res.json({ ok: true, mensaje: "Sesión cerrada correctamente" });
 });
 
 // ── POST /api/refresh ─────────────────────────────────────────
 router.post("/refresh", (req, res) => {
-    const { refresh_token } = req.body;
+    // Se prefiere la cookie HttpOnly; el body queda como alternativa para los
+    // clientes que aún guardan el token en localStorage.
+    const refresh_token = leerRefreshToken(req) || req.body.refresh_token;
     if (!refresh_token)
         return res.json({ ok: false, error: "refresh_token requerido" });
 

@@ -3,6 +3,7 @@
 
 const bcrypt = require("bcrypt");
 const { pool } = require("./db");
+const { cifrar, descifrarFilas } = require("./crypto");
 
 // ── REGISTRAR USUARIO ─────────────────────────────────────────
 function registrarUsuario(nombre, apellido, telefono, rol, colegio_id, email, cb) {
@@ -11,6 +12,10 @@ function registrarUsuario(nombre, apellido, telefono, rol, colegio_id, email, cb
 
     bcrypt.hash(telefono, 12, (err, hash) => {
         if (err) return cb(err);
+
+        // El teléfono se guarda cifrado (AES-256-GCM): en esta app es también la
+        // contraseña, así que en claro en la BD equivale a filtrar credenciales.
+        const telCifrado = cifrar(telefono);
 
         // Profesores se activan de inmediato; estudiantes esperan aprobación
         const activo = rol === "profesor" ? 1 : 0;
@@ -21,7 +26,7 @@ function registrarUsuario(nombre, apellido, telefono, rol, colegio_id, email, cb
         pool.query(
             `INSERT INTO usuarios (nombre, apellido, telefono, contrasena_hash, email, rol, colegio_id, activo, estado)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-            [nombre, apellido, telefono, hash, emailLimpio, rol, colegio_id, activo, estado],
+            [nombre, apellido, telCifrado, hash, emailLimpio, rol, colegio_id, activo, estado],
             (error, results) => {
                 if (!error) return cb(null, results.insertId);
 
@@ -30,7 +35,7 @@ function registrarUsuario(nombre, apellido, telefono, rol, colegio_id, email, cb
                     pool.query(
                         `INSERT INTO usuarios (nombre, apellido, telefono, contrasena_hash, rol, colegio_id, activo, estado)
                          VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-                        [nombre, apellido, telefono, hash, rol, colegio_id, activo, estado],
+                        [nombre, apellido, telCifrado, hash, rol, colegio_id, activo, estado],
                         (err2, res2) => {
                             if (!err2) return cb(null, res2.insertId);
                             // Fallback 2: schema viejo sin estado tampoco
@@ -38,7 +43,7 @@ function registrarUsuario(nombre, apellido, telefono, rol, colegio_id, email, cb
                                 pool.query(
                                     `INSERT INTO usuarios (nombre, apellido, telefono, contrasena_hash, rol, colegio_id, activo)
                                      VALUES (?, ?, ?, ?, ?, ?, ?)`,
-                                    [nombre, apellido, telefono, hash, rol, colegio_id, activo],
+                                    [nombre, apellido, telCifrado, hash, rol, colegio_id, activo],
                                     (err3, res3) => {
                                         if (err3) return cb(err3);
                                         cb(null, res3.insertId);
@@ -184,7 +189,8 @@ function obtenerEstudiantes(cb) {
          ORDER BY u.monedas_total DESC`,
         (error, results) => {
             if (error) return cb(error, null);
-            cb(null, results);
+            // El teléfono está cifrado en la BD: se descifra solo al salir.
+            cb(null, descifrarFilas(results, 'telefono'));
         }
     );
 }
@@ -199,7 +205,7 @@ function obtenerPendientes(cb) {
          ORDER BY u.creado_en ASC`,
         (error, results) => {
             if (error) return cb(error, null);
-            cb(null, results);
+            cb(null, descifrarFilas(results, 'telefono'));
         }
     );
 }

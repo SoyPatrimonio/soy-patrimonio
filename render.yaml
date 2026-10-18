@@ -58,7 +58,23 @@ services:
       - key: GROQ_MODEL
         value: llama-3.3-70b-versatile
       # ── Supabase Storage (subida de trabajos) ──
+      # NUNCA pegues claves aquí: este archivo va a Git y queda público.
+      # Configúralas en Render Dashboard → Environment.
       - key: SUPABASE_URL
-        value: https://njsmfzwflriigfpnmcal.supabase.co
+        sync: false
       - key: SUPABASE_ANON_KEY
-        value: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5qc21mendmbHJpaWdmcG5tY2FsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgxOTE4NzgsImV4cCI6MjA5Mzc2Nzg3OH0.DHt4YGSBXkGYWUyEAW2goGbdn32arCcopjkGElRXwg8
+        sync: false
+      # ── Cifrado de datos sensibles en la BD (AES-256-GCM) ──
+      # Genera la clave con:
+      #   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+      - key: DATA_ENCRYPTION_KEY
+        sync: false
+      # ── Analytics GA4 (opcional) ──
+      - key: GA4_MEASUREMENT_ID
+        sync: false
+      # ── Dominio canónico público (para SEO y redirección HTTPS) ──
+      - key: PUBLIC_URL
+        sync: false
+      # Poner "true" solo si un proxy intermedio ya garantiza HTTPS.
+      - key: DISABLE_HTTPS_REDIRECT
+        value: "false"

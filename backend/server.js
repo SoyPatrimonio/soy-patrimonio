@@ -41,6 +41,7 @@ function iniciarServidor() {
         catch { return "0.0.0"; }
     })();
     const multer = require("multer");
+    const { descifrarFilas } = require("./crypto");
     const sharp = require("sharp");
     const compression = require("compression");
     const cors = require("cors");
@@ -51,7 +52,7 @@ function iniciarServidor() {
     const errorReporter = require("./error-reporter");
 
     // ── Módulos internos ──────────────────────────────────────────
-    const { pool } = require("./db");
+    const { pool, metricasConsultas } = require("./db");
     const authRoutes = require("./rutas/auth");
     const passwordRoutes = require("./rutas/password");              // Recuperación / cambio de contraseña
     const gamificacionRoutes = require("./gamificacion");           // ← NUEVO
@@ -59,7 +60,16 @@ function iniciarServidor() {
     const chatbotRoutes = require("./rutas/chatbot");                // Chatbot de patrimonio (Groq)
     const { otorgarPuntos } = require("./gamificacion");             // Funcion para dar puntos/monedas
     const { verificarToken, tokenOpcional } = require("./middleware/auth");
-    const { requiereRol } = require("./middleware/roles");
+    const { requiereRol, soloPropioUsuario, LIMITE_FILAS, limitarFilas } = require("./middleware/roles");
+    const { reglas, validar, trampaBots, tiempoMinimoFormulario } = require("./middleware/validacion");
+    const subidas = require("./middleware/subidas");
+
+    // Categorías válidas para un trabajo. Tenerlas en un sitio evita que
+    // alguien invente una categoría nueva mandando el formulario a mano.
+    const CATEGORIAS_TRABAJO = [
+        "Historia", "Cultura", "Patrimonio", "Arte",
+        "Ciencia", "Geografía", "Tradiciones", "Otro"
+    ];
     const {
         sanitizarEntradas,
         headersSeguridad,
@@ -185,6 +195,36 @@ function iniciarServidor() {
     }
 
     app.use(compression());                          // Compresión gzip
+
+    // ── Confiar en el proxy (Render / Cloudflare) ─────────────────
+    // Sin esto req.protocol siempre vale "http" y req.ip es la IP del proxy:
+    // la redirección a HTTPS entraría en bucle y el rate limit contaría a
+    // todos los visitantes como una sola IP.
+    app.set("trust proxy", 1);
+
+    // ── Forzar HTTPS ──────────────────────────────────────────────
+    // En producción, toda petición que llegue por http:// se redirige a la
+    // misma URL en https://. Junto con la cabecera HSTS (middleware/security.js)
+    // evita que la contraseña de un estudiante viaje en claro por el WiFi
+    // del colegio.
+    const FORZAR_HTTPS = process.env.NODE_ENV === "production"
+        && process.env.DISABLE_HTTPS_REDIRECT !== "true";
+
+    if (FORZAR_HTTPS) {
+        app.use((req, res, next) => {
+            // El healthcheck interno de Render entra por http sin proxy.
+            if (req.path === "/api/health") return next();
+
+            const proto = req.headers["x-forwarded-proto"] || req.protocol;
+            if (proto === "https") return next();
+
+            const host = req.headers.host;
+            if (!host || /^(localhost|127\.0\.0\.1|\[::1\])(:|$)/.test(host)) return next();
+
+            // 308 conserva el método y el cuerpo (301 convertiría un POST en GET).
+            return res.redirect(308, "https://" + host + req.originalUrl);
+        });
+    }
 
     // CORS: en producción, restringido a la lista de orígenes definida en
     // la variable de entorno CORS_ORIGINS (separados por coma). En desarrollo,
@@ -409,7 +449,7 @@ function iniciarServidor() {
     // Kubernetes liveness probe). Devuelve 200 si el proceso vive y la DB
     // responde, 503 si la conexión a MySQL falla.
     const inicioProceso = Date.now();
-    app.get("/api/health", (req, res) => {
+    app.get("/api/health", tokenOpcional, (req, res) => {
         pool.query("SELECT 1 AS ok", (err) => {
             const base = {
                 status: err ? "degraded" : "ok",
@@ -419,7 +459,54 @@ function iniciarServidor() {
                 version: SW_HINT_VERSION,
                 db: err ? "down" : "up"
             };
+
+            // Las métricas de consultas (cuántas, cuántas lentas, cuántos
+            // errores) solo se enseñan a un profesor autenticado: contarle a
+            // cualquiera qué endpoints fallan es regalarle un mapa.
+            if (req.usuario?.rol === "profesor") {
+                base.consultas = metricasConsultas();
+
+                // Qué variables de entorno están puestas. Se responde
+                // únicamente sí/no: NUNCA el valor, que es justo lo que hay
+                // que proteger. Sirve para no tener que adivinar por qué algo
+                // no funciona tras un despliegue.
+                const definida = (nombre) => Boolean((process.env[nombre] || "").trim());
+
+                base.configuracion = {
+                    supabase_url:        definida("SUPABASE_URL"),
+                    supabase_anon_key:   definida("SUPABASE_ANON_KEY"),
+                    supabase_service_key: definida("SUPABASE_SERVICE_ROLE_KEY"),
+                    // Con cuál de las dos claves sube los archivos ahora mismo.
+                    // Para poder cerrar el bucket hace falta que diga "service_role".
+                    storage_sube_como:   definida("SUPABASE_SERVICE_ROLE_KEY") ? "service_role" : "anon",
+                    cifrado_datos:       definida("DATA_ENCRYPTION_KEY"),
+                    jwt_secret:          definida("JWT_SECRET"),
+                    jwt_refresh_secret:  definida("JWT_REFRESH_SECRET"),
+                    cors_origins:        definida("CORS_ORIGINS"),
+                    smtp:                definida("SMTP_HOST") && definida("SMTP_USER"),
+                    groq:                definida("GROQ_API_KEY"),
+                    analitica_ga4:       definida("GA4_MEASUREMENT_ID"),
+                    url_publica:         definida("PUBLIC_URL"),
+                    https_forzado:       FORZAR_HTTPS
+                };
+            }
+
             res.status(err ? 503 : 200).json(base);
+        });
+    });
+
+    // ── Configuración pública para el navegador ───────────────────
+    // Aquí solo va lo que puede ser público. El id de medición de Google
+    // Analytics lo es (aparece en el propio HTML de cualquier web que lo
+    // use), pero se sirve desde aquí en vez de escribirlo en los archivos:
+    // así se cambia desde Render sin tocar el código, y si la variable está
+    // vacía la web sencillamente no carga analítica.
+    app.get("/api/config-publica", (req, res) => {
+        res.setHeader("Cache-Control", "public, max-age=3600");
+        res.json({
+            ok: true,
+            ga4: process.env.GA4_MEASUREMENT_ID || "",
+            sitio: process.env.PUBLIC_URL || ""
         });
     });
 
@@ -430,19 +517,22 @@ function iniciarServidor() {
     // ── Multer (trabajos de estudiantes) ──────────────────────────
     // Render free tiene disco efímero; los archivos van a Supabase Storage.
     // Multer guarda el archivo en memoria y la ruta lo sube al bucket.
-    const fileFilter = (req, file, cb) => {
-        const tiposPermitidos = /\.(jpg|jpeg|png|gif|pdf|doc|docx|ppt|pptx|mp4|mp3|webm|ogg|zip)$/i;
-        if (tiposPermitidos.test(path.extname(file.originalname))) {
-            cb(null, true);
-        } else {
-            cb(new Error("Tipo de archivo no permitido"), false);
-        }
-    };
+    // La extensión por sí sola no prueba nada: `filtroPorExtension` exige
+    // además que el tipo declarado cuadre, y `verificarContenido` (que corre
+    // después de multer) comprueba los primeros bytes del archivo.
+    const EXT_TRABAJOS = [
+        ".jpg", ".jpeg", ".png", ".gif", ".webp", ".avif",
+        ".pdf", ".doc", ".docx", ".ppt", ".pptx",
+        ".mp4", ".webm", ".mp3", ".ogg", ".zip"
+    ];
 
     const upload = multer({
         storage: multer.memoryStorage(),
-        limits: { fileSize: 25 * 1024 * 1024 },
-        fileFilter
+        limits: subidas.limites(25),
+        fileFilter: subidas.filtroPorExtension(
+            EXT_TRABAJOS,
+            "Ese tipo de archivo no se puede subir. Usa una imagen, un PDF, un documento, un vídeo o un audio."
+        )
     });
 
     // Fallback de solo lectura para URLs antiguas tipo "/uploads/...".
@@ -466,30 +556,28 @@ function iniciarServidor() {
     });
     const uploadProduccion = multer({
         storage: storageProduccion,
-        limits: { fileSize: 10 * 1024 * 1024 },
-        fileFilter: (req, file, cb) => {
-            if (/\.(jpg|jpeg|png|gif|webp|avif)$/i.test(path.extname(file.originalname))) {
-                cb(null, true);
-            } else {
-                cb(new Error("Solo se permiten imágenes"), false);
-            }
-        }
+        limits: subidas.limites(10),
+        fileFilter: subidas.filtroPorExtension(
+            [".jpg", ".jpeg", ".png", ".gif", ".webp", ".avif"],
+            "Solo se permiten imágenes (JPG, PNG, GIF, WEBP o AVIF)."
+        )
     });
 
     // ── Multer para Avatares ──────────────────────────────────────
     // Igual que con los trabajos: Render free borra el disco al reiniciar,
     // así que la imagen se mantiene en memoria y la ruta la sube al bucket
     // "avatares" de Supabase Storage. En `imagen_url` se guarda la URL pública.
+    // Sin SVG a propósito: un .svg es un documento XML que puede llevar
+    // <script> dentro, y al abrir su URL directamente el navegador lo
+    // ejecuta. Los avatares SVG que trae la app son archivos del propio
+    // repositorio, no subidas de usuarios.
     const uploadAvatares = multer({
         storage: multer.memoryStorage(),
-        limits: { fileSize: 5 * 1024 * 1024 },
-        fileFilter: (req, file, cb) => {
-            if (/\.(jpg|jpeg|png|gif|webp|svg)$/i.test(path.extname(file.originalname))) {
-                cb(null, true);
-            } else {
-                cb(new Error("Solo se permiten imágenes (JPG, PNG, GIF, WEBP, SVG)"), false);
-            }
-        }
+        limits: subidas.limites(5),
+        fileFilter: subidas.filtroPorExtension(
+            [".jpg", ".jpeg", ".png", ".gif", ".webp", ".avif"],
+            "Solo se permiten imágenes (JPG, PNG, GIF, WEBP o AVIF)."
+        )
     });
 
     // ── Endpoints de Avatares con upload ───────────────────────────
@@ -526,7 +614,7 @@ function iniciarServidor() {
         );
     });
 
-    app.post("/api/gamificacion/avatares", verificarToken, requiereRol("profesor"), uploadAvatares.single("imagen"), async (req, res) => {
+    app.post("/api/gamificacion/avatares", verificarToken, requiereRol("profesor"), uploadAvatares.single("imagen"), subidas.verificarContenido(), async (req, res) => {
         const { nombre, descripcion, costo_monedas, es_gratis } = req.body;
         if (!nombre) return res.json({ ok: false, error: "Nombre es obligatorio" });
 
@@ -553,7 +641,7 @@ function iniciarServidor() {
         );
     });
 
-    app.put("/api/gamificacion/avatares/:id", verificarToken, requiereRol("profesor"), uploadAvatares.single("imagen"), async (req, res) => {
+    app.put("/api/gamificacion/avatares/:id", verificarToken, requiereRol("profesor"), uploadAvatares.single("imagen"), subidas.verificarContenido(), async (req, res) => {
         const { nombre, descripcion, costo_monedas, es_gratis, activo } = req.body;
         const avatarId = req.params.id;
 
@@ -649,10 +737,13 @@ function iniciarServidor() {
         const params = [];
         if (rol) { sql += " AND u.rol=?"; params.push(rol); }
         if (nombre) { sql += " AND LOWER(u.nombre) LIKE ?"; params.push("%" + nombre.toLowerCase() + "%"); }
-        sql += " ORDER BY u.creado_en DESC";
+        // Tope de filas: sin él, una sola llamada vuelca toda la tabla de
+        // usuarios y tumba la instancia free de Render.
+        sql += " ORDER BY u.creado_en DESC LIMIT " + LIMITE_FILAS;
         pool.query(sql, params, (err, r) => {
             if (err) return res.json({ ok: false, error: err.message });
-            res.json({ ok: true, usuarios: r });
+            // El teléfono se guarda cifrado; se descifra solo aquí, para el profesor.
+            res.json({ ok: true, usuarios: descifrarFilas(r, "telefono") });
         });
     });
 
@@ -664,24 +755,39 @@ function iniciarServidor() {
         const solicitanteId = req.usuario.id;
         const { objetivoId } = req.body;
         if (!objetivoId) return res.json({ ok: false, error: "Falta objetivoId" });
-        pool.query("UPDATE usuarios SET activo=0 WHERE id=?", [objetivoId], (err) => {
-            if (err) return res.json({ ok: false, error: err.message });
-            registrarAuditoria(solicitanteId, "dar_de_baja", `Objetivo ID: ${objetivoId}`, req);
-            res.json({ ok: true });
-        });
+        if (String(objetivoId) === String(solicitanteId))
+            return res.json({ ok: false, error: "No puedes darte de baja a ti mismo." });
+
+        // El WHERE limita la baja a cuentas de estudiante: un profesor no puede
+        // desactivar a otro profesor.
+        pool.query(
+            "UPDATE usuarios SET activo=0 WHERE id=? AND rol='estudiante'",
+            [objetivoId],
+            (err, resultado) => {
+                if (err) return res.json({ ok: false, error: err.message });
+                if (!resultado.affectedRows)
+                    return res.json({ ok: false, error: "Solo se pueden dar de baja cuentas de estudiante." });
+                registrarAuditoria(solicitanteId, "dar_de_baja", `Objetivo ID: ${objetivoId}`, req);
+                res.json({ ok: true });
+            }
+        );
     });
 
     // ── Actualizar perfil ─────────────────────────────────────────
     // El usuario solo puede actualizar SU propio perfil. Antes el `usuarioId` venía
     // del body y permitía a cualquiera modificar el perfil de cualquier otro.
-    app.post("/api/actualizar-perfil", verificarToken, (req, res) => {
+    // El esquema de `validar` hace dos cosas: comprueba nombre y apellido, y
+    // descarta cualquier otro campo del body. Así, aunque el formulario mande
+    // `rol` o `monedas_total`, nunca llegan a la consulta.
+    app.post("/api/actualizar-perfil", verificarToken, validar({
+        nombre:   reglas.nombrePersona({ etiqueta: "El nombre", obligatorio: true }),
+        apellido: reglas.nombrePersona({ etiqueta: "El apellido", obligatorio: true })
+    }), (req, res) => {
         const usuarioId = req.usuario.id;
         const { nombre, apellido } = req.body;
-        if (!nombre || !apellido)
-            return res.json({ ok: false, error: "Nombre y apellido son obligatorios" });
         pool.query(
             "UPDATE usuarios SET nombre=?, apellido=? WHERE id=?",
-            [nombre.trim(), apellido.trim(), usuarioId],
+            [nombre, apellido, usuarioId],
             (err) => {
                 if (err) return res.json({ ok: false, error: err.message });
                 res.json({ ok: true });
@@ -692,12 +798,14 @@ function iniciarServidor() {
     // ── Subir trabajo ─────────────────────────────────────────────
     // Solo estudiantes autenticados, y el trabajo siempre se asigna al usuario
     // del token, ignorando cualquier `estudiante_id` que llegue por body/FormData.
-    app.post("/api/subir-trabajo", verificarToken, requiereRol("estudiante"), upload.single("archivo"), async (req, res) => {
+    app.post("/api/subir-trabajo", verificarToken, requiereRol("estudiante"), upload.single("archivo"), subidas.verificarContenido(), validar({
+        titulo:      reglas.texto({ min: 3, max: 150, obligatorio: true, etiqueta: "El título" }),
+        descripcion: reglas.texto({ max: 5000, etiqueta: "La descripción" }),
+        categoria:   reglas.opcion(CATEGORIAS_TRABAJO, { etiqueta: "La categoría" }),
+        colegio_id:  reglas.id({ etiqueta: "El colegio" })
+    }), async (req, res) => {
         const { titulo, descripcion, categoria, colegio_id } = req.body;
         const estudiante_id = req.usuario.id;
-
-        if (!titulo)
-            return res.json({ ok: false, error: "Faltan campos obligatorios" });
 
         let archivo_url = '';
         if (req.file) {
@@ -935,10 +1043,15 @@ function iniciarServidor() {
     });
 
     // ── Detalle de un trabajo ─────────────────────────────────────
+    // Ficha pública de un trabajo. Se enumeran las columnas una a una en vez
+    // de usar `t.*`: así, si mañana la tabla gana una columna interna, no se
+    // publica sola sin que nadie se dé cuenta.
     app.get("/api/trabajo/:id", (req, res) => {
         pool.query(
-            `SELECT t.*, CONCAT(u.nombre,' ',COALESCE(u.apellido,'')) AS estudiante,
-                u.id AS estudiante_id, t.categoria, c.nombre AS colegio
+            `SELECT t.id, t.titulo, t.descripcion, t.categoria, t.archivo_url,
+                t.estado, t.estrellas, t.creado_en,
+                CONCAT(u.nombre,' ',COALESCE(u.apellido,'')) AS estudiante,
+                u.id AS estudiante_id, c.nombre AS colegio
          FROM trabajos t
          JOIN usuarios u ON t.estudiante_id=u.id
          LEFT JOIN colegios c ON u.colegio_id=c.id
@@ -953,13 +1066,18 @@ function iniciarServidor() {
     });
 
     // ── Mis trabajos (estudiante) ─────────────────────────────────
-    app.get("/api/mis-trabajos/:estudiante_id", (req, res) => {
+    // Devuelve trabajos NO publicados (borradores, rechazados) junto con el
+    // comentario privado del profesor. Antes era público: cualquiera podía
+    // leer los de cualquier estudiante poniendo su id en la URL.
+    // El profesor sí puede consultar los de sus estudiantes.
+    app.get("/api/mis-trabajos/:estudiante_id", verificarToken, soloPropioUsuario("estudiante_id", { permitirProfesor: true }), (req, res) => {
         pool.query(
-            `SELECT t.id, t.titulo, t.descripcion, t.categoria, t.archivo_url, 
+            `SELECT t.id, t.titulo, t.descripcion, t.categoria, t.archivo_url,
                 t.estado, t.estrellas, t.comentario_prof, t.creado_en
          FROM trabajos t
          WHERE t.estudiante_id = ?
-         ORDER BY t.creado_en DESC`,
+         ORDER BY t.creado_en DESC
+         LIMIT ` + LIMITE_FILAS,
             [req.params.estudiante_id],
             (err, r) => {
                 if (err) return res.json({ ok: false, error: err.message });
@@ -971,7 +1089,11 @@ function iniciarServidor() {
     // ── Editar trabajo ────────────────────────────────────────────
     // El estudiante solo puede editar SUS propios trabajos. El WHERE incluye
     // estudiante_id = req.usuario.id, así si manda otro id, no actualiza nada.
-    app.put("/api/trabajo/:id", verificarToken, requiereRol("estudiante"), upload.single("archivo"), async (req, res) => {
+    app.put("/api/trabajo/:id", verificarToken, requiereRol("estudiante"), upload.single("archivo"), subidas.verificarContenido(), validar({
+        titulo:      reglas.texto({ min: 3, max: 150, obligatorio: true, etiqueta: "El título" }),
+        descripcion: reglas.texto({ max: 5000, etiqueta: "La descripción" }),
+        categoria:   reglas.opcion(CATEGORIAS_TRABAJO, { etiqueta: "La categoría" })
+    }), async (req, res) => {
         const { titulo, descripcion, categoria } = req.body;
         const estudiante_id = req.usuario.id;
 
@@ -1000,7 +1122,12 @@ function iniciarServidor() {
     });
 
     // ── Revisar trabajo (profesor) ────────────────────────────────
-    app.post("/api/revisar-trabajo", verificarToken, requiereRol("profesor"), (req, res) => {
+    app.post("/api/revisar-trabajo", verificarToken, requiereRol("profesor"), validar({
+        trabajoId:  reglas.id({ obligatorio: true, etiqueta: "El trabajo" }),
+        estado:     reglas.opcion(["pendiente", "aceptado", "rechazado"], { obligatorio: true, etiqueta: "El estado" }),
+        comentario: reglas.texto({ max: 2000, etiqueta: "El comentario" }),
+        estrellas:  reglas.entero({ min: 0, max: 5, etiqueta: "Las estrellas" })
+    }), (req, res) => {
         const { trabajoId, estado, comentario, estrellas } = req.body;
         const profesorId = req.usuario.id;
 
@@ -1109,13 +1236,17 @@ function iniciarServidor() {
     });
 
     // ── Notificaciones ────────────────────────────────────────────
-    app.get("/api/notificaciones/:usuario_id", (req, res) => {
+    // Cada usuario solo ve SUS notificaciones: el id sale del token, no de la
+    // URL. Antes cualquier visitante podía leer las de cualquiera cambiando
+    // el número de la ruta.
+    app.get("/api/notificaciones/:usuario_id", verificarToken, soloPropioUsuario("usuario_id"), (req, res) => {
         pool.query(
-            `SELECT * FROM notificaciones 
-         WHERE usuario_id = ? 
-         ORDER BY creado_en DESC 
+            `SELECT id, usuario_id, tipo, mensaje, leida, creado_en
+         FROM notificaciones
+         WHERE usuario_id = ?
+         ORDER BY creado_en DESC
          LIMIT 50`,
-            [req.params.usuario_id],
+            [req.usuario.id],
             (err, r) => {
                 if (err) return res.json({ ok: false, error: err.message });
                 res.json({ ok: true, notificaciones: r });
@@ -1123,8 +1254,11 @@ function iniciarServidor() {
         );
     });
 
-    app.post("/api/notificaciones/leer", (req, res) => {
-        const { usuario_id, notificacion_id } = req.body;
+    app.post("/api/notificaciones/leer", verificarToken, (req, res) => {
+        // El usuario_id se toma del token: así nadie marca como leídas las
+        // notificaciones de otra persona.
+        const usuario_id = req.usuario.id;
+        const { notificacion_id } = req.body;
         let sql, params;
         if (notificacion_id) {
             sql = `UPDATE notificaciones SET leida = 1 WHERE id = ? AND usuario_id = ?`;
@@ -1139,10 +1273,10 @@ function iniciarServidor() {
         });
     });
 
-    app.get("/api/notificaciones/:usuario_id/no-leidas", (req, res) => {
+    app.get("/api/notificaciones/:usuario_id/no-leidas", verificarToken, soloPropioUsuario("usuario_id"), (req, res) => {
         pool.query(
             `SELECT COUNT(*) AS total FROM notificaciones WHERE usuario_id = ? AND leida = 0`,
-            [req.params.usuario_id],
+            [req.usuario.id],
             (err, r) => {
                 if (err) return res.json({ ok: false, error: err.message });
                 res.json({ ok: true, total: r[0].total });
@@ -1169,7 +1303,7 @@ function iniciarServidor() {
         });
     });
 
-    app.post("/api/comentarios", tokenOpcional, async (req, res) => {
+    app.post("/api/comentarios", tokenOpcional, trampaBots(), tiempoMinimoFormulario(3), async (req, res) => {
         const { trabajo_id, nombre, email, comentario, parent_id, es_respuesta_estudiante } = req.body;
         if (!trabajo_id || !nombre || !comentario)
             return res.json({ ok: false, error: "Nombre y comentario son obligatorios" });
@@ -1344,7 +1478,7 @@ function iniciarServidor() {
     });
 
     // Profesor: sube/actualiza la foto de un sitio del mapa.
-    app.post("/api/mapa-historico/fotos/:lugarId", verificarToken, requiereRol("profesor"), uploadAvatares.single("imagen"), async (req, res) => {
+    app.post("/api/mapa-historico/fotos/:lugarId", verificarToken, requiereRol("profesor"), uploadAvatares.single("imagen"), subidas.verificarContenido(), async (req, res) => {
         const lugarId = req.params.lugarId;
         if (!SITIOS_MAPA[lugarId]) return res.json({ ok: false, error: "Sitio del mapa no válido" });
         if (!req.file) return res.json({ ok: false, error: "Selecciona una imagen" });
@@ -1481,7 +1615,7 @@ function iniciarServidor() {
     });
 
     // POST abierto a TODOS los visitantes (sin sesión), con protecciones anti-spam.
-    app.post("/api/comentarios-sitio", limiterComentarios, (req, res) => {
+    app.post("/api/comentarios-sitio", limiterComentarios, tiempoMinimoFormulario(3), (req, res) => {
         const { nombre, mensaje, website } = req.body || {};
 
         // Campo trampa (honeypot): si viene con contenido, es un robot.
@@ -1546,11 +1680,12 @@ function iniciarServidor() {
         );
     });
 
-    app.post("/api/foros", verificarToken, (req, res) => {
+    app.post("/api/foros", verificarToken, validar({
+        titulo:      reglas.texto({ min: 3, max: 150, obligatorio: true, etiqueta: "El título" }),
+        descripcion: reglas.texto({ max: 2000, etiqueta: "La descripción" })
+    }), (req, res) => {
         const { titulo, descripcion } = req.body;
         const creado_por = req.usuario.id;
-        if (!titulo)
-            return res.json({ ok: false, error: "El título es obligatorio" });
         pool.query(
             `INSERT INTO foros (titulo, descripcion, creado_por, activo, creado_en)
          VALUES (?, ?, ?, 1, NOW())`,
@@ -1581,11 +1716,13 @@ function iniciarServidor() {
         );
     });
 
-    app.post("/api/foros/:id/publicaciones", verificarToken, async (req, res) => {
+    app.post("/api/foros/:id/publicaciones", verificarToken, validar({
+        contenido: reglas.texto({ min: 2, max: 5000, obligatorio: true, etiqueta: "El mensaje" }),
+        titulo:    reglas.texto({ max: 150, etiqueta: "El título" }),
+        parent_id: reglas.id({ etiqueta: "La respuesta" })
+    }), async (req, res) => {
         const { contenido, parent_id, titulo } = req.body;
         const autor_id = req.usuario.id;
-        if (!contenido)
-            return res.json({ ok: false, error: "El contenido es obligatorio" });
 
         try {
             const [result] = await pool.promise().query(
@@ -1633,6 +1770,18 @@ function iniciarServidor() {
     app.get("/index.html", (req, res) => {
         res.sendFile(path.join(FRONTEND, "index.html"));
     });
+
+    // ── Páginas legales ───────────────────────────────────────────
+    // Se sirven con y sin ".html" para que los enlaces funcionen escriba
+    // la dirección como la escriba quien la comparta.
+    for (const pagina of ["privacidad", "terminos"]) {
+        const enviar = (req, res) => {
+            res.setHeader("Content-Type", "text/html; charset=utf-8");
+            res.sendFile(path.join(FRONTEND, pagina + ".html"));
+        };
+        app.get("/" + pagina, enviar);
+        app.get("/" + pagina + ".html", enviar);
+    }
 
     // Rutas explícitas de páginas en /contenido para evitar confusiones
     app.get("/contenido/foros.html", (req, res) => {
@@ -1715,7 +1864,10 @@ function iniciarServidor() {
         if (STATIC_EXTENSIONS.has(ext)) {
             return res.status(404).type("text/plain").send("Recurso no encontrado");
         }
-        res.status(404).sendFile(path.join(FRONTEND, "index.html"));
+        // Antes se devolvía index.html con código 404: quien llegaba a un
+        // enlace roto veía la portada y no entendía qué había pasado, y
+        // Google registraba la portada duplicada en cada URL inexistente.
+        res.status(404).type("text/html").sendFile(path.join(FRONTEND, "404.html"));
     });
 
     // ── Manejo global de errores ──────────────────────────────────
