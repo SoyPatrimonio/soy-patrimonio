@@ -176,18 +176,18 @@ function crearTarjetaProyecto(t, index) {
 
     article.innerHTML = `
         <div class="card-image-container">
-            <img src="${thumb}" alt="${t.titulo}" class="proyecto-img" onerror="this.src='/imagenes/soguis2.png'">
+            <img src="${urlSegura(thumb)}" alt="${escapeHTML(t.titulo)}" class="proyecto-img" onerror="this.src='/imagenes/soguis2.png'">
             <div class="card-category">${cat}</div>
             ${esVideo ? '<div class="media-icon"><i class="fas fa-play-circle"></i></div>' : ''}
             ${esAudio ? '<div class="media-icon"><i class="fas fa-microphone"></i></div>' : ''}
         </div>
         <div class="card-content">
-            <h3>${t.titulo}</h3>
+            <h3>${escapeHTML(t.titulo)}</h3>
             <p class="card-description">
-                ${t.descripcion ? t.descripcion.substring(0, 100) + (t.descripcion.length > 100 ? '...' : '') : 'Sin descripción disponible.'}
+                ${t.descripcion ? escapeHTML(t.descripcion.substring(0, 100)) + (t.descripcion.length > 100 ? '...' : '') : 'Sin descripción disponible.'}
             </p>
             <div class="card-meta">
-                <span><i class="fas fa-user"></i> ${t.estudiante}</span>
+                <span><i class="fas fa-user"></i> ${escapeHTML(t.estudiante)}</span>
                 <span><i class="fas fa-calendar"></i> ${date}</span>
             </div>
             <a href="visor-proyecto.html?id=${t.id}" class="btn-ver-mas">

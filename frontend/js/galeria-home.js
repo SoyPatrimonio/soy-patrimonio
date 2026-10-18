@@ -16,7 +16,7 @@
         const fecha = new Date(t.creado_en).toLocaleDateString('es-CO', { day: '2-digit', month: 'short' });
         let thumb;
         if (t.archivo_url && /\.(jpg|jpeg|png|gif|webp)$/i.test(t.archivo_url)) {
-            thumb = `<img src="${t.archivo_url}" alt="" loading="lazy" decoding="async">`;
+            thumb = `<img src="${urlSegura(t.archivo_url)}" alt="" loading="lazy" decoding="async">`;
         } else {
             thumb = '<i class="fas fa-file-alt" aria-hidden="true"></i>';
         }

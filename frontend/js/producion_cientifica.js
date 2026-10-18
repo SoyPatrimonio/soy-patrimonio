@@ -300,12 +300,12 @@ async function cargarImagenesDinamicas() {
             article.setAttribute('data-year', img.año || '');
             article.innerHTML = `
                 <div class="gallery-card-image">
-                    <img src="${img.url}" alt="${img.titulo || 'Imagen'}" loading="lazy" onerror="hideCard(this)">
+                    <img src="${urlSegura(img.url)}" alt="${escapeHTML(img.titulo || 'Imagen')}" loading="lazy" onerror="hideCard(this)">
                     <div class="gallery-card-overlay">
                         <button class="gallery-zoom-btn" aria-label="Ver imagen ampliada"
-                            data-img="${img.url}"
-                            data-title="${img.titulo || ''}"
-                            data-year="${img.año || ''}">
+                            data-img="${urlSegura(img.url)}"
+                            data-title="${escapeHTML(img.titulo || '')}"
+                            data-year="${escapeHTML(img.año || '')}">
                             <i class="fas fa-search-plus"></i>
                         </button>
                     </div>
@@ -314,8 +314,8 @@ async function cargarImagenesDinamicas() {
                     </div>
                 </div>
                 <div class="gallery-card-info">
-                    <span class="gallery-card-year"><i class="fas fa-calendar-alt"></i> ${img.año || 'N/A'}</span>
-                    <h3>${img.titulo || 'Sin título'}</h3>
+                    <span class="gallery-card-year"><i class="fas fa-calendar-alt"></i> ${escapeHTML(img.año || 'N/A')}</span>
+                    <h3>${escapeHTML(img.titulo || 'Sin título')}</h3>
                     <p>Registro fotográfico del proyecto Soy Patrimonio.</p>
                 </div>
             `;

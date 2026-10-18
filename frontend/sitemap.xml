@@ -1,58 +1,92 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Mapa del sitio para los buscadores.
+  Solo se listan páginas públicas: los paneles de estudiante y profesor
+  llevan <meta name="robots" content="noindex"> y quedan fuera a propósito.
+-->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
         <loc>https://soypatrimonio.org/</loc>
+        <lastmod>2026-10-17</lastmod>
         <changefreq>weekly</changefreq>
         <priority>1.0</priority>
     </url>
     <url>
         <loc>https://soypatrimonio.org/contenido/mapa-historico.html</loc>
+        <lastmod>2026-10-17</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.9</priority>
     </url>
     <url>
         <loc>https://soypatrimonio.org/contenido/rincon-estudiantil.html</loc>
+        <lastmod>2026-10-17</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.9</priority>
     </url>
     <url>
         <loc>https://soypatrimonio.org/contenido/Explorando%20-ciudad.html</loc>
+        <lastmod>2026-10-17</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
         <loc>https://soypatrimonio.org/contenido/producion_cientifica.html</loc>
+        <lastmod>2026-10-17</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
+        <loc>https://soypatrimonio.org/contenido/proyecto-juan-lorenzo.html</loc>
+        <lastmod>2026-10-17</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.7</priority>
+    </url>
+    <url>
         <loc>https://soypatrimonio.org/contenido/foros.html</loc>
+        <lastmod>2026-10-17</lastmod>
         <changefreq>daily</changefreq>
         <priority>0.7</priority>
     </url>
     <url>
         <loc>https://soypatrimonio.org/contenido/san-martin-menu.html</loc>
+        <lastmod>2026-10-17</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.7</priority>
     </url>
     <url>
         <loc>https://soypatrimonio.org/contenido/Sugamuxi-menu.html</loc>
+        <lastmod>2026-10-17</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.7</priority>
     </url>
     <url>
         <loc>https://soypatrimonio.org/contenido/inceandes-menu.html</loc>
+        <lastmod>2026-10-17</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.7</priority>
     </url>
     <url>
         <loc>https://soypatrimonio.org/login.html</loc>
+        <lastmod>2026-10-17</lastmod>
         <changefreq>yearly</changefreq>
         <priority>0.5</priority>
     </url>
     <url>
         <loc>https://soypatrimonio.org/Registro.html</loc>
+        <lastmod>2026-10-17</lastmod>
         <changefreq>yearly</changefreq>
         <priority>0.5</priority>
+    </url>
+    <url>
+        <loc>https://soypatrimonio.org/privacidad.html</loc>
+        <lastmod>2026-10-17</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.3</priority>
+    </url>
+    <url>
+        <loc>https://soypatrimonio.org/terminos.html</loc>
+        <lastmod>2026-10-17</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.3</priority>
     </url>
 </urlset>

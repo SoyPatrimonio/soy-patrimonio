@@ -197,7 +197,7 @@ window.Auth = (function () {
 
             // Cargar avatar del perfil de gamificacion si es estudiante
             if (rol === "estudiante" && s.usuario.id) {
-                cargarAvatarHeader(s.usuario.id, iniciales);
+                cargarAvatarHeader(s.usuario.id, iniciales, s.token);
             }
 
             setTimeout(function() {
@@ -252,15 +252,19 @@ window.Auth = (function () {
         }
     }
 
-    function cargarAvatarHeader(usuarioId, iniciales) {
+    function cargarAvatarHeader(usuarioId, iniciales, token) {
         // Primero cargar desde localStorage para mostrar inmediatamente
         var avatarGuardado = localStorage.getItem("avatar_url_" + usuarioId);
         if (avatarGuardado) {
             mostrarAvatarEnHeader(avatarGuardado, iniciales);
         }
 
-        // Luego actualizar desde el servidor
-        fetch("/api/gamificacion/perfil/" + usuarioId)
+        // Luego actualizar desde el servidor. El endpoint exige sesión: solo
+        // el propio usuario (o un profesor) puede leer ese perfil.
+        if (!token) return;
+        fetch("/api/gamificacion/perfil/" + usuarioId, {
+            headers: { "Authorization": "Bearer " + token }
+        })
             .then(function(res) { return res.json(); })
             .then(function(data) {
                 if (data.ok && data.perfil && data.perfil.avatar_url) {

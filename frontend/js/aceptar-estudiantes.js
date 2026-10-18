@@ -157,12 +157,12 @@ function filaHTML(e) {
             <div class="est-nombre-wrap">
                 <div class="mini-avatar">${iniciales}</div>
                 <div>
-                    <div class="est-nombre-txt">${e.nombre} ${e.apellido || ''}</div>
+                    <div class="est-nombre-txt">${escapeHTML(e.nombre)} ${escapeHTML(e.apellido || '')}</div>
                 </div>
             </div>
         </td>
-        <td style="color:var(--texto-suave);font-size:.85rem">${e.telefono}</td>
-        <td style="color:var(--texto-suave);font-size:.85rem">${e.colegio || '—'}</td>
+        <td style="color:var(--texto-suave);font-size:.85rem">${escapeHTML(e.telefono)}</td>
+        <td style="color:var(--texto-suave);font-size:.85rem">${escapeHTML(e.colegio || '—')}</td>
         <td style="color:var(--texto-suave);font-size:.82rem">${fecha}</td>
         <td><span class="badge ${badgeMap[e.estado] || 'pendiente'}">${e.estado}</span></td>
         <td><div class="fila-acciones">${acciones}</div></td>

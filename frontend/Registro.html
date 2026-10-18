@@ -7,6 +7,26 @@
     <meta name="description" content="Registrate en Soy Patrimonio como estudiante o profesor. Unete a la comunidad educativa que documenta el patrimonio cultural de Sogamoso.">
     <meta name="theme-color" content="#c9a84c">
     <link rel="icon" href="/imagenes/logo_icon.ico">
+    <link rel="canonical" href="https://soypatrimonio.org/Registro.html">
+
+    <!-- Open Graph: lo que se ve cuando alguien comparte el enlace
+         en WhatsApp, Facebook o cualquier chat. -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Soy Patrimonio">
+    <meta property="og:locale" content="es_CO">
+    <meta property="og:title" content="Crear cuenta — Soy Patrimonio">
+    <meta property="og:description" content="Crea tu cuenta de estudiante o docente en Soy Patrimonio y empieza a compartir tus trabajos sobre el patrimonio de Sogamoso.">
+    <meta property="og:url" content="https://soypatrimonio.org/Registro.html">
+    <meta property="og:image" content="https://soypatrimonio.org/imagenes/Mapa_Sogamoso.jpeg">
+    <meta property="og:image:width" content="1280">
+    <meta property="og:image:height" content="720">
+    <meta property="og:image:alt" content="Mapa histórico de Sogamoso, Boyacá">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Crear cuenta — Soy Patrimonio">
+    <meta name="twitter:description" content="Crea tu cuenta de estudiante o docente en Soy Patrimonio y empieza a compartir tus trabajos sobre el patrimonio de Sogamoso.">
+    <meta name="twitter:image" content="https://soypatrimonio.org/imagenes/Mapa_Sogamoso.jpeg">
+
     <title>Registrarse - Soy Patrimonio</title>
     <link
         href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap"
@@ -523,6 +543,7 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="/css/cookies.css?v=legal1">
 </head>
 
 <body>
@@ -574,21 +595,24 @@
             <!-- Nombre y Apellido -->
             <div class="fila">
                 <div class="campo">
-                    <label>Nombre</label>
-                    <input type="text" id="reg-nombre" placeholder="Tu nombre" autocomplete="off">
+                    <label for="reg-nombre">Nombre</label>
+                    <input type="text" id="reg-nombre" placeholder="Tu nombre" autocomplete="given-name"
+                        required maxlength="60" autocapitalize="words" spellcheck="false">
                 </div>
                 <div class="campo">
-                    <label>Apellido</label>
-                    <input type="text" id="reg-apellido" placeholder="Tu apellido" autocomplete="off">
+                    <label for="reg-apellido">Apellido</label>
+                    <input type="text" id="reg-apellido" placeholder="Tu apellido" autocomplete="family-name"
+                        required maxlength="60" autocapitalize="words" spellcheck="false">
                 </div>
             </div>
 
             <!-- Teléfono -->
             <div class="campo">
-                <label>Teléfono (contraseña)</label>
+                <label for="reg-telefono">Teléfono <span class="campo-ayuda">(será tu contraseña)</span></label>
                 <div class="campo-pass">
                     <input type="password" id="reg-telefono" placeholder="••••••••••" maxlength="15"
-                        oninput="this.value = this.value.replace(/[^0-9]/g, '')" autocomplete="new-password">
+                        oninput="this.value = this.value.replace(/[^0-9]/g, '')" autocomplete="new-password"
+                        required inputmode="numeric" pattern="[0-9]{7,15}">
                     <button class="ojo-btn" type="button" onclick="toggleVer()" title="Mostrar/ocultar">
                         <svg id="icono-ojo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
                             stroke-linecap="round" stroke-linejoin="round">
@@ -601,13 +625,13 @@
 
             <!-- Correo (para recuperar contraseña; obligatorio para profesores) -->
             <div class="campo">
-                <label id="label-email">Correo electrónico (opcional, para recuperar contraseña)</label>
+                <label id="label-email" for="reg-email">Correo electrónico <span class="campo-ayuda">(opcional, para recuperar la contraseña)</span></label>
                 <input type="email" id="reg-email" placeholder="tucorreo@ejemplo.com" autocomplete="email" maxlength="120">
             </div>
 
             <!-- Código de profesor (solo visible si rol=profesor Y ya existe al menos 1 profesor) -->
             <div class="campo" id="grupo-codigo-profe" style="display:none;">
-                <label>Código de verificación de profesor</label>
+                <label for="reg-codigo-profe">Código de verificación de profesor</label>
                 <input type="text" id="reg-codigo-profe" placeholder="Ej: PATRIMONIO-PROFE-2026" maxlength="60"
                     autocomplete="off" style="letter-spacing:1px;">
                 <p style="font-size:11px; color:var(--gris-texto); margin-top:6px;">
@@ -660,6 +684,11 @@
         </div>
     </div>
 
+    <!-- Campo trampa y marca de tiempo contra robots de spam -->
+    <!-- escapeHTML(): evita que el contenido escrito por los usuarios se ejecute como HTML -->
+    <script src="/js/seguridad.js"></script>
+    <script src="/js/anti-bots.js"></script>
+    <script src="/js/validacion-formularios.js"></script>
     <script>
         let colegioSeleccionado = null;
         let mostrandoTelefono = false;
@@ -802,6 +831,10 @@
             // El colegio es obligatorio para estudiantes, opcional para profesores
             if (rol === 'estudiante' && !colegioSeleccionado) { mostrarError('Selecciona tu colegio'); return; }
 
+            // Validación campo a campo: marca en rojo el que falla y lleva
+            // el foco hasta él, en vez de un único aviso arriba del todo.
+            if (window.ValidacionFormularios && !ValidacionFormularios.validarTodo()) return;
+
             btn.textContent = 'Creando cuenta...';
             btn.classList.add('cargando');
 
@@ -809,7 +842,10 @@
                 const res = await fetch('/api/registro', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ nombre, apellido, telefono, rol, colegio: colegioSeleccionado, email: email || null, codigo_profesor: codigo_profesor || null })
+                    body: JSON.stringify(Object.assign(
+                        { nombre, apellido, telefono, rol, colegio: colegioSeleccionado, email: email || null, codigo_profesor: codigo_profesor || null },
+                        window.AntiBots ? AntiBots.campos() : {}
+                    ))
                 });
                 const data = await res.json();
 
@@ -843,6 +879,39 @@
             if (e.key === 'Enter') hacerRegistro();
         });
     </script>
+    <!-- Aviso de cookies: la analítica solo se carga si se acepta -->
+    <script src="/js/cookies.js">
+        // ── Reglas de validación de cada campo ────────────────────
+        // Las mismas que comprueba el servidor, para que el mensaje que ve
+        // la persona coincida con el motivo real del rechazo.
+        document.addEventListener('DOMContentLoaded', function () {
+            if (!window.ValidacionFormularios) return;
+
+            ValidacionFormularios.registrar('reg-nombre', {
+                tipo: 'nombre', obligatorio: true, min: 2, max: 60, etiqueta: 'El nombre'
+            });
+            ValidacionFormularios.registrar('reg-apellido', {
+                tipo: 'nombre', obligatorio: true, min: 2, max: 60, etiqueta: 'El apellido'
+            });
+            ValidacionFormularios.registrar('reg-telefono', {
+                tipo: 'telefono', obligatorio: true, max: 15, etiqueta: 'El teléfono'
+            });
+            // El correo solo es obligatorio para profesores; eso lo sigue
+            // comprobando el envío, porque depende de la pestaña elegida.
+            ValidacionFormularios.registrar('reg-email', {
+                tipo: 'email', obligatorio: false, max: 120, etiqueta: 'El correo'
+            });
+        });
+    </script>
+    <!-- Enlaces legales: exigidos para cualquier web que recoja datos -->
+    <div class="pie-legal">
+        <nav aria-label="Enlaces legales">
+            <a href="/privacidad.html">Política de privacidad</a>
+            <a href="/terminos.html">Términos y condiciones</a>
+            <a href="#" data-abrir-cookies>Preferencias de cookies</a>
+            <a href="mailto:patrimoniosoy@gmail.com">Contacto</a>
+        </nav>
+    </div>
 </body>
 
 </html>

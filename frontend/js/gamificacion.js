@@ -49,7 +49,7 @@ const Gamificacion = (function () {
 
     async function cargarPerfil() {
         try {
-            const res = await fetch(`/api/gamificacion/perfil/${usuario.id}`);
+            const res = await fetch(`/api/gamificacion/perfil/${usuario.id}`, { headers: authHeaders() });
             const data = await res.json();
 
             if (data.ok) {
@@ -191,7 +191,7 @@ const Gamificacion = (function () {
 
         if (avatarEl) {
             if (perfil.avatar_url) {
-                avatarEl.innerHTML = `<img src="${perfil.avatar_url}" alt="Avatar" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;" onerror="this.parentElement.textContent='${(perfil.nombre || "E").charAt(0).toUpperCase()}'">`;
+                avatarEl.innerHTML = `<img src="${urlSegura(perfil.avatar_url)}" alt="Avatar" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;" onerror="this.parentElement.textContent='${escapeHtml((perfil.nombre || "E").charAt(0).toUpperCase())}'">`;
                 avatarEl.style.background = "transparent";
             } else {
                 avatarEl.textContent = (perfil.nombre || "E").charAt(0).toUpperCase();
@@ -247,7 +247,7 @@ const Gamificacion = (function () {
             let url = `/api/gamificacion/ranking?limit=${limit}`;
             if (colegioId) url += `&colegio_id=${colegioId}`;
 
-            const res = await fetch(url);
+            const res = await fetch(url, { headers: authHeaders() });
             const data = await res.json();
 
             if (data.ok) {
@@ -307,7 +307,7 @@ const Gamificacion = (function () {
 
     async function cargarTienda() {
         try {
-            const res = await fetch(`/api/gamificacion/tienda?usuario_id=${usuario.id}`);
+            const res = await fetch("/api/gamificacion/tienda", { headers: authHeaders() });
             const data = await res.json();
 
             if (data.ok) {
@@ -354,7 +354,7 @@ const Gamificacion = (function () {
                  data-id="${item.id}" data-tipo="${tipo}" data-owned="${owned}"
                  onclick="Gamificacion.handleShopClick(${item.id}, '${tipo}', ${owned}, ${equipped})">
                 <div class="shop-item-preview">
-                    <img src="${item.imagen_url || "/imagenes/avatares/default.svg"}"
+                    <img src="${urlSegura(item.imagen_url) || "/imagenes/avatares/default.svg"}"
                          alt="${escapeHtml(item.nombre)}"
                          onerror="this.src='/imagenes/avatares/default.svg'">
                 </div>
@@ -471,7 +471,7 @@ const Gamificacion = (function () {
 
     async function cargarRecompensas() {
         try {
-            const res = await fetch("/api/gamificacion/recompensas");
+            const res = await fetch("/api/gamificacion/recompensas", { headers: authHeaders() });
             const data = await res.json();
 
             if (data.ok) {
@@ -600,7 +600,7 @@ const Gamificacion = (function () {
 
     async function cargarHistorial(limit = 20) {
         try {
-            const res = await fetch(`/api/gamificacion/historial/${usuario.id}?limit=${limit}`);
+            const res = await fetch(`/api/gamificacion/historial/${usuario.id}?limit=${limit}`, { headers: authHeaders() });
             const data = await res.json();
 
             if (data.ok) {
@@ -762,7 +762,7 @@ const Gamificacion = (function () {
         const sidebarAvatar = document.getElementById("avatarLetra");
         if (sidebarAvatar) {
             if (perfil.avatar_url) {
-                sidebarAvatar.innerHTML = `<img src="${perfil.avatar_url}" alt="Avatar" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;" onerror="this.parentElement.textContent='${(perfil.nombre || "E").charAt(0).toUpperCase()}'">`;
+                sidebarAvatar.innerHTML = `<img src="${urlSegura(perfil.avatar_url)}" alt="Avatar" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;" onerror="this.parentElement.textContent='${escapeHtml((perfil.nombre || "E").charAt(0).toUpperCase())}'">`;
                 sidebarAvatar.style.background = "transparent";
             } else {
                 sidebarAvatar.textContent = (perfil.nombre || "E").charAt(0).toUpperCase();

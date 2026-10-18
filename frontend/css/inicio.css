@@ -1533,3 +1533,79 @@ textarea {
         scroll-behavior: auto !important;
     }
 }
+
+/* ─────────────────────────────────────────────────────────────
+   Llamadas a la acción del hero
+   Dos botones: la acción principal (explorar) y la secundaria
+   (entrar como estudiante o docente).
+   ───────────────────────────────────────────────────────────── */
+.hero-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    justify-content: center;
+    margin-top: 10px;
+}
+
+/* El secundario se distingue por el contorno, no solo por el color:
+   así sigue leyéndose como "la otra opción" en blanco y negro o
+   para quien no distingue los colores. */
+.cta-button--secundario {
+    background: transparent;
+    border: 2px solid rgba(255, 255, 255, .85);
+    box-shadow: none;
+}
+
+.cta-button--secundario:hover,
+.cta-button--secundario:focus-visible {
+    background: rgba(255, 255, 255, .14);
+    border-color: #ffffff;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, .3);
+}
+
+.hero-nota {
+    margin: 18px 0 0;
+    font-size: .95rem;
+}
+
+.hero-nota a {
+    /* #ffffff al 90 % sobre el fondo oscuro del hero: contraste > 7:1 */
+    color: rgba(255, 255, 255, .9);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.hero-nota a:hover,
+.hero-nota a:focus-visible {
+    color: #ffffff;
+}
+
+/* Foco siempre visible al navegar con el teclado. */
+.cta-button:focus-visible,
+.hero-nota a:focus-visible {
+    outline: 3px solid #ffffff;
+    outline-offset: 3px;
+}
+
+@media (max-width: 560px) {
+    /* En móvil, un botón por línea y a todo el ancho:
+       es más fácil de pulsar y no se parte el texto. */
+    .hero-acciones {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .hero-acciones .cta-button {
+        width: 100%;
+    }
+}
+
+/* Respeta a quien pidió menos animación en el sistema. */
+@media (prefers-reduced-motion: reduce) {
+    .cta-button,
+    .cta-button:hover,
+    .cta-button:active {
+        transition: none;
+        transform: none;
+    }
+}

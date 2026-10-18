@@ -1,0 +1,135 @@
+/* css/cookies.css — Aviso de cookies.
+   Los dos botones tienen el mismo tamaño y el mismo peso visual a propósito:
+   rechazar tiene que costar lo mismo que aceptar. */
+
+.aviso-cookies {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 9999;
+    padding: 16px;
+    transform: translateY(110%);
+    transition: transform .25s ease;
+}
+
+.aviso-cookies.visible {
+    transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .aviso-cookies { transition: none; }
+}
+
+.aviso-cookies-caja {
+    max-width: 960px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+
+    /* #ffffff sobre #1e2328 = 14.1:1 */
+    background: #1e2328;
+    color: #e8ebee;
+    border: 1px solid #39414a;
+    border-radius: 14px;
+    padding: 18px 22px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, .35);
+}
+
+.aviso-cookies-texto {
+    flex: 1 1 320px;
+    min-width: 0;
+}
+
+.aviso-cookies-texto h2 {
+    margin: 0 0 6px;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.aviso-cookies-texto p {
+    margin: 0;
+    font-size: .9rem;
+    line-height: 1.55;
+    color: #c9d0d7;
+}
+
+.aviso-cookies-texto a {
+    /* #8ecbf2 sobre #1e2328 = 9.1:1 */
+    color: #8ecbf2;
+    text-decoration: underline;
+}
+
+.aviso-cookies-botones {
+    display: flex;
+    gap: 10px;
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+}
+
+.aviso-cookies-btn {
+    /* Altura mínima de 44 px: es el tamaño recomendado para pulsar con el
+       dedo sin fallar en una pantalla pequeña. */
+    min-height: 44px;
+    padding: 11px 20px;
+    border-radius: 8px;
+    font-size: .92rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: background-color .15s ease, border-color .15s ease;
+    white-space: nowrap;
+}
+
+.aviso-cookies-btn.rechazar {
+    background: transparent;
+    border-color: #6b757f;
+    /* #e8ebee sobre #1e2328 = 13.2:1 */
+    color: #e8ebee;
+}
+
+.aviso-cookies-btn.rechazar:hover,
+.aviso-cookies-btn.rechazar:focus-visible {
+    background: #2b3137;
+    border-color: #8e99a4;
+}
+
+.aviso-cookies-btn.aceptar {
+    /* #0d1b26 sobre #d8b54a = 9.8:1 */
+    background: #d8b54a;
+    color: #0d1b26;
+    border-color: #d8b54a;
+}
+
+.aviso-cookies-btn.aceptar:hover,
+.aviso-cookies-btn.aceptar:focus-visible {
+    background: #e5c667;
+    border-color: #e5c667;
+}
+
+.aviso-cookies-btn:focus-visible {
+    outline: 3px solid #8ecbf2;
+    outline-offset: 2px;
+}
+
+/* En móvil los botones ocupan todo el ancho y van uno encima de otro. */
+@media (max-width: 560px) {
+    .aviso-cookies { padding: 12px; }
+
+    .aviso-cookies-caja {
+        padding: 16px 18px;
+        gap: 14px;
+    }
+
+    .aviso-cookies-botones {
+        width: 100%;
+        flex-direction: column-reverse; /* "Aceptar" arriba, pero ambos iguales */
+    }
+
+    .aviso-cookies-btn {
+        width: 100%;
+    }
+}

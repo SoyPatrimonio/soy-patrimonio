@@ -166,7 +166,7 @@ function filaHTML(t) {
         : `<span style="color:var(--texto-suave)">—</span>`;
 
     const verArchivo = t.archivo_url
-        ? `<a href="${t.archivo_url}" target="_blank" class="btn btn-ghost" style="font-size:.75rem">Ver archivo</a>`
+        ? `<a href="${urlSegura(t.archivo_url)}" target="_blank" class="btn btn-ghost" style="font-size:.75rem">Ver archivo</a>`
         : `<span style="color:var(--texto-suave);font-size:.75rem">Sin archivo</span>`;
 
     let acciones = '';
@@ -235,7 +235,7 @@ function abrirModalRevisar(id) {
         </p>
         ${t.descripcion ? `<p style="color:var(--texto-suave);font-size:.85rem;margin-bottom:16px">${escapeHTML(t.descripcion)}</p>` : ''}
         ${t.archivo_url ? `
-        <a href="${t.archivo_url}" target="_blank" class="btn btn-ghost" style="margin-bottom:16px;display:inline-flex">
+        <a href="${urlSegura(t.archivo_url)}" target="_blank" class="btn btn-ghost" style="margin-bottom:16px;display:inline-flex">
             Ver archivo adjunto
         </a>` : ''}
         <div class="grupo">

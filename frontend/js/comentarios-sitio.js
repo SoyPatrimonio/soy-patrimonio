@@ -69,7 +69,12 @@
             const res = await fetch("/api/comentarios-sitio", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ nombre, mensaje, website })
+                // _t deja al servidor descartar los envíos instantáneos,
+                // que es la firma de un robot.
+                body: JSON.stringify(Object.assign(
+                    { nombre, mensaje, website },
+                    window.AntiBots ? { _t: AntiBots.campos()._t } : {}
+                ))
             });
             const datos = await res.json();
             if (datos.ok) {

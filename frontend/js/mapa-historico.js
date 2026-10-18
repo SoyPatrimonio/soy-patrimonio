@@ -694,7 +694,7 @@ function mostrarNotificacion(mensaje, tipo) {
     notificacion.className = `notificacion ${tipo}`;
     notificacion.innerHTML = `
         <i class="fas fa-${tipo === 'success' ? 'check-circle' : 'info-circle'}"></i>
-        <span>${mensaje}</span>
+        <span>${escapeHTML(mensaje)}</span>
     `;
 
     document.body.appendChild(notificacion);

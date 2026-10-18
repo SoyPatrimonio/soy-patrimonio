@@ -5,6 +5,26 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#1a1a2e">
     <meta name="description" content="Foros de discusion de Soy Patrimonio. Comparte ideas y aprende sobre el patrimonio cultural de Sogamoso con otros estudiantes y profesores.">
+    <link rel="canonical" href="https://soypatrimonio.org/contenido/foros.html">
+
+    <!-- Open Graph: lo que se ve cuando alguien comparte el enlace
+         en WhatsApp, Facebook o cualquier chat. -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Soy Patrimonio">
+    <meta property="og:locale" content="es_CO">
+    <meta property="og:title" content="Foros — Soy Patrimonio">
+    <meta property="og:description" content="Foros de discusion de Soy Patrimonio. Comparte ideas y aprende sobre el patrimonio cultural de Sogamoso con otros estudiantes y profesores.">
+    <meta property="og:url" content="https://soypatrimonio.org/contenido/foros.html">
+    <meta property="og:image" content="https://soypatrimonio.org/imagenes/Mapa_Sogamoso.jpeg">
+    <meta property="og:image:width" content="1280">
+    <meta property="og:image:height" content="720">
+    <meta property="og:image:alt" content="Mapa histórico de Sogamoso, Boyacá">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Foros — Soy Patrimonio">
+    <meta name="twitter:description" content="Foros de discusion de Soy Patrimonio. Comparte ideas y aprende sobre el patrimonio cultural de Sogamoso con otros estudiantes y profesores.">
+    <meta name="twitter:image" content="https://soypatrimonio.org/imagenes/Mapa_Sogamoso.jpeg">
+
     <title>Foros — Soy Patrimonio</title>
     <link rel="icon" href="/imagenes/logo_icon.ico">
     <link rel="manifest" href="/manifest.json">
@@ -353,6 +373,7 @@
             .foros-header { padding: 30px 16px 60px; }
         }
     </style>
+    <link rel="stylesheet" href="/css/cookies.css?v=legal1">
 </head>
 <body>
     <header class="foros-header" style="background-image: url(&apos;/imagenes/soguis2.png?v=hero21&apos;); background-size: cover; background-position: 25% center; background-repeat: no-repeat; background-color: #2c3e50; display: flex; align-items: center; justify-content: center; min-height: 60vh; padding: 80px 20px 60px; text-align: center; color: white; position: relative;">
@@ -425,6 +446,8 @@
         </div>
     </div>
 
+    <!-- escapeHTML(): evita que el contenido escrito por los usuarios se ejecute como HTML -->
+    <script src="/js/seguridad.js"></script>
     <script src="/js/auth.js"></script>
     <script>
         // ============================================================
@@ -633,5 +656,16 @@
             cargarForos();
         })();
     </script>
+    <!-- Aviso de cookies: la analítica solo se carga si se acepta -->
+    <script src="/js/cookies.js"></script>
+    <!-- Enlaces legales: exigidos para cualquier web que recoja datos -->
+    <div class="pie-legal">
+        <nav aria-label="Enlaces legales">
+            <a href="/privacidad.html">Política de privacidad</a>
+            <a href="/terminos.html">Términos y condiciones</a>
+            <a href="#" data-abrir-cookies>Preferencias de cookies</a>
+            <a href="mailto:patrimoniosoy@gmail.com">Contacto</a>
+        </nav>
+    </div>
 </body>
 </html>

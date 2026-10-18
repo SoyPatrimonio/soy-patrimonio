@@ -11,6 +11,8 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Soy Patrimonio">
     <meta name="description" content="Sube tu trabajo sobre el patrimonio cultural de Sogamoso. Comparte tus investigaciones y proyectos con la comunidad educativa.">
+    <!-- Panel privado: no debe salir en los buscadores -->
+    <meta name="robots" content="noindex, nofollow">
     <title>Subir Trabajo — Soy Patrimonio</title>
     <link
         href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600&display=swap"
@@ -220,6 +222,9 @@
             text-align: right;
         }
     </style>
+    <link rel="icon" href="/imagenes/logo_icon.ico">
+    <link rel="apple-touch-icon" href="/imagenes/Soggamoso.png">
+    <link rel="stylesheet" href="/css/cookies.css?v=legal1">
 </head>
 
 <body>
@@ -367,6 +372,8 @@
         </div>
     </main>
 
+    <!-- escapeHTML(): evita que el contenido escrito por los usuarios se ejecute como HTML -->
+    <script src="/js/seguridad.js"></script>
     <script>
         // ── Verificar sesión ──────────────────────────────────
         const usuario = JSON.parse(
@@ -496,6 +503,17 @@
             window.location.href = '/login.html';
         }
     </script>
+    <!-- Aviso de cookies: la analítica solo se carga si se acepta -->
+    <script src="/js/cookies.js"></script>
+    <!-- Enlaces legales: exigidos para cualquier web que recoja datos -->
+    <div class="pie-legal">
+        <nav aria-label="Enlaces legales">
+            <a href="/privacidad.html">Política de privacidad</a>
+            <a href="/terminos.html">Términos y condiciones</a>
+            <a href="#" data-abrir-cookies>Preferencias de cookies</a>
+            <a href="mailto:patrimoniosoy@gmail.com">Contacto</a>
+        </nav>
+    </div>
 </body>
 
 </html>

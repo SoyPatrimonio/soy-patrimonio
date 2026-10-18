@@ -55,6 +55,8 @@
     <link rel="icon" href="imagenes/logo_icon.ico">
     <link rel="apple-touch-icon" href="imagenes/Soggamoso.png">
 
+    <!-- escapeHTML(): evita que el contenido escrito por los usuarios se ejecute como HTML -->
+    <script src="/js/seguridad.js"></script>
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -78,6 +80,7 @@
       ]
     }
     </script>
+    <link rel="stylesheet" href="/css/cookies.css?v=legal1">
 </head>
 
 <body>
@@ -187,10 +190,24 @@
                     Una experiencia interactiva única donde los niños descubren, exploran y se convierten en
                     guardianes del patrimonio histórico y cultural de nuestra comunidad.
                 </p>
-                <a href="#explorar" class="cta-button">
-                    <i class="fas fa-play-circle" aria-hidden="true"></i>
-                    COMENZAR AVENTURA
-                </a>
+                <!-- Dos llamadas a la acción, una por cada tipo de visitante:
+                     quien llega a mirar (acción principal) y el estudiante o
+                     docente que viene a trabajar (acción secundaria).
+                     La principal dice a dónde lleva: "Comenzar aventura" por
+                     sí solo no deja claro qué pasa al pulsarlo. -->
+                <div class="hero-acciones">
+                    <a href="/contenido/mapa-historico.html" class="cta-button">
+                        <i class="fas fa-map-marked-alt" aria-hidden="true"></i>
+                        Explorar el mapa histórico
+                    </a>
+                    <a href="/login.html" class="cta-button cta-button--secundario">
+                        <i class="fas fa-user-graduate" aria-hidden="true"></i>
+                        Soy estudiante o docente
+                    </a>
+                </div>
+                <p class="hero-nota">
+                    <a href="#explorar">O baja para ver los trabajos de los estudiantes &darr;</a>
+                </p>
             </div>
         </section>
 
@@ -703,6 +720,17 @@
             iniciar();
         })();
     </script>
+    <!-- Aviso de cookies: la analítica solo se carga si se acepta -->
+    <script src="/js/cookies.js"></script>
+    <!-- Enlaces legales: exigidos para cualquier web que recoja datos -->
+    <div class="pie-legal">
+        <nav aria-label="Enlaces legales">
+            <a href="/privacidad.html">Política de privacidad</a>
+            <a href="/terminos.html">Términos y condiciones</a>
+            <a href="#" data-abrir-cookies>Preferencias de cookies</a>
+            <a href="mailto:patrimoniosoy@gmail.com">Contacto</a>
+        </nav>
+    </div>
 </body>
 
 </html>

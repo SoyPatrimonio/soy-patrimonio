@@ -579,7 +579,7 @@ function abrirModalVer(id) {
             <strong>Archivo no disponible.</strong> Pídele al estudiante que lo vuelva a subir
             desde su panel para poder calificarlo.
         </div>` : `
-        <a href="${t.archivo_url}" target="_blank"
+        <a href="${urlSegura(t.archivo_url)}" target="_blank"
            style="display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.03);
                   border:1px solid var(--borde);border-radius:8px;padding:12px 16px;
                   margin-bottom:18px;text-decoration:none">

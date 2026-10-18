@@ -15,6 +15,7 @@
         document.getElementById("login-nombre").value = "";
         document.getElementById("login-telefono").value = "";
         ocultarError();
+        if (window.ValidacionFormularios) ValidacionFormularios.limpiarTodo();
     };
 
     // ── Mostrar / ocultar teléfono ────────────────────────────
@@ -55,7 +56,14 @@
 
         ocultarError();
 
-        // Validaciones
+        // Validación campo a campo: el mensaje aparece debajo del campo que
+        // falla y el foco salta hasta él, en vez de un aviso genérico arriba
+        // que en el móvil queda fuera de pantalla.
+        if (window.ValidacionFormularios && !ValidacionFormularios.validarTodo()) {
+            return;
+        }
+
+        // Red de seguridad por si el módulo de validación no llegó a cargar.
         if (!nombreCompleto || nombreCompleto.length < 3) {
             mostrarError("Ingresa tu nombre completo");
             return;
@@ -77,8 +85,13 @@
             const res = await fetch("/api/login", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                // Se envían nombre y apellido por separado al backend
-                body: JSON.stringify({ nombre, apellido, telefono, rol })
+                // Se envían nombre y apellido por separado al backend.
+                // AntiBots.campos() añade el campo trampa y la marca de
+                // tiempo que usa el servidor para descartar robots.
+                body: JSON.stringify(Object.assign(
+                    { nombre, apellido, telefono, rol },
+                    window.AntiBots ? AntiBots.campos() : {}
+                ))
             });
             const data = await res.json();
 
@@ -146,6 +159,23 @@
         document.addEventListener("keydown", e => {
             if (e.key === "Enter") window.hacerLogin();
         });
+
+        // Reglas de cada campo. Las mismas que comprueba el servidor, para
+        // que nadie reciba un error distinto del que esperaba.
+        if (window.ValidacionFormularios) {
+            ValidacionFormularios.registrar("login-nombre", {
+                tipo: "nombreCompleto",
+                obligatorio: true,
+                max: 100,
+                etiqueta: "El nombre completo"
+            });
+            ValidacionFormularios.registrar("login-telefono", {
+                tipo: "telefono",
+                obligatorio: true,
+                max: 15,
+                etiqueta: "La contraseña"
+            });
+        }
     });
 
 })();

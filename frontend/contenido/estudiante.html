@@ -10,6 +10,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Soy Patrimonio">
+    <!-- Panel privado: no debe salir en los buscadores -->
+    <meta name="robots" content="noindex, nofollow">
     <title>Panel Estudiante - Soy Patrimonio</title>
     <link rel="icon" href="/imagenes/logo_icon.ico">
     <link rel="stylesheet" href="/css/global.css">
@@ -94,6 +96,7 @@
         .publicacion-rol.profesor { background: var(--color-sage-soft, rgba(107, 142, 107, 0.1)); color: var(--color-sage, #6B8E6B); }
         .publicacion-rol.estudiante { background: rgba(74, 111, 165, 0.1); color: #4A6FA5; }
     </style>
+    <link rel="stylesheet" href="/css/cookies.css?v=legal1">
 </head>
 <body>
     <div class="panel-layout">
@@ -636,7 +639,7 @@
                             <!-- Proyecto de Juan Lorenzo Alcántuz -->
                             <a href="/contenido/proyecto-juan-lorenzo.html" class="project-card" style="text-decoration: none;">
                                 <div class="project-card-image">
-                                    <img src="/imagenes/juan-lorenzo-preview.jpg" alt="Proyecto de Juan Lorenzo Alcántuz" loading="eager" onerror="this.src='/imagenes/placeholder-proyecto.jpg'">
+                                    <img src="/imagenes/Mapa_Sogamoso.webp" alt="Proyecto de Juan Lorenzo Alcántuz" loading="eager" width="640" height="360" onerror="this.src='/imagenes/soguis2.webp'">
                                     <span class="project-card-badge">Destacado</span>
                                 </div>
                                 <div class="project-card-content">
@@ -1163,6 +1166,8 @@
         </main>
     </div>
 
+    <!-- escapeHTML(): evita que el contenido escrito por los usuarios se ejecute como HTML -->
+    <script src="/js/seguridad.js"></script>
     <script src="/js/load-dependencies.js"></script>
     <script src="/js/auth.js"></script>
     <script src="/js/theme-system.js"></script>
@@ -1535,5 +1540,16 @@
         }
     })();
     </script>
+    <!-- Aviso de cookies: la analítica solo se carga si se acepta -->
+    <script src="/js/cookies.js"></script>
+    <!-- Enlaces legales: exigidos para cualquier web que recoja datos -->
+    <div class="pie-legal">
+        <nav aria-label="Enlaces legales">
+            <a href="/privacidad.html">Política de privacidad</a>
+            <a href="/terminos.html">Términos y condiciones</a>
+            <a href="#" data-abrir-cookies>Preferencias de cookies</a>
+            <a href="mailto:patrimoniosoy@gmail.com">Contacto</a>
+        </nav>
+    </div>
 </body>
 </html>

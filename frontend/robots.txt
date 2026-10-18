@@ -1,9 +1,52 @@
+# robots.txt — Soy Patrimonio
+# Indica a los buscadores qué pueden recorrer y qué no.
+# Ojo: esto NO es una medida de seguridad, solo una petición que los
+# buscadores respetan. Lo que de verdad protege las zonas privadas es el
+# inicio de sesión del servidor.
+
 User-agent: *
 Allow: /
+
+# ── Zonas privadas ───────────────────────────────────────────
+# Paneles con datos de estudiantes: no deben salir en Google.
+Disallow: /contenido/estudiante.html
+Disallow: /contenido/profesor.html
+Disallow: /contenido/subir-trabajo.html
+Disallow: /contenido/aceptar-trabajos.html
+Disallow: /contenido/aceptar-estudiantes.html
+Disallow: /contenido/ver-trabajo.html
+Disallow: /contenido/visor-proyecto.html
+Disallow: /contenido/miperfil.htm
+
+# ── Rutas técnicas ───────────────────────────────────────────
 Disallow: /api/
 Disallow: /uploads/
 Disallow: /backend/
 Disallow: /sql/
 Disallow: /node_modules/
+Disallow: /offline.html
+Disallow: /404.html
+
+# ── Bots de recolección masiva para entrenar modelos ─────────
+# Los trabajos los escriben estudiantes de colegio, muchos menores de edad.
+# No queremos que acaben en conjuntos de entrenamiento sin que nadie lo haya
+# consentido.
+User-agent: GPTBot
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
+User-agent: anthropic-ai
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: Bytespider
+Disallow: /
 
 Sitemap: https://soypatrimonio.org/sitemap.xml

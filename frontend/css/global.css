@@ -2535,3 +2535,134 @@ select {
     }
 }
 
+
+/* ─────────────────────────────────────────────────────────────
+   Pie legal — enlaces obligatorios en toda página que recoja datos.
+   Va fuera del <footer> decorativo para que aparezca igual en las
+   páginas que no lo tienen (paneles de estudiante y profesor).
+   ───────────────────────────────────────────────────────────── */
+.pie-legal {
+    padding: 18px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+    background: rgba(0, 0, 0, .04);
+    border-top: 1px solid rgba(0, 0, 0, .08);
+}
+
+.pie-legal nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 6px 22px;
+    max-width: 960px;
+    margin: 0 auto;
+}
+
+.pie-legal a {
+    /* #44505c sobre un fondo claro = 7.9:1 (AAA) */
+    color: #44505c;
+    text-decoration: none;
+    font-size: .85rem;
+    /* 44 px de alto mínimo: tamaño cómodo para pulsar con el dedo */
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+}
+
+.pie-legal a:hover,
+.pie-legal a:focus-visible {
+    text-decoration: underline;
+}
+
+.pie-legal a:focus-visible {
+    outline: 3px solid #1d6fa5;
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .pie-legal {
+        background: rgba(255, 255, 255, .04);
+        border-top-color: rgba(255, 255, 255, .1);
+    }
+
+    /* #c3ccd5 sobre fondo oscuro = 9.6:1 */
+    :root:not([data-theme="light"]) .pie-legal a { color: #c3ccd5; }
+}
+
+:root[data-theme="dark"] .pie-legal {
+    background: rgba(255, 255, 255, .04);
+    border-top-color: rgba(255, 255, 255, .1);
+}
+
+:root[data-theme="dark"] .pie-legal a { color: #c3ccd5; }
+
+/* ─────────────────────────────────────────────────────────────
+   Mensajes de error bajo cada campo de formulario
+   (los pinta frontend/js/validacion-formularios.js)
+   ───────────────────────────────────────────────────────────── */
+.campo-error {
+    margin: 6px 0 0;
+    font-size: .82rem;
+    line-height: 1.4;
+    /* #b3261e sobre blanco = 5.9:1 — cumple AA.
+       El color NO es la única señal: hay además texto y el icono de abajo,
+       para que quien no distingue el rojo también lo perciba. */
+    color: #b3261e;
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+}
+
+.campo-error::before {
+    content: "⚠";
+    flex-shrink: 0;
+    font-size: .9em;
+    line-height: 1.45;
+}
+
+.campo-error[hidden] {
+    display: none;
+}
+
+.campo-invalido {
+    border-color: #b3261e !important;
+    /* Un halo suave además del borde: el borde solo puede pasar
+       desapercibido en una pantalla pequeña o con mucho brillo. */
+    box-shadow: 0 0 0 3px rgba(179, 38, 30, .14) !important;
+}
+
+@media (prefers-color-scheme: dark) {
+    /* #ff8a80 sobre fondo oscuro = 7.4:1 */
+    :root:not([data-theme="light"]) .campo-error { color: #ff8a80; }
+    :root:not([data-theme="light"]) .campo-invalido {
+        border-color: #ff8a80 !important;
+        box-shadow: 0 0 0 3px rgba(255, 138, 128, .18) !important;
+    }
+}
+
+:root[data-theme="dark"] .campo-error { color: #ff8a80; }
+:root[data-theme="dark"] .campo-invalido {
+    border-color: #ff8a80 !important;
+    box-shadow: 0 0 0 3px rgba(255, 138, 128, .18) !important;
+}
+
+/* Texto visible solo para lectores de pantalla. */
+.visually-hidden {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* Texto de ayuda dentro de una etiqueta: "(será tu contraseña)". */
+.campo-ayuda {
+    font-weight: 400;
+    opacity: .78;
+    font-size: .88em;
+}

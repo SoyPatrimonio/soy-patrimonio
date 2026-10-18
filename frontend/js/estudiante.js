@@ -199,7 +199,7 @@ function actualizarUIGamificacion() {
  // Actualizar avatar con imagen si existe
  if (gamAvatar) {
    if (perfil.avatar_url) {
-     gamAvatar.innerHTML = `<img src="${perfil.avatar_url}" alt="Avatar" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;" onerror="this.parentElement.textContent='${(perfil.nombre || 'E').charAt(0).toUpperCase()}'">`;
+     gamAvatar.innerHTML = `<img src="${urlSegura(perfil.avatar_url)}" alt="Avatar" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;" onerror="this.parentElement.textContent='${escapeHtml((perfil.nombre || 'E').charAt(0).toUpperCase())}'">`;
      gamAvatar.style.background = "transparent";
    } else {
      gamAvatar.textContent = (perfil.nombre || "E").charAt(0).toUpperCase();
@@ -303,7 +303,7 @@ function initUI() {
  // Colegio en formulario
  const colegioTrabajo = document.getElementById("colegioTrabajo");
  if (colegioTrabajo) {
- colegioTrabajo.innerHTML = `<option value="${usuario.colegio_id}">${usuario.colegio_nombre || "Mi Colegio"}</option>`;
+ colegioTrabajo.innerHTML = `<option value="${escapeHtml(usuario.colegio_id)}">${escapeHtml(usuario.colegio_nombre || "Mi Colegio")}</option>`;
  colegioTrabajo.value = usuario.colegio_id;
  }
 
@@ -660,7 +660,7 @@ async function cargarMisProyectosGrid() {
  return `
  <div class="project-card">
  <div class="project-card-image">
- <img src="${t.archivo_url || '/imagenes/placeholder-proyecto.jpg'}" alt="${escapeHtml(t.titulo)}" loading="lazy" onerror="this.src='/imagenes/placeholder-proyecto.jpg'">
+ <img src="${urlSegura(t.archivo_url) || '/imagenes/placeholder-proyecto.jpg'}" alt="${escapeHtml(t.titulo)}" loading="lazy" onerror="this.src='/imagenes/placeholder-proyecto.jpg'">
  </div>
  <div class="project-card-content">
  <span class="project-card-category">${escapeHtml(t.categoria || 'General')}</span>
@@ -1215,7 +1215,7 @@ function actualizarAvatarUI(perfil) {
    if (perfil.avatar_url) {
      // Guardar en localStorage para persistencia
      localStorage.setItem("avatar_url_" + usuario.id, perfil.avatar_url);
-     sidebarAvatar.innerHTML = `<img src="${perfil.avatar_url}" alt="Avatar" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;" onerror="this.parentElement.textContent='${(perfil.nombre || 'E').charAt(0).toUpperCase()}'">`;
+     sidebarAvatar.innerHTML = `<img src="${urlSegura(perfil.avatar_url)}" alt="Avatar" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;" onerror="this.parentElement.textContent='${escapeHtml((perfil.nombre || 'E').charAt(0).toUpperCase())}'">`;
      sidebarAvatar.style.background = "transparent";
    } else {
      sidebarAvatar.textContent = (perfil.nombre || "E").charAt(0).toUpperCase();
@@ -1403,7 +1403,7 @@ function renderPublicacion(pub, esRespuesta = false) {
 
  let avatarHtml = `<span>${inicial}</span>`;
  if (pub.avatar_url) {
-   avatarHtml = `<img src="${pub.avatar_url}" alt="Avatar" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" onerror="this.parentElement.innerHTML='<span>${inicial}</span>'">`;
+   avatarHtml = `<img src="${urlSegura(pub.avatar_url)}" alt="Avatar" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" onerror="this.parentElement.innerHTML='<span>${escapeHtml(inicial)}</span>'">`;
  }
 
  let respuestasHtml = "";

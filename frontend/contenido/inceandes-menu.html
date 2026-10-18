@@ -11,6 +11,26 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Soy Patrimonio">
+    <link rel="canonical" href="https://soypatrimonio.org/contenido/inceandes-menu.html">
+
+    <!-- Open Graph: lo que se ve cuando alguien comparte el enlace
+         en WhatsApp, Facebook o cualquier chat. -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Soy Patrimonio">
+    <meta property="og:locale" content="es_CO">
+    <meta property="og:title" content="Colegio Inseandes — Soy Patrimonio">
+    <meta property="og:description" content="Proyectos estudiantiles del Colegio Inseandes - Soy Patrimonio Sogamoso">
+    <meta property="og:url" content="https://soypatrimonio.org/contenido/inceandes-menu.html">
+    <meta property="og:image" content="https://soypatrimonio.org/imagenes/Mapa_Sogamoso.jpeg">
+    <meta property="og:image:width" content="1280">
+    <meta property="og:image:height" content="720">
+    <meta property="og:image:alt" content="Mapa histórico de Sogamoso, Boyacá">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Colegio Inseandes — Soy Patrimonio">
+    <meta name="twitter:description" content="Proyectos estudiantiles del Colegio Inseandes - Soy Patrimonio Sogamoso">
+    <meta name="twitter:image" content="https://soypatrimonio.org/imagenes/Mapa_Sogamoso.jpeg">
+
     <title>Colegio Inseandes - Soy Patrimonio</title>
 
     <link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css?v=7.2.0">
@@ -20,6 +40,7 @@
     <link rel="stylesheet" href="../css/mobile-responsive.css?v=hero22">
 
     <link rel="icon" href="../imagenes/logo_icon.ico">
+    <link rel="stylesheet" href="/css/cookies.css?v=legal1">
 </head>
 
 <body data-colegio-id="1">
@@ -195,12 +216,25 @@
     </footer>
 
     <!-- Scripts -->
+    <!-- escapeHTML(): evita que el contenido escrito por los usuarios se ejecute como HTML -->
+    <script src="/js/seguridad.js"></script>
     <script src="../js/auth.js"></script>
     <script src="../js/ui.js"></script>
     <script src="../js/global.js"></script>
     <script src="../js/inceandes-menu.js"></script>
     <script src="/components/navbar.js"></script>
     <script src="../js/dynamic-school-loader.js?v=hero23"></script>
+    <!-- Aviso de cookies: la analítica solo se carga si se acepta -->
+    <script src="/js/cookies.js"></script>
+    <!-- Enlaces legales: exigidos para cualquier web que recoja datos -->
+    <div class="pie-legal">
+        <nav aria-label="Enlaces legales">
+            <a href="/privacidad.html">Política de privacidad</a>
+            <a href="/terminos.html">Términos y condiciones</a>
+            <a href="#" data-abrir-cookies>Preferencias de cookies</a>
+            <a href="mailto:patrimoniosoy@gmail.com">Contacto</a>
+        </nav>
+    </div>
 </body>
 
 </html>

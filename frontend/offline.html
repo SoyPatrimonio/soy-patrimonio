@@ -61,6 +61,8 @@
         <p>No pudimos conectar con Soy Patrimonio. Revisa tu conexión a internet e inténtalo de nuevo.</p>
         <button type="button" onclick="location.reload()">Reintentar</button>
     </main>
+    <!-- escapeHTML(): evita que el contenido escrito por los usuarios se ejecute como HTML -->
+    <script src="/js/seguridad.js"></script>
     <script>
         window.addEventListener('online', () => location.reload());
     </script>

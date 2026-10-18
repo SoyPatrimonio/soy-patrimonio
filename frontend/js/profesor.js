@@ -1395,7 +1395,8 @@ async function cargarCanjes(estado = null) {
 }
 
 function actualizarEstadisticasCanjes() {
-    fetch("/api/gamificacion/canjes").then(r => r.json()).then(data => {
+    // apiFetch añade la cabecera Authorization; el endpoint ya exige sesión.
+    apiFetch("/api/gamificacion/canjes").then(data => {
         if (!data.ok) return;
         const canjes = data.canjes || [];
         const pendientes = canjes.filter(c => c.estado === "pendiente").length;

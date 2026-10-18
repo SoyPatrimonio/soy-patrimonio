@@ -194,7 +194,7 @@ function renderizarMedia(url, titulo) {
     const ext = url.toLowerCase();
     
     if (ext.endsWith('.jpg') || ext.endsWith('.jpeg') || ext.endsWith('.png') || ext.endsWith('.gif')) {
-        container.innerHTML = `<img src="${url}" alt="${titulo}" class="main-project-image" style="max-width:100%; border-radius:15px; box-shadow: 0 10px 30px rgba(0,0,0,0.3);">`;
+        container.innerHTML = `<img src="${urlSegura(url)}" alt="${escapeHtml(titulo)}" class="main-project-image" style="max-width:100%; border-radius:15px; box-shadow: 0 10px 30px rgba(0,0,0,0.3);">`;
     } else if (ext.endsWith('.mp4') || ext.endsWith('.webm') || ext.endsWith('.ogg')) {
         container.innerHTML = `
             <video class="video-real" controls style="width:100%; max-width:800px; border-radius:15px; margin: 0 auto; display: block; box-shadow: 0 10px 30px rgba(0,0,0,0.3);">
