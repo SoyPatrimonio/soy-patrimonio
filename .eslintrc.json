@@ -21,19 +21,29 @@
   },
   "overrides": [
     {
-      "files": ["js/**/*.js", "components/**/*.js"],
+      "files": ["frontend/js/**/*.js", "frontend/components/**/*.js", "js/**/*.js", "components/**/*.js"],
       "globals": {
         "Auth": "readonly",
         "UI": "readonly",
         "PanelAnimations": "readonly",
         "CoinAnimation": "readonly",
+        "Gamificacion": "readonly",
+        "AntiBots": "readonly",
+        "ValidacionFormularios": "readonly",
+        "Cookies": "readonly",
+        "Seguridad": "readonly",
+        "escapeHTML": "readonly",
+        "escapeAttr": "readonly",
+        "urlSegura": "readonly",
+        "seguro": "readonly",
+        "crudo": "readonly",
         "gsap": "readonly",
         "lottie": "readonly",
         "confetti": "readonly"
       }
     },
     {
-      "files": ["sw.js"],
+      "files": ["sw.js", "frontend/sw.js"],
       "globals": {
         "self": "readonly",
         "caches": "readonly",

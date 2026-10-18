@@ -1,0 +1,9 @@
+#!/bin/sh
+# Hook de pre-commit: bloquea el commit si detecta claves/contraseñas.
+# Se activa una sola vez con:  npm run hooks
+node scripts/buscar-secretos.js --staged || {
+    echo ""
+    echo "⛔ Commit cancelado: hay una clave en los archivos que ibas a subir."
+    echo "   Si estás seguro de que es un falso positivo, usa: git commit --no-verify"
+    exit 1
+}

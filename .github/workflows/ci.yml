@@ -37,6 +37,12 @@ jobs:
       - name: Sintaxis backend (no requiere DB)
         run: npm run lint:syntax
 
+      - name: Pruebas unitarias
+        run: npm run test:unit
+
+      - name: Enlaces y recursos rotos
+        run: npm run test:enlaces
+
       - name: ESLint
         run: npm run lint || echo "::warning::ESLint reportó warnings"
 
@@ -51,14 +57,37 @@ jobs:
           path: dist/
           retention-days: 7
 
-  audit:
-    name: Security audit
+  seguridad:
+    name: Seguridad
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Historial completo: el escáner de secretos revisa también
+          # los commits antiguos, no solo los archivos de ahora.
+          fetch-depth: 0
+
       - uses: actions/setup-node@v4
         with:
           node-version: 20.x
-      - name: Audit dependencias (solo high+critical)
-        run: npm audit --audit-level=high || true
+
+      # Este paso SÍ hace fallar el build: una clave publicada en GitHub
+      # hay que revocarla, y cuanto antes se sepa, mejor.
+      - name: Buscar claves filtradas en los archivos
+        run: node scripts/buscar-secretos.js
+
+      - name: Buscar claves filtradas en el historial
+        run: node scripts/buscar-secretos.js --historial
+        continue-on-error: true
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      # Un fallo crítico en una dependencia rompe el build; los de nivel
+      # alto solo avisan, para no bloquear por algo que aún no tiene parche.
+      - name: Dependencias con fallo crítico
+        run: npm audit --audit-level=critical
+
+      - name: Dependencias con fallo alto (solo aviso)
+        run: npm audit --audit-level=high || echo "::warning::Hay dependencias con vulnerabilidades de nivel alto"
