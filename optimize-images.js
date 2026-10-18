@@ -6,11 +6,18 @@
  *  .jpg/.jpeg/.png genera un .webp adyacente con calidad 80. Si --avif, también
  *  genera .avif. No toca los originales.
  *
+ *  Además REDIMENSIONA: una foto de cámara ronda los 4000 px de ancho, pero
+ *  en pantalla nunca se ve a más de ~1200. Convertirla a WebP sin tocar el
+ *  tamaño deja un archivo de cientos de kB que el navegador descarga entero
+ *  para enseñarlo diminuto. Con el límite de ancho, las fotos de la galería
+ *  pasan de ~3 MB a unos 150 kB.
+ *
  *  Uso:
  *    node optimize-images.js                          → solo WebP
  *    node optimize-images.js --avif                   → WebP + AVIF
  *    node optimize-images.js --force                  → re-genera incluso si existe
  *    node optimize-images.js --dir frontend/imagenes  → limita a un directorio
+ *    node optimize-images.js --ancho 1600             → otro ancho máximo (por defecto 1920)
  */
 
 const fs = require("fs");
@@ -31,6 +38,14 @@ const FORCE = args.includes("--force");
 const ALSO_AVIF = args.includes("--avif");
 const DIR_FLAG_IDX = args.indexOf("--dir");
 const TARGET_DIRS = DIR_FLAG_IDX >= 0 ? [path.join(ROOT, args[DIR_FLAG_IDX + 1])] : DEFAULT_DIRS;
+
+// Ancho máximo del WebP generado. 1920 px cubre una pantalla grande con
+// pantalla retina sin pasarse. Las imágenes más estrechas no se tocan:
+// `withoutEnlargement` impide que sharp las agrande.
+const ANCHO_FLAG_IDX = args.indexOf("--ancho");
+const ANCHO_MAXIMO = ANCHO_FLAG_IDX >= 0
+    ? Math.max(320, parseInt(args[ANCHO_FLAG_IDX + 1], 10) || 1920)
+    : 1920;
 
 const VALID_INPUT = /\.(jpe?g|png)$/i;
 let processed = 0, skipped = 0, totalIn = 0, totalOut = 0;
@@ -63,6 +78,8 @@ async function convert(srcPath) {
     } else {
         try {
             await sharp(srcPath)
+                .rotate() // respeta la orientación EXIF de las fotos de móvil
+                .resize({ width: ANCHO_MAXIMO, withoutEnlargement: true })
                 .webp({ quality: 80, effort: 4 })
                 .toFile(webpPath);
             const outSize = fs.statSync(webpPath).size;
@@ -78,6 +95,8 @@ async function convert(srcPath) {
     if (ALSO_AVIF && (!fs.existsSync(avifPath) || FORCE)) {
         try {
             await sharp(srcPath)
+                .rotate()
+                .resize({ width: ANCHO_MAXIMO, withoutEnlargement: true })
                 .avif({ quality: 60, effort: 4 })
                 .toFile(avifPath);
             console.log(`  AVIF        ${path.relative(ROOT, srcPath)}`);
@@ -88,7 +107,8 @@ async function convert(srcPath) {
 }
 
 (async () => {
-    console.log("[optimize-images] convirtiendo a WebP" + (ALSO_AVIF ? " + AVIF" : "") + (FORCE ? " (forzado)" : "") + "...\n");
+    console.log("[optimize-images] convirtiendo a WebP" + (ALSO_AVIF ? " + AVIF" : "") + (FORCE ? " (forzado)" : "") +
+        `, ancho máximo ${ANCHO_MAXIMO}px...\n`);
     for (const dir of TARGET_DIRS) {
         if (!fs.existsSync(dir)) {
             console.log(`  ↳ saltado: ${path.relative(ROOT, dir)} no existe`);
