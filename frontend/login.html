@@ -36,7 +36,6 @@
     <link rel="stylesheet" href="/css/global.css">
     <link rel="stylesheet" href="/css/login.css">
     <link rel="stylesheet" href="/css/mobile-responsive.css">
-    <link rel="stylesheet" href="/css/cookies.css?v=legal1">
 </head>
 
 <body>
@@ -77,17 +76,15 @@
             <!-- Un solo campo: nombre completo (nombre + apellido) -->
             <div class="campo">
                 <label for="login-nombre">Nombre completo</label>
-                <input type="text" id="login-nombre" placeholder="Ej: Juan Pérez" autocomplete="name"
-                    maxlength="100" required autocapitalize="words" spellcheck="false">
+                <input type="text" id="login-nombre" placeholder="Ej: Juan Pérez" autocomplete="name" maxlength="100">
             </div>
 
             <!-- Teléfono (actúa como contraseña) -->
             <div class="campo">
-                <label for="login-telefono">Contraseña <span class="campo-ayuda">(tu número de teléfono)</span></label>
+                <label for="login-telefono">contraseña (contraseña)</label>
                 <div class="campo-pass">
                     <input type="password" id="login-telefono" placeholder="••••••••••" maxlength="15"
-                        oninput="this.value = this.value.replace(/[^0-9]/g, '')" autocomplete="current-password"
-                        required inputmode="numeric" pattern="[0-9]{7,15}">
+                        oninput="this.value = this.value.replace(/[^0-9]/g, '')" autocomplete="current-password">
                     <button class="ojo-btn" type="button" onclick="toggleVer()" title="Mostrar/ocultar"
                         aria-label="Mostrar u ocultar contraseña">
                         <svg id="icono-ojo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
@@ -177,10 +174,6 @@
         </div>
     </div>
 
-    <!-- escapeHTML(): evita que el contenido escrito por los usuarios se ejecute como HTML -->
-    <script src="/js/seguridad.js"></script>
-    <script src="/js/anti-bots.js"></script>
-    <script src="/js/validacion-formularios.js"></script>
     <script src="/js/auth.js"></script>
     <script src="/js/ui.js"></script>
     <script src="/js/Login.js"></script>
@@ -295,8 +288,6 @@
         }
     </script>
 
-    <!-- Aviso de cookies: la analítica solo se carga si se acepta -->
-    <script src="/js/cookies.js"></script>
 </body>
 
 </html>
