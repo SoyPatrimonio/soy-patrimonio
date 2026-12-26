@@ -2,38 +2,31 @@
 // Soy Patrimonio
 
 const express = require("express");
-const path = require("path");
-const fs = require("fs");
 const multer = require("multer");
 const router = express.Router();
 const { pool } = require("../db");
 const { verificarToken } = require("../middleware/auth");
 const { requiereRol } = require("../middleware/roles");
 const { otorgarPuntos } = require("../gamificacion");
+const subidas = require("../middleware/subidas");
+const supaStorage = require("../storage");
+const { falloServidor } = require("../utils/errores");
 
 // Tablas eventos y eventos_participantes creadas por la migración inicial
 // en Supabase. Sin schema bootstrap en runtime.
 
 // ─── Multer para subir archivo del evento (solo profesor) ─────────
-const eventoStorage = multer.diskStorage({
-    destination: (req, file, cb) => {
-        const dir = path.join(__dirname, "..", "..", "uploads");
-        if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-        cb(null, dir);
-    },
-    filename: (req, file, cb) => {
-        const ext = path.extname(file.originalname);
-        cb(null, "evento-" + Date.now() + "-" + Math.round(Math.random() * 1e9) + ext);
-    }
-});
+// El archivo se guarda en memoria y de ahí sube a Supabase Storage. NO se
+// escribe en el disco del servidor: en Render (plan free) ese disco es
+// efímero y los archivos se perderían en cada reinicio. La URL que se
+// devuelve es la pública de Supabase, que sí es permanente.
 const uploadEvento = multer({
-    storage: eventoStorage,
-    limits: { fileSize: 25 * 1024 * 1024 },
-    fileFilter: (req, file, cb) => {
-        const ok = /\.(jpg|jpeg|png|gif|pdf|doc|docx|ppt|pptx|mp4|mp3|webm|ogg|zip)$/i;
-        if (ok.test(path.extname(file.originalname))) cb(null, true);
-        else cb(new Error("Tipo de archivo no permitido"), false);
-    }
+    storage: multer.memoryStorage(),
+    limits: subidas.limites(25),
+    fileFilter: subidas.filtroPorExtension(
+        [".jpg", ".jpeg", ".png", ".gif", ".pdf", ".doc", ".docx", ".ppt", ".pptx", ".mp4", ".mp3", ".webm", ".ogg", ".zip"],
+        "Tipo de archivo no permitido"
+    )
 });
 
 // POST /api/eventos/upload-archivo  → sube un archivo y devuelve la URL
@@ -42,9 +35,17 @@ router.post(
     verificarToken,
     requiereRol("profesor"),
     uploadEvento.single("archivo"),
-    (req, res) => {
+    subidas.verificarContenido(),
+    async (req, res) => {
         if (!req.file) return res.status(400).json({ ok: false, error: "No se recibió archivo" });
-        res.json({ ok: true, archivo_url: "/uploads/" + req.file.filename });
+        try {
+            const subido = await supaStorage.subirTrabajo(
+                req.file.buffer, req.file.originalname, req.file.mimetype
+            );
+            res.json({ ok: true, archivo_url: subido.url });
+        } catch (err) {
+            return falloServidor(req, res, err);
+        }
     }
 );
 

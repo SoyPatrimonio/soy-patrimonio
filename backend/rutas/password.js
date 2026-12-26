@@ -13,6 +13,8 @@ const bcrypt = require("bcrypt");
 const crypto = require("crypto");
 const { pool } = require("../db");
 const { enviarCorreo, correoRecuperacion } = require("../utils/email");
+const { falloServidor } = require("../utils/errores");
+const { verificarToken } = require("../middleware/auth");
 
 // Asegura que la tabla de tokens y la columna 'email' en usuarios existan.
 // Se ejecuta UNA sola vez por proceso, en segundo plano y sin bloquear nada.
@@ -116,7 +118,7 @@ router.post("/verificar", async (req, res) => {
 
         res.json({ ok: true, token: reset.token });
     } catch (err) {
-        res.json({ ok: false, error: err.message });
+        falloServidor(req, res, err);
     }
 });
 
@@ -156,16 +158,23 @@ router.post("/reset", async (req, res) => {
 
         res.json({ ok: true, mensaje: "Contraseña actualizada. Ya puedes iniciar sesión." });
     } catch (err) {
-        res.json({ ok: false, error: err.message });
+        falloServidor(req, res, err);
     }
 });
 
 // ── POST /api/password/cambiar ────────────────────────────────
-// Body: { usuario_id, password_actual, nueva_password }
+// Body: { password_actual, nueva_password }
 // Para usuarios autenticados (estudiantes y profesores).
-router.post("/cambiar", async (req, res) => {
-    const { usuario_id, password_actual, nueva_password } = req.body || {};
-    if (!usuario_id || !password_actual || !nueva_password)
+//
+// Antes esta ruta NO exigía sesión y tomaba `usuario_id` del body: cualquiera
+// que supiera (o adivinara) un id podía intentar cambiar la contraseña de otra
+// persona. Ahora exige un token válido (verificarToken) y el id sale SIEMPRE de
+// req.usuario.id — nunca de lo que mande el cliente. Un `usuario_id` en el body
+// se ignora por completo.
+router.post("/cambiar", verificarToken, async (req, res) => {
+    const usuario_id = req.usuario.id;
+    const { password_actual, nueva_password } = req.body || {};
+    if (!password_actual || !nueva_password)
         return res.json({ ok: false, error: "Todos los campos son obligatorios" });
     if (!/^\d{7,15}$/.test(nueva_password))
         return res.json({ ok: false, error: "La nueva contraseña debe tener entre 7 y 15 dígitos" });
@@ -191,7 +200,7 @@ router.post("/cambiar", async (req, res) => {
 
         res.json({ ok: true, mensaje: "Contraseña actualizada correctamente" });
     } catch (err) {
-        res.json({ ok: false, error: err.message });
+        falloServidor(req, res, err);
     }
 });
 

@@ -9,14 +9,16 @@ Allow: /
 
 # ── Zonas privadas ───────────────────────────────────────────
 # Paneles con datos de estudiantes: no deben salir en Google.
-Disallow: /contenido/estudiante.html
-Disallow: /contenido/profesor.html
-Disallow: /contenido/subir-trabajo.html
-Disallow: /contenido/aceptar-trabajos.html
-Disallow: /contenido/aceptar-estudiantes.html
-Disallow: /contenido/ver-trabajo.html
-Disallow: /contenido/visor-proyecto.html
-Disallow: /contenido/miperfil.htm
+# Sin la extensión .html: así el prefijo cubre tanto la URL limpia
+# (/contenido/estudiante) como la antigua con extensión.
+Disallow: /contenido/estudiante
+Disallow: /contenido/profesor
+Disallow: /contenido/subir-trabajo
+Disallow: /contenido/aceptar-trabajos
+Disallow: /contenido/aceptar-estudiantes
+Disallow: /contenido/ver-trabajo
+Disallow: /contenido/visor-proyecto
+Disallow: /contenido/miperfil
 
 # ── Rutas técnicas ───────────────────────────────────────────
 Disallow: /api/

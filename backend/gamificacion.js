@@ -6,6 +6,7 @@ const router = express.Router();
 const { pool } = require("./db");
 const { verificarToken } = require("./middleware/auth");
 const { requiereRol, soloPropioUsuario } = require("./middleware/roles");
+const { falloServidor } = require("./utils/errores");
 
 // ─────────────────────────────────────────────────────────────
 // SESIÓN OBLIGATORIA EN TODO EL MÓDULO
@@ -230,7 +231,8 @@ async function descontarMonedas(usuarioId, cantidad, concepto, referenciaId = nu
         return { ok: true };
     } catch (err) {
         await conn.rollback();
-        return { ok: false, error: err.message };
+        console.error("[descontarMonedas]", err.message);
+        return { ok: false, error: "No se pudo completar la operación" };
     } finally {
         conn.release();
     }
@@ -282,7 +284,7 @@ router.get("/perfil/:id", soloPropioUsuario("id", { permitirProfesor: true }), a
 
         res.json({ ok: true, perfil: usuario });
     } catch (err) {
-        res.json({ ok: false, error: err.message });
+        falloServidor(req, res, err);
     }
 });
 
@@ -319,7 +321,7 @@ router.get("/ranking", async (req, res) => {
         );
         res.json({ ok: true, ranking: rows });
     } catch (err) {
-        res.json({ ok: false, error: err.message });
+        falloServidor(req, res, err);
     }
 });
 
@@ -344,7 +346,7 @@ router.get("/historial/:id", soloPropioUsuario("id", { permitirProfesor: true })
         );
         res.json({ ok: true, historial });
     } catch (err) {
-        res.json({ ok: false, error: err.message });
+        falloServidor(req, res, err);
     }
 });
 
@@ -361,7 +363,7 @@ router.get("/recompensas", async (req, res) => {
         const [rows] = await pool.promise().query(sql, params);
         res.json({ ok: true, recompensas: rows });
     } catch (err) {
-        res.json({ ok: false, error: err.message });
+        falloServidor(req, res, err);
     }
 });
 
@@ -441,7 +443,7 @@ router.post("/canjear", requiereRol("estudiante"), async (req, res) => {
         res.json({ ok: true, canje_id: result.insertId, mensaje: "Canje solicitado. El profesor lo aprobará." });
     } catch (err) {
         await conn.rollback();
-        res.json({ ok: false, error: err.message });
+        falloServidor(req, res, err);
     } finally {
         conn.release();
     }
@@ -470,7 +472,7 @@ router.get("/canjes", requiereRol("profesor"), async (req, res) => {
         const [rows] = await pool.promise().query(sql, params);
         res.json({ ok: true, canjes: rows });
     } catch (err) {
-        res.json({ ok: false, error: err.message });
+        falloServidor(req, res, err);
     }
 });
 
@@ -534,7 +536,7 @@ router.post("/canjes/:id/gestionar", requiereRol("profesor"), async (req, res) =
         res.json({ ok: true, mensaje: `Canje ${estado}` });
     } catch (err) {
         await conn.rollback();
-        res.json({ ok: false, error: err.message });
+        falloServidor(req, res, err);
     } finally {
         conn.release();
     }
@@ -569,7 +571,7 @@ router.get("/tienda", async (req, res) => {
 
         res.json({ ok: true, avatares, marcos });
     } catch (err) {
-        res.json({ ok: false, error: err.message });
+        falloServidor(req, res, err);
     }
 });
 
@@ -641,7 +643,7 @@ router.post("/tienda/comprar", async (req, res) => {
         res.json({ ok: true, mensaje: `"${item.nombre}" desbloqueado correctamente` });
     } catch (err) {
         await conn.rollback();
-        res.json({ ok: false, error: err.message });
+        falloServidor(req, res, err);
     } finally {
         conn.release();
     }
@@ -673,7 +675,7 @@ router.post("/tienda/equipar", async (req, res) => {
         );
         res.json({ ok: true, mensaje: "Equipado correctamente" });
     } catch (err) {
-        res.json({ ok: false, error: err.message });
+        falloServidor(req, res, err);
     }
 });
 
@@ -686,7 +688,7 @@ router.get("/config", async (req, res) => {
         );
         res.json({ ok: true, config: rows });
     } catch (err) {
-        res.json({ ok: false, error: err.message });
+        falloServidor(req, res, err);
     }
 });
 
@@ -706,7 +708,7 @@ router.put("/config", requiereRol("profesor"), async (req, res) => {
             return res.json({ ok: false, error: "Clave no encontrada" });
         res.json({ ok: true, mensaje: "Configuración actualizada" });
     } catch (err) {
-        res.json({ ok: false, error: err.message });
+        falloServidor(req, res, err);
     }
 });
 
@@ -758,7 +760,7 @@ router.post("/login-diario", async (req, res) => {
             bonus_racha: bonus
         });
     } catch (err) {
-        res.json({ ok: false, error: err.message });
+        falloServidor(req, res, err);
     }
 });
 
@@ -783,7 +785,7 @@ router.post("/recompensas", requiereRol("profesor"), async (req, res) => {
         );
         res.json({ ok: true, id: result.insertId });
     } catch (err) {
-        res.json({ ok: false, error: err.message });
+        falloServidor(req, res, err);
     }
 });
 
@@ -801,7 +803,7 @@ router.put("/recompensas/:id", requiereRol("profesor"), async (req, res) => {
         );
         res.json({ ok: true });
     } catch (err) {
-        res.json({ ok: false, error: err.message });
+        falloServidor(req, res, err);
     }
 });
 
@@ -814,7 +816,7 @@ router.delete("/recompensas/:id", requiereRol("profesor"), async (req, res) => {
         );
         res.json({ ok: true });
     } catch (err) {
-        res.json({ ok: false, error: err.message });
+        falloServidor(req, res, err);
     }
 });
 
@@ -940,7 +942,7 @@ router.post("/bonus-manual", requiereRol("profesor"), async (req, res) => {
         });
     } catch (err) {
         await conn.rollback();
-        res.json({ ok: false, error: err.message });
+        falloServidor(req, res, err);
     } finally {
         conn.release();
     }
@@ -1012,7 +1014,7 @@ router.post("/actualizar-avatar", async (req, res) => {
 
         res.json({ ok: true, mensaje: "Avatar actualizado correctamente" });
     } catch (err) {
-        res.json({ ok: false, error: err.message });
+        falloServidor(req, res, err);
     }
 });
 

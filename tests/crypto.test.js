@@ -70,9 +70,13 @@ test("un texto cifrado manipulado no se descifra", () => {
     // en la base de datos, el descifrado falla en vez de devolver basura.
     const cifrado = cifrar("3001234567");
     const partes = cifrado.split(":");
-    // Se altera el último carácter de los datos.
-    const datos = partes[4];
-    partes[4] = datos.slice(0, -1) + (datos.slice(-1) === "A" ? "B" : "A");
+    // Se altera el primer byte de los datos cifrados. Decodificamos y volvemos a
+    // codificar en vez de tocar un carácter base64url suelto: el último carácter
+    // lleva bits de relleno que el decodificador ignora, así que cambiarlo a
+    // veces no alteraba el texto cifrado y la prueba fallaba de forma aleatoria.
+    const datos = Buffer.from(partes[4], "base64url");
+    datos[0] ^= 0xff;
+    partes[4] = datos.toString("base64url");
 
     assert.equal(descifrar(partes.join(":")), null);
 });

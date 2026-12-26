@@ -1,19 +1,4 @@
-#!/usr/bin/env node
-/**
- * build.js — Pipeline de minificación con esbuild
- *
- *  Lee todos los .css de /css y los .js de /js, los minifica y escribe los
- *  resultados en /dist/css y /dist/js manteniendo el mismo nombre de archivo.
- *  No bundle-a (no concatena) — solo minifica para preservar referencias y
- *  permitir caché por archivo.
- *
- *  Uso:
- *    node build.js              → build de una sola vez
- *    node build.js --watch      → rebuild automático al editar
- *    node build.js --report     → imprime tabla con tamaños original vs minificado
- *
- *  Output: dist/css/*.css y dist/js/*.js (mismos nombres, ya minificados)
- */
+
 
 const path = require("path");
 const fs = require("fs");
@@ -37,6 +22,7 @@ function listFiles(dir, ext) {
     return fs.readdirSync(dir).filter(f => f.endsWith(ext)).map(f => path.join(dir, f));
 }
 
+//error de sintaxis: 1.2 KB → 0.8 KB -33%   main.js
 function fmtKB(bytes) {
     return (bytes / 1024).toFixed(1) + " KB";
 }

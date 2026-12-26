@@ -42,6 +42,9 @@ function iniciarServidor() {
     })();
     const multer = require("multer");
     const { descifrarFilas } = require("./crypto");
+    const { resolverRutaEstatica } = require("./utils/ruta-segura");
+    const { falloServidor } = require("./utils/errores");
+    const { redirigirHtmlALimpio, servirPaginaLimpia } = require("./utils/urls-limpias");
     const sharp = require("sharp");
     const compression = require("compression");
     const cors = require("cors");
@@ -227,9 +230,10 @@ function iniciarServidor() {
     }
 
     // CORS: en producción, restringido a la lista de orígenes definida en
-    // la variable de entorno CORS_ORIGINS (separados por coma). En desarrollo,
-    // si la variable está vacía o NODE_ENV != 'production', se permite todo
-    // para no entorpecer el flujo local (incluyendo el tunnel de Cloudflare).
+    // la variable de entorno CORS_ORIGINS (separados por coma) más el
+    // same-origin que se compara abajo. En desarrollo (NODE_ENV != 'production')
+    // se permite todo para no entorpecer el flujo local (localhost, LAN, túnel
+    // de Cloudflare).
     const allowedOrigins = (process.env.CORS_ORIGINS || "")
         .split(",").map(s => s.trim()).filter(Boolean);
 
@@ -256,20 +260,20 @@ function iniciarServidor() {
             }
         } catch { /* origin malformado: cae al chequeo de whitelist */ }
 
+        // En desarrollo se permite cualquier origen para no entorpecer el
+        // trabajo local. En PRODUCCIÓN solo se aceptan los orígenes de
+        // CORS_ORIGINS (y el same-origin de arriba). Antes se aceptaba además,
+        // automáticamente, cualquier *.onrender.com: eso dejaba que cualquier
+        // aplicación alojada en Render —no solo la nuestra— llamara a esta API.
+        // Un "*" explícito en CORS_ORIGINS sigue permitiendo todo si alguien lo
+        // configura a propósito.
         const permiteTodo = process.env.NODE_ENV !== "production"
-            || allowedOrigins.length === 0
             || allowedOrigins.includes("*");
         if (permiteTodo) return cb(null, { ...baseOptions, origin });
 
         if (allowedOrigins.includes(origin)) {
             return cb(null, { ...baseOptions, origin });
         }
-        try {
-            const originHost = new URL(origin).host;
-            if (originHost.endsWith(".onrender.com")) {
-                return cb(null, { ...baseOptions, origin });
-            }
-        } catch { /* ignorar */ }
         cb(new Error("Origen no permitido por CORS: " + origin));
     }));
 
@@ -308,6 +312,31 @@ function iniciarServidor() {
         message: { ok: false, error: "Demasiados intentos de inicio de sesión. Espera 15 minutos." }
     });
 
+    // Segundo limitador, por IP a secas, como RED DE SEGURIDAD contra fuerza
+    // bruta. El de arriba (IP + teléfono) frena el machaque de UN teléfono, pero
+    // no impide que un atacante pruebe miles de teléfonos distintos desde la
+    // misma máquina: cada combinación estrena su propia cuota de 30. Este cierra
+    // esa puerta poniendo un tope al TOTAL de intentos por IP.
+    //
+    // El equilibrio es delicado: ~100 personas (estudiantes + profesores) del
+    // colegio comparten una sola IP pública (el WiFi o el túnel de Cloudflare).
+    // Si a inicio de clase todas entran a la vez, pueden sumar fácilmente
+    // 150-250 intentos en 15 min. Por eso el tope NO es 50 (dejaría fuera a
+    // media clase), sino 300 por defecto: holgado para el uso real, pero muy
+    // por debajo de los miles de intentos que necesitaría un barrido automático
+    // para tener alguna posibilidad (recordemos que para entrar hacen falta
+    // nombre + teléfono + rol correctos a la vez). Si una sede concreta resulta
+    // ser más grande, se sube desde Render con LOGIN_IP_MAX sin tocar el código.
+    const LOGIN_IP_MAX = Math.max(50, parseInt(process.env.LOGIN_IP_MAX, 10) || 300);
+    const limiterLoginIP = rateLimit({
+        windowMs: 15 * 60 * 1000,
+        max: LOGIN_IP_MAX,
+        standardHeaders: true,
+        legacyHeaders: false,
+        keyGenerator: (req, res) => ipKeyGenerator(req, res),
+        message: { ok: false, error: "Demasiados intentos desde esta red. Espera unos minutos e inténtalo de nuevo." }
+    });
+
     const limiterRegistro = rateLimit({
         windowMs: 60 * 60 * 1000,
         max: 50, // 50 registros por IP en 1h (cubre clase entera, frena spam)
@@ -333,7 +362,7 @@ function iniciarServidor() {
         message: { ok: false, error: "Demasiadas subidas. Espera un momento." }
     });
 
-    app.use("/api/login", limiterLogin);
+    app.use("/api/login", limiterLoginIP, limiterLogin);
     app.use("/api/registro", limiterRegistro);
     app.use("/api/password", limiterPassword);
     app.use("/api/subir-trabajo", limiterUploads);
@@ -343,6 +372,14 @@ function iniciarServidor() {
     app.use(express.json({ limit: "5mb" }));         // Body parser con límite
     app.use(express.urlencoded({ extended: true, limit: "5mb" }));
     app.use(sanitizarEntradas);                      // Sanitización XSS
+
+    // ── URLs limpias (sin .html) ──────────────────────────────────
+    // Las páginas se pueden abrir sin la extensión .html. La página de inicio
+    // de sesión se deja EXACTAMENTE como está (/login.html NO se redirige), y
+    // offline.html / 404.html las usan el service worker y el manejador de
+    // errores por su nombre real. Ver backend/utils/urls-limpias.js.
+    app.use(redirigirHtmlALimpio());        // /pagina.html → 301 /pagina
+    app.use(servirPaginaLimpia(FRONTEND));  // /pagina → sirve pagina.html
 
     // ── Archivos estáticos (con caché) ────────────────────────────
     // Mapa explícito de MIME types para evitar que el navegador rechace
@@ -541,21 +578,12 @@ function iniciarServidor() {
     app.use("/uploads", express.static(path.join(__dirname, "../uploads"), cacheOptions));
 
     // ── Multer para Producción Científica ─────────────────────────
-    const storageProduccion = multer.diskStorage({
-        destination: (req, file, cb) => {
-            const dir = path.join(__dirname, "../Producción Cientifica");
-            if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-            cb(null, dir);
-        },
-        filename: (req, file, cb) => {
-            const ext = path.extname(file.originalname);
-            const titulo = (req.body.titulo || "imagen").replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ\s]/g, "").trim().substring(0, 50);
-            const name = Date.now() + " " + titulo + ext;
-            cb(null, name);
-        }
-    });
+    // Igual que los trabajos de estudiantes: la imagen se mantiene en memoria y
+    // la ruta la sube a Supabase Storage. NO se guarda en el disco de Render
+    // (efímero: se borraría al reiniciar) ni en el repositorio del código. En
+    // la columna imagen_url se guarda la URL pública de Supabase.
     const uploadProduccion = multer({
-        storage: storageProduccion,
+        storage: multer.memoryStorage(),
         limits: subidas.limites(10),
         fileFilter: subidas.filtroPorExtension(
             [".jpg", ".jpeg", ".png", ".gif", ".webp", ".avif"],
@@ -608,7 +636,7 @@ function iniciarServidor() {
              FROM avatares_catalogo
              ORDER BY activo DESC, costo_monedas ASC, id ASC`,
             (err, rows) => {
-                if (err) return res.json({ ok: false, error: err.message });
+                if (err) return falloServidor(req, res, err);
                 res.json({ ok: true, avatares: rows });
             }
         );
@@ -625,7 +653,7 @@ function iniciarServidor() {
                 log.info({ tam: imagen_url.length }, "Avatar guardado como data URI");
             } catch (e) {
                 log.error({ err: e?.message || e }, "No se pudo procesar imagen del avatar");
-                return res.json({ ok: false, error: "No se pudo procesar la imagen: " + (e.message || e) });
+                return res.json({ ok: false, error: "No se pudo procesar la imagen. Intenta con otra." });
             }
         }
 
@@ -635,7 +663,7 @@ function iniciarServidor() {
              VALUES (?, ?, ?, ?, 0, ?, 1, NOW())`,
             [nombre, descripcion || null, imagen_url, parseInt(costo_monedas) || 0, aBooleano(es_gratis) ? 1 : 0],
             (err, result) => {
-                if (err) return res.json({ ok: false, error: err.message });
+                if (err) return falloServidor(req, res, err);
                 res.json({ ok: true, id: result.insertId, imagen_url });
             }
         );
@@ -661,7 +689,7 @@ function iniciarServidor() {
                 valores.push(nuevaUrl);
             } catch (e) {
                 log.error({ err: e?.message || e }, "No se pudo procesar imagen del avatar (PUT)");
-                return res.json({ ok: false, error: "No se pudo procesar la imagen: " + (e.message || e) });
+                return res.json({ ok: false, error: "No se pudo procesar la imagen. Intenta con otra." });
             }
         }
 
@@ -673,7 +701,7 @@ function iniciarServidor() {
             `UPDATE avatares_catalogo SET ${campos.join(", ")} WHERE id = ?`,
             valores,
             (err) => {
-                if (err) return res.json({ ok: false, error: err.message });
+                if (err) return falloServidor(req, res, err);
                 res.json({ ok: true, mensaje: "Avatar actualizado" });
             }
         );
@@ -685,7 +713,7 @@ function iniciarServidor() {
             "UPDATE avatares_catalogo SET activo = 0 WHERE id = ?",
             [req.params.id],
             (err) => {
-                if (err) return res.json({ ok: false, error: err.message });
+                if (err) return falloServidor(req, res, err);
                 res.json({ ok: true });
             }
         );
@@ -716,7 +744,7 @@ function iniciarServidor() {
             (SELECT COUNT(*) FROM trabajos WHERE estado='aceptado')              AS insignias_otorgadas,
             (SELECT COUNT(*) FROM usuarios WHERE rol='estudiante' AND activo=0)  AS visitantes_totales`,
             (err, r) => {
-                if (err) return res.json({ ok: false, error: err.message });
+                if (err) return falloServidor(req, res, err);
                 res.json({ ok: true, estadisticas: r[0] });
             }
         );
@@ -741,7 +769,7 @@ function iniciarServidor() {
         // usuarios y tumba la instancia free de Render.
         sql += " ORDER BY u.creado_en DESC LIMIT " + LIMITE_FILAS;
         pool.query(sql, params, (err, r) => {
-            if (err) return res.json({ ok: false, error: err.message });
+            if (err) return falloServidor(req, res, err);
             // El teléfono se guarda cifrado; se descifra solo aquí, para el profesor.
             res.json({ ok: true, usuarios: descifrarFilas(r, "telefono") });
         });
@@ -764,7 +792,7 @@ function iniciarServidor() {
             "UPDATE usuarios SET activo=0 WHERE id=? AND rol='estudiante'",
             [objetivoId],
             (err, resultado) => {
-                if (err) return res.json({ ok: false, error: err.message });
+                if (err) return falloServidor(req, res, err);
                 if (!resultado.affectedRows)
                     return res.json({ ok: false, error: "Solo se pueden dar de baja cuentas de estudiante." });
                 registrarAuditoria(solicitanteId, "dar_de_baja", `Objetivo ID: ${objetivoId}`, req);
@@ -789,7 +817,7 @@ function iniciarServidor() {
             "UPDATE usuarios SET nombre=?, apellido=? WHERE id=?",
             [nombre, apellido, usuarioId],
             (err) => {
-                if (err) return res.json({ ok: false, error: err.message });
+                if (err) return falloServidor(req, res, err);
                 res.json({ ok: true });
             }
         );
@@ -845,7 +873,7 @@ function iniciarServidor() {
                 recompensa
             });
         } catch (err) {
-            res.json({ ok: false, error: err.message });
+            falloServidor(req, res, err);
         }
     });
 
@@ -869,7 +897,7 @@ function iniciarServidor() {
         }
         sql += " ORDER BY t.creado_en DESC";
         pool.query(sql, params, (err, r) => {
-            if (err) return res.json({ ok: false, error: err.message });
+            if (err) return falloServidor(req, res, err);
             res.json({ ok: true, trabajos: r });
         });
     });
@@ -887,7 +915,7 @@ function iniciarServidor() {
          ORDER BY t.creado_en DESC`,
             [req.params.id],
             (err, r) => {
-                if (err) return res.json({ ok: false, error: err.message });
+                if (err) return falloServidor(req, res, err);
                 res.json({ ok: true, trabajos: r });
             }
         );
@@ -933,7 +961,7 @@ function iniciarServidor() {
          WHERE ${whereSQL}`,
             params,
             (errCount, countRes) => {
-                if (errCount) return res.json({ ok: false, error: errCount.message });
+                if (errCount) return falloServidor(req, res, errCount);
 
                 const total = countRes[0]?.total || 0;
 
@@ -950,7 +978,7 @@ function iniciarServidor() {
                  LIMIT ? OFFSET ?`,
                     [...params, lim, off],
                     (err, r) => {
-                        if (err) return res.json({ ok: false, error: err.message });
+                        if (err) return falloServidor(req, res, err);
 
                         let data = r || [];
                         let totalConRef = total;
@@ -1022,7 +1050,7 @@ function iniciarServidor() {
             if (err.code === 'ENOENT') {
                 return res.json({ ok: true, imagenes: [], total: 0, mensaje: "Carpeta vacía o no existe" });
             }
-            res.status(500).json({ ok: false, error: err.message });
+            falloServidor(req, res, err, 500);
         }
     });
 
@@ -1036,7 +1064,7 @@ function iniciarServidor() {
          GROUP BY c.id, c.nombre
          ORDER BY c.nombre`,
             (err, r) => {
-                if (err) return res.json({ ok: false, error: err.message });
+                if (err) return falloServidor(req, res, err);
                 res.json({ ok: true, colegios: r });
             }
         );
@@ -1058,7 +1086,7 @@ function iniciarServidor() {
          WHERE t.id=?`,
             [req.params.id],
             (err, r) => {
-                if (err) return res.json({ ok: false, error: err.message });
+                if (err) return falloServidor(req, res, err);
                 if (!r[0]) return res.json({ ok: false, error: "No encontrado" });
                 res.json({ ok: true, trabajo: r[0] });
             }
@@ -1080,7 +1108,7 @@ function iniciarServidor() {
          LIMIT ` + LIMITE_FILAS,
             [req.params.estudiante_id],
             (err, r) => {
-                if (err) return res.json({ ok: false, error: err.message });
+                if (err) return falloServidor(req, res, err);
                 res.json({ ok: true, trabajos: r });
             }
         );
@@ -1116,7 +1144,7 @@ function iniciarServidor() {
         sql += " WHERE id=? AND estudiante_id=?";
         params.push(req.params.id, estudiante_id);
         pool.query(sql, params, (err) => {
-            if (err) return res.json({ ok: false, error: err.message });
+            if (err) return falloServidor(req, res, err);
             res.json({ ok: true });
         });
     });
@@ -1141,7 +1169,7 @@ function iniciarServidor() {
          WHERE id = ?`,
             [estado, comentario || null, estrellas || 0, profesorId, trabajoId],
             (err, _result) => {
-                if (err) return res.json({ ok: false, error: err.message });
+                if (err) return falloServidor(req, res, err);
 
                 // Crear notificación para el estudiante
                 pool.query(`SELECT estudiante_id, titulo FROM trabajos WHERE id = ?`, [trabajoId], (err2, rows) => {
@@ -1248,7 +1276,7 @@ function iniciarServidor() {
          LIMIT 50`,
             [req.usuario.id],
             (err, r) => {
-                if (err) return res.json({ ok: false, error: err.message });
+                if (err) return falloServidor(req, res, err);
                 res.json({ ok: true, notificaciones: r });
             }
         );
@@ -1268,7 +1296,7 @@ function iniciarServidor() {
             params = [usuario_id];
         }
         pool.query(sql, params, (err) => {
-            if (err) return res.json({ ok: false, error: err.message });
+            if (err) return falloServidor(req, res, err);
             res.json({ ok: true });
         });
     });
@@ -1278,7 +1306,7 @@ function iniciarServidor() {
             `SELECT COUNT(*) AS total FROM notificaciones WHERE usuario_id = ? AND leida = 0`,
             [req.usuario.id],
             (err, r) => {
-                if (err) return res.json({ ok: false, error: err.message });
+                if (err) return falloServidor(req, res, err);
                 res.json({ ok: true, total: r[0].total });
             }
         );
@@ -1298,7 +1326,7 @@ function iniciarServidor() {
         }
         sql += ` ORDER BY creado_en DESC`;
         pool.query(sql, params, (err, r) => {
-            if (err) return res.json({ ok: false, error: err.message });
+            if (err) return falloServidor(req, res, err);
             res.json({ ok: true, comentarios: r });
         });
     });
@@ -1363,7 +1391,7 @@ function iniciarServidor() {
                  VALUES (?, ?, ?, ?, 1, NOW())`,
                 [trabajo_id, nombre, email || null, comentario],
                 (err2, result2) => {
-                    if (err2) return res.json({ ok: false, error: err2.message });
+                    if (err2) return falloServidor(req, res, err2);
                     res.json({ ok: true, id: result2.insertId, avatar_color });
                 }
             );
@@ -1378,32 +1406,45 @@ function iniciarServidor() {
 
     app.get("/api/produccion-cientifica", (req, res) => {
         asegurarTablaProduccion((errT) => {
-            if (errT) return res.json({ ok: false, error: errT.message });
+            if (errT) return falloServidor(req, res, errT);
             pool.query(
                 `SELECT * FROM producciones_cientificas ORDER BY creado_en DESC`,
                 (err, r) => {
-                    if (err) return res.json({ ok: false, error: err.message });
+                    if (err) return falloServidor(req, res, err);
                     res.json({ ok: true, publicaciones: r });
                 }
             );
         });
     });
 
-    app.post("/api/produccion-cientifica", verificarToken, requiereRol("profesor"), uploadProduccion.single("imagen"), (req, res) => {
+    app.post("/api/produccion-cientifica", verificarToken, requiereRol("profesor"), uploadProduccion.single("imagen"), subidas.verificarContenido(), async (req, res) => {
         const { titulo, descripcion } = req.body;
         const profesor_id = req.usuario.id;
         if (!titulo) {
             return res.json({ ok: false, error: "El título es obligatorio" });
         }
-        const imagen_url = req.file ? "/produccion-cientifica/" + encodeURIComponent(req.file.filename) : null;
+
+        let imagen_url = null;
+        if (req.file) {
+            try {
+                const subido = await supaStorage.subirTrabajo(
+                    req.file.buffer, req.file.originalname, req.file.mimetype
+                );
+                imagen_url = subido.url;
+            } catch (e) {
+                log.error({ err: e?.message || e }, "No se pudo subir la imagen de producción científica");
+                return res.json({ ok: false, error: "No se pudo guardar la imagen. Intenta de nuevo." });
+            }
+        }
+
         asegurarTablaProduccion((errT) => {
-            if (errT) return res.json({ ok: false, error: errT.message });
+            if (errT) return falloServidor(req, res, errT);
             pool.query(
                 `INSERT INTO producciones_cientificas (titulo, descripcion, imagen_url, creado_por, creado_en)
              VALUES (?, ?, ?, ?, NOW())`,
                 [titulo, descripcion || null, imagen_url, profesor_id],
                 (err, result) => {
-                    if (err) return res.json({ ok: false, error: err.message });
+                    if (err) return falloServidor(req, res, err);
                     registrarAuditoria(profesor_id, "publicar_produccion", `Produccion: ${titulo}`, req);
                     res.json({ ok: true, id: result.insertId, imagen_url });
                 }
@@ -1411,18 +1452,32 @@ function iniciarServidor() {
         });
     });
 
-    app.put("/api/produccion-cientifica/:id", verificarToken, requiereRol("profesor"), uploadProduccion.single("imagen"), (req, res) => {
+    app.put("/api/produccion-cientifica/:id", verificarToken, requiereRol("profesor"), uploadProduccion.single("imagen"), subidas.verificarContenido(), async (req, res) => {
         const { titulo, descripcion } = req.body;
+
+        let imagen_url = null;
+        if (req.file) {
+            try {
+                const subido = await supaStorage.subirTrabajo(
+                    req.file.buffer, req.file.originalname, req.file.mimetype
+                );
+                imagen_url = subido.url;
+            } catch (e) {
+                log.error({ err: e?.message || e }, "No se pudo subir la imagen de producción científica (PUT)");
+                return res.json({ ok: false, error: "No se pudo guardar la imagen. Intenta de nuevo." });
+            }
+        }
+
         let sql = `UPDATE producciones_cientificas SET titulo=?, descripcion=?`;
         const params = [titulo, descripcion || null];
-        if (req.file) {
+        if (imagen_url) {
             sql += ", imagen_url=?";
-            params.push("/produccion-cientifica/" + encodeURIComponent(req.file.filename));
+            params.push(imagen_url);
         }
         sql += " WHERE id=?";
         params.push(req.params.id);
         pool.query(sql, params, (err) => {
-            if (err) return res.json({ ok: false, error: err.message });
+            if (err) return falloServidor(req, res, err);
             res.json({ ok: true });
         });
     });
@@ -1430,7 +1485,7 @@ function iniciarServidor() {
     app.delete("/api/produccion-cientifica/:id", verificarToken, requiereRol("profesor"), (req, res) => {
         const profesor_id = req.usuario.id;
         pool.query(`DELETE FROM producciones_cientificas WHERE id=?`, [req.params.id], (err) => {
-            if (err) return res.json({ ok: false, error: err.message });
+            if (err) return falloServidor(req, res, err);
             registrarAuditoria(profesor_id, "eliminar_produccion", `Producción ID: ${req.params.id}`, req);
             res.json({ ok: true });
         });
@@ -1461,7 +1516,7 @@ function iniciarServidor() {
         pool.query(
             "SELECT clave, valor FROM configuracion WHERE clave LIKE 'mapa_foto_%' OR clave LIKE 'mapa_desc_%'",
             (err, rows) => {
-                if (err) return res.json({ ok: false, error: err.message });
+                if (err) return falloServidor(req, res, err);
                 const fotos = {};
                 const descripciones = {};
                 (rows || []).forEach(r => {
@@ -1494,14 +1549,14 @@ function iniciarServidor() {
                  ON CONFLICT (clave) DO UPDATE SET valor = EXCLUDED.valor`,
                 ["mapa_foto_" + lugarId, url],
                 (err) => {
-                    if (err) return res.json({ ok: false, error: err.message });
+                    if (err) return falloServidor(req, res, err);
                     registrarAuditoria(req.usuario.id, "subir_foto_mapa", `Sitio: ${lugarId}`, req);
                     res.json({ ok: true, url });
                 }
             );
         } catch (e) {
             log.error({ err: e?.message || e, lugarId }, "No se pudo subir la foto del mapa");
-            return res.json({ ok: false, error: e.message || String(e) });
+            return falloServidor(req, res, e);
         }
     });
 
@@ -1510,7 +1565,7 @@ function iniciarServidor() {
         const lugarId = req.params.lugarId;
         if (!SITIOS_MAPA[lugarId]) return res.json({ ok: false, error: "Sitio del mapa no válido" });
         pool.query("DELETE FROM configuracion WHERE clave = ?", ["mapa_foto_" + lugarId], (err) => {
-            if (err) return res.json({ ok: false, error: err.message });
+            if (err) return falloServidor(req, res, err);
             registrarAuditoria(req.usuario.id, "quitar_foto_mapa", `Sitio: ${lugarId}`, req);
             res.json({ ok: true });
         });
@@ -1528,7 +1583,7 @@ function iniciarServidor() {
              ON CONFLICT (clave) DO UPDATE SET valor = EXCLUDED.valor`,
             ["mapa_desc_" + lugarId, descripcion],
             (err) => {
-                if (err) return res.json({ ok: false, error: err.message });
+                if (err) return falloServidor(req, res, err);
                 registrarAuditoria(req.usuario.id, "editar_descripcion_mapa", `Sitio: ${lugarId}`, req);
                 res.json({ ok: true, descripcion });
             }
@@ -1540,7 +1595,7 @@ function iniciarServidor() {
         const lugarId = req.params.lugarId;
         if (!SITIOS_MAPA[lugarId]) return res.json({ ok: false, error: "Sitio del mapa no válido" });
         pool.query("DELETE FROM configuracion WHERE clave = ?", ["mapa_desc_" + lugarId], (err) => {
-            if (err) return res.json({ ok: false, error: err.message });
+            if (err) return falloServidor(req, res, err);
             registrarAuditoria(req.usuario.id, "restaurar_descripcion_mapa", `Sitio: ${lugarId}`, req);
             res.json({ ok: true });
         });
@@ -1608,7 +1663,7 @@ function iniciarServidor() {
              FROM comentarios_sitio c
              ORDER BY c.creado_en DESC LIMIT 50`,
             (err, r) => {
-                if (err) return res.json({ ok: false, error: err.message });
+                if (err) return falloServidor(req, res, err);
                 res.json({ ok: true, comentarios: r });
             }
         );
@@ -1649,7 +1704,7 @@ function iniciarServidor() {
              VALUES (NULL, ?, ?, NOW())`,
             [autor, texto],
             (err, result) => {
-                if (err) return res.json({ ok: false, error: err.message });
+                if (err) return falloServidor(req, res, err);
                 res.json({
                     ok: true,
                     comentario: {
@@ -1674,7 +1729,7 @@ function iniciarServidor() {
          WHERE f.activo=1
          ORDER BY f.creado_en DESC`,
             (err, r) => {
-                if (err) return res.json({ ok: false, error: err.message });
+                if (err) return falloServidor(req, res, err);
                 res.json({ ok: true, foros: r });
             }
         );
@@ -1691,7 +1746,7 @@ function iniciarServidor() {
          VALUES (?, ?, ?, 1, NOW())`,
             [titulo, descripcion || null, creado_por],
             (err, result) => {
-                if (err) return res.json({ ok: false, error: err.message });
+                if (err) return falloServidor(req, res, err);
                 res.json({ ok: true, id: result.insertId });
             }
         );
@@ -1710,7 +1765,7 @@ function iniciarServidor() {
          ORDER BY p.creado_en ASC`,
             [req.params.id],
             (err, r) => {
-                if (err) return res.json({ ok: false, error: err.message });
+                if (err) return falloServidor(req, res, err);
                 res.json({ ok: true, publicaciones: r });
             }
         );
@@ -1749,7 +1804,7 @@ function iniciarServidor() {
 
             res.json({ ok: true, id: result.insertId, recompensa });
         } catch (err) {
-            res.json({ ok: false, error: err.message });
+            falloServidor(req, res, err);
         }
     });
 
@@ -1834,7 +1889,13 @@ function iniciarServidor() {
         }
 
         const ext = path.extname(req.path).toLowerCase();
-        const archivo = path.join(FRONTEND, decodeURIComponent(req.path));
+        // Path traversal: resolverRutaEstatica rechaza (null) cualquier ruta que
+        // intente salirse de /frontend (p.ej. /..%2f..%2f.env). Sin esto, ese
+        // decodeURIComponent + join permitía leer el .env y el código del servidor.
+        const archivo = resolverRutaEstatica(FRONTEND, req.path);
+        if (archivo === null) {
+            return res.status(404).type("text/plain").send("Recurso no encontrado");
+        }
 
         // Intentar servir el archivo real si existe (con MIME correcto)
         if (fs.existsSync(archivo) && fs.statSync(archivo).isFile()) {
@@ -1895,7 +1956,7 @@ function iniciarServidor() {
             if (err.code === "LIMIT_FILE_SIZE") {
                 return res.status(400).json({ ok: false, error: "El archivo es demasiado grande (máximo 50MB)" });
             }
-            return res.status(400).json({ ok: false, error: "Error al subir archivo: " + err.message });
+            return res.status(400).json({ ok: false, error: "No se pudo subir el archivo. Intenta de nuevo." });
         }
 
         res.status(err.status || 500).json({

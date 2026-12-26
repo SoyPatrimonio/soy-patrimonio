@@ -8,6 +8,7 @@ const { requiereRol } = require("../middleware/roles");
 const { trampaBots, tiempoMinimoFormulario } = require("../middleware/validacion");
 const { ponerRefreshToken, leerRefreshToken, borrarRefreshToken } = require("../middleware/cookies");
 const { pool } = require("../db");
+const { falloServidor } = require("../utils/errores");
 
 const {
     registrarUsuario,
@@ -199,7 +200,7 @@ router.get("/profesor/codigo", verificarToken, requiereRol("profesor"), (req, re
         });
     } catch (e) {
         console.error("[GET /api/profesor/codigo] excepción:", e);
-        res.status(200).json({ ok: false, error: "Error inesperado: " + (e?.message || e) });
+        res.status(200).json({ ok: false, error: "Ocurrió un error, inténtalo de nuevo" });
     }
 });
 
@@ -223,16 +224,16 @@ router.post("/profesor/codigo", verificarToken, requiereRol("profesor"), (req, r
 
         guardarCodigoProfesor(codigo, (err) => {
             if (err) {
+                // El código/mensaje de error de la BD se registra en el log del
+                // servidor (ayuda a diagnosticar), pero NO se envía al cliente.
                 console.error("[POST /api/profesor/codigo]", err.code, err.message);
-                // Devolver el código de error MySQL ayuda a diagnosticar (ej. ER_NO_SUCH_TABLE)
-                const detalle = err.code ? ` (${err.code})` : "";
-                return res.status(200).json({ ok: false, error: "Error al guardar el código" + detalle });
+                return res.status(200).json({ ok: false, error: "No se pudo guardar el código. Inténtalo de nuevo." });
             }
             res.status(200).json({ ok: true, codigo });
         });
     } catch (e) {
         console.error("[POST /api/profesor/codigo] excepción:", e);
-        res.status(200).json({ ok: false, error: "Error inesperado: " + (e?.message || e) });
+        res.status(200).json({ ok: false, error: "Ocurrió un error, inténtalo de nuevo" });
     }
 });
 
@@ -349,7 +350,7 @@ router.post("/login", trampaBots(), (req, res) => {
       } catch (err) {
           console.error("[/api/login UNCAUGHT]", err && err.stack ? err.stack : err);
           if (!res.headersSent) {
-              res.status(500).json({ ok: false, error: "login_fail: " + (err && err.message ? err.message : "unknown") });
+              res.status(500).json({ ok: false, error: "Ocurrió un error, inténtalo de nuevo" });
           }
       }
     });
@@ -407,7 +408,7 @@ router.post("/refresh", (req, res) => {
 // personales de todos los estudiantes (nombre, apellido, teléfono, etc.).
 router.get("/estudiantes", verificarToken, requiereRol("profesor"), (req, res) => {
     obtenerEstudiantes((error, estudiantes) => {
-        if (error) return res.json({ ok: false, error: error.message });
+        if (error) return falloServidor(req, res, error);
         res.json({ ok: true, estudiantes });
     });
 });
@@ -415,7 +416,7 @@ router.get("/estudiantes", verificarToken, requiereRol("profesor"), (req, res) =
 // ── GET /api/pendientes ───────────────────────────────────────
 router.get("/pendientes", verificarToken, requiereRol("profesor"), (req, res) => {
     obtenerPendientes((error, usuarios) => {
-        if (error) return res.json({ ok: false, error: error.message });
+        if (error) return falloServidor(req, res, error);
         res.json({ ok: true, usuarios });
     });
 });
@@ -425,7 +426,7 @@ router.post("/estudiantes/:id/aceptar", verificarToken, requiereRol("profesor"),
     const id = parseInt(req.params.id);
     if (!id) return res.json({ ok: false, error: "ID inválido" });
     aprobarUsuario(id, (error) => {
-        if (error) return res.json({ ok: false, error: error.message });
+        if (error) return falloServidor(req, res, error);
         res.json({ ok: true, mensaje: "Estudiante aceptado" });
     });
 });
@@ -435,7 +436,7 @@ router.post("/estudiantes/:id/rechazar", verificarToken, requiereRol("profesor")
     const id = parseInt(req.params.id);
     if (!id) return res.json({ ok: false, error: "ID inválido" });
     rechazarUsuario(id, (error) => {
-        if (error) return res.json({ ok: false, error: error.message });
+        if (error) return falloServidor(req, res, error);
         res.json({ ok: true, mensaje: "Estudiante rechazado" });
     });
 });
@@ -445,7 +446,7 @@ router.post("/aprobar/:id", verificarToken, requiereRol("profesor"), (req, res) 
     const id = parseInt(req.params.id);
     if (!id) return res.json({ ok: false, error: "ID inválido" });
     aprobarUsuario(id, (err) => {
-        if (err) return res.json({ ok: false, error: err.message });
+        if (err) return falloServidor(req, res, err);
         res.json({ ok: true });
     });
 });
@@ -454,7 +455,7 @@ router.post("/rechazar/:id", verificarToken, requiereRol("profesor"), (req, res)
     const id = parseInt(req.params.id);
     if (!id) return res.json({ ok: false, error: "ID inválido" });
     rechazarUsuario(id, (err) => {
-        if (err) return res.json({ ok: false, error: err.message });
+        if (err) return falloServidor(req, res, err);
         res.json({ ok: true });
     });
 });
@@ -462,7 +463,7 @@ router.post("/rechazar/:id", verificarToken, requiereRol("profesor"), (req, res)
 // ── GET /api/trabajos ─────────────────────────────────────────
 router.get("/trabajos", verificarToken, requiereRol("profesor"), (req, res) => {
     obtenerTrabajos((error, trabajos) => {
-        if (error) return res.json({ ok: false, error: error.message });
+        if (error) return falloServidor(req, res, error);
         res.json({ ok: true, trabajos });
     });
 });
@@ -480,7 +481,7 @@ router.post("/trabajos/:id/revisar", verificarToken, requiereRol("profesor"), (r
         return res.json({ ok: false, error: "Estado inválido" });
 
     revisarTrabajo(trabajo_id, profesor_id, estado, comentario || "", (error) => {
-        if (error) return res.json({ ok: false, error: error.message });
+        if (error) return falloServidor(req, res, error);
         res.json({ ok: true, mensaje: `Trabajo ${estado}` });
     });
 });
@@ -496,7 +497,7 @@ router.post("/trabajos/:id/calificar", verificarToken, requiereRol("profesor"), 
         return res.json({ ok: false, error: "Estrellas deben ser entre 1 y 5" });
 
     calificarTrabajo(trabajo_id, profesor_id, estrellas, comentario || "", (error) => {
-        if (error) return res.json({ ok: false, error: error.message });
+        if (error) return falloServidor(req, res, error);
         res.json({ ok: true, mensaje: `${estrellas} estrella(s) guardada(s)` });
     });
 });

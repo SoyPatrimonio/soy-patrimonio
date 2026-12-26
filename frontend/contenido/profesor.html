@@ -118,7 +118,7 @@
                         Calificaciones
                     </div>
 
-                    <a href="/contenido/foros.html" class="nav-item">
+                    <a href="/contenido/foros" class="nav-item">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                         </svg>
@@ -187,7 +187,7 @@
                 </div>
 
                 <div class="nav-section" style="margin-top: auto;">
-                    <a href="/index.html" class="nav-item" style="opacity: 0.7;">
+                    <a href="/index" class="nav-item" style="opacity: 0.7;">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
                             <polyline points="9 22 9 12 15 12 15 22" />
@@ -456,7 +456,7 @@
                             </div>
                             <span class="quick-action-label">Ver Canjes</span>
                         </button>
-                        <a href="/contenido/foros.html" class="quick-action-card">
+                        <a href="/contenido/foros" class="quick-action-card">
                             <div class="quick-action-icon">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                     <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
@@ -1545,10 +1545,11 @@
                             if (!usuario || !usuario.id) return showAlerta('No se encontró tu sesión. Vuelve a iniciar sesión.');
                             btn.disabled = true; btn.textContent = 'Actualizando...';
                             try {
+                                const tokenAuth = localStorage.getItem('token_profesor') || localStorage.getItem('token') || '';
                                 const r = await fetch('/api/password/cambiar', {
                                     method: 'POST',
-                                    headers: { 'Content-Type': 'application/json' },
-                                    body: JSON.stringify({ usuario_id: usuario.id, password_actual: actual, nueva_password: nueva })
+                                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tokenAuth },
+                                    body: JSON.stringify({ password_actual: actual, nueva_password: nueva })
                                 });
                                 const d = await r.json();
                                 if (d.ok) {

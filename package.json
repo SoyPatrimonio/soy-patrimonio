@@ -17,7 +17,7 @@
     "lint:fix": "eslint . --ext .js --fix",
     "format": "prettier --write \"**/*.{js,css,html,json,md}\"",
     "lint:syntax": "node -c backend/server.js && node -c backend/middleware/auth.js && node -c backend/middleware/security.js && node -c backend/middleware/validacion.js && node -c backend/middleware/subidas.js && node -c backend/middleware/cookies.js && node -c backend/crypto.js && node -c backend/db.js && node -c backend/gamificacion.js && node -c frontend/sw.js && node -c build.js && echo OK",
-    "test:unit": "node --test tests/webp.test.js tests/security.test.js tests/roles.test.js tests/crypto.test.js",
+    "test:unit": "node --test tests/webp.test.js tests/security.test.js tests/roles.test.js tests/crypto.test.js tests/path-traversal.test.js tests/urls-limpias.test.js",
     "test": "npm run lint:syntax && npm run test:unit && npm run secretos && npm run test:enlaces",
     "secretos": "node scripts/buscar-secretos.js",
     "secretos:historial": "node scripts/buscar-secretos.js --historial",
@@ -50,11 +50,11 @@
     "lottie-web": "^5.13.0",
     "morgan": "^1.10.1",
     "multer": "^2.1.1",
-    "nodemailer": "^8.0.7",
+    "nodemailer": "^11.4.0",
     "pg": "^8.20.0",
     "pino": "^10.3.1",
     "pino-pretty": "^13.1.3",
-    "sharp": "^0.34.5"
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "esbuild": "^0.28.0",

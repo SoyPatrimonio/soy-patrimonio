@@ -84,6 +84,25 @@ function aRutaDeDisco(url, archivoActual) {
     return path.resolve(path.dirname(archivoActual), limpia);
 }
 
+/**
+ * ¿Existe el destino? Además del archivo exacto, acepta las URLs "limpias"
+ * (sin .html): el servidor sirve `<destino>.html` cuando se pide `/destino`.
+ * El reintento sin distinción de mayúsculas cubre enlaces antiguos en Linux.
+ */
+function existeDestino(destino) {
+    if (fs.existsSync(destino)) return true;
+    if (!path.extname(destino)) {
+        if (fs.existsSync(destino + ".html") || fs.existsSync(destino + ".htm")) return true;
+        try {
+            const dir = path.dirname(destino);
+            const nombres = fs.readdirSync(dir).map((f) => f.toLowerCase());
+            const base = path.basename(destino).toLowerCase();
+            if (nombres.includes(base + ".html") || nombres.includes(base + ".htm")) return true;
+        } catch { /* la carpeta no existe */ }
+    }
+    return false;
+}
+
 /** ¿Hay que comprobar esta URL? */
 function esInterna(url) {
     if (!url) return false;
@@ -150,7 +169,7 @@ for (const archivo of archivos) {
         if (!destino) continue;
 
         revisados++;
-        if (!fs.existsSync(destino)) {
+        if (!existeDestino(destino)) {
             rotos.push({ archivo: relativo, url, buscado: path.relative(RAIZ, destino) });
         }
     }
